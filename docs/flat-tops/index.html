@@ -1086,7 +1086,7 @@ function compute2(d){
   const serv=clamp(E.rel*(F.serv??1)*(jet?.95:1),.3,.99);
   return {nmax:({lite:5.6,rugged:7})[F.id],speedLow,steady,swing,vuln,serv,banks,fireMax,noseLen:cockpit,mass,area,AR,eff,cg,np,ac,sm,Vh,D0,speed,stall,climb,turn,roll,torque,durability,endurance,fireRate,fireTime,
     effHp,cost,costParts:{engine:E.price,airframe:costFrame,guns:G.price,armour:costArmour,naval:costNaval},
-    pwr:effHp/mass,bleed:Math.sqrt(D0/.32)*Math.sqrt(6/(AR*eff)),rel:E.rel,fireP,rotary:radial,view:C.id==='open'&&speed>400?0:C.view,jet,
+    pwr:effHp/mass,bleed:Math.sqrt(D0/.32)*Math.sqrt(6/(AR*eff)),rel:E.rel,fireP,rotary:radial,view:C.view,jet,
     items,engLen,fuelX,cockpit,gunX,
     prop,height,foldSpan,foldHeight,run25,run0,vlof,acc,approach,landMass,massTO,dropL:Dp.L,cruise,range,radius,loadX,load:Ld.mass,loadKind:Ld.kind,crewN:Cr.n,foldTime:Fo.time,glide:R.id==='dive'&&Br.id==='none'};
 }
@@ -2633,7 +2633,7 @@ function makePlane(d,side,skill,name){
   // These pilots turn more than real ones did, who mostly fought at high speed and in the vertical, so in a dogfight the gap between one
   // wing and another is narrowed to about a third of what the sheet says.
   const flyTurn=18.5*Math.pow(st.turn/agile/18.5,.3), flyStall=148*Math.pow(st.stall/148,.3);
-  return {side,name,design:d,st,tactic:'balanced',misReach:st.misRange||0,skill:Math.min(.95,skill+(st.view||0)),fit:fitFlight(Object.assign({},st,{turn:flyTurn,stall:flyStall}),!!(ERA.jet||st.jet),nmax),
+  return {side,name,design:d,st,tactic:'balanced',misReach:st.misRange||0,skill:Math.min(.95,skill+(d.canopy==='open'&&st.speed>400?0:st.view||0)),fit:fitFlight(Object.assign({},st,{turn:flyTurn,stall:flyStall}),!!(ERA.jet||st.jet),nmax),
     vmax:st.speed/3.6,vs:flyStall/3.6,nmax,agile,rollRate:ERA.rollBase*st.roll,torque:st.torque,spinny:Math.max(0,(st.sm<.05?clamp(.2+(.05-st.sm)*3,.2,.5):0)+(d.airfoil==='lam'?.08:0)-(d.planform==='ellip'?.1:0)),   // chance of a spin each time it reaches the stall, before the pilot's skill
     hp:st.durability,hpMax:st.durability,armour:Object.assign({},d.armour||{}),fireP:st.fireP,rel:st.rel,
     selfHit:G.selfHit||0,leadV:bk.reduce((a,g,i,all)=>a+g.vel/all.length,0),aimMul:st.sightAim||1,
@@ -2911,7 +2911,7 @@ function spot(p){
     const rel=vsub(q.pos,p.pos), d=vlen(rel), dir=vmul(rel,1/d), last=p.seen.get(q);
     if(last!=null&&F.t-last<8&&d<ERA.vis*1.3){ p.seen.set(q,F.t); continue; }   // once seen, a pilot keeps track
     let pr=Math.pow(clamp(1-d/ERA.vis,0,1),1.4)*(.45+.6*p.skill);
-    const off=angleBetween(u,dir); pr*=off>2.4?.12+p.st.view*8:off>1?.7:1;
+    const off=angleBetween(u,dir); pr*=off>2.4?.12+(p.design.canopy==='open'&&p.v>111?0:p.st.view)*8:off>1?.7:1;   // from an open cockpit he cannot lean out to look behind him above about 400 km/h
     if(angleBetween(dir,SUN)<.2) pr*=.08;   // out of the sun
     if(p.radar&&d<p.radar&&off<1) pr=1;
     if(d<ERA.gunR*.6) pr=Math.max(pr,.9);
