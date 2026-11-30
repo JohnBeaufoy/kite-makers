@@ -332,7 +332,15 @@ legend{padding:0;margin-bottom:6px}
 .agp{width:32px;height:32px;border:1px solid transparent;border-radius:5px;background:none;position:relative;padding:2px;cursor:pointer;line-height:0}
 .agp[aria-pressed="true"]{border-color:var(--olive);background:var(--sel);box-shadow:inset 0 0 0 1px var(--olive)}
 .agp .n{position:absolute;right:-1px;bottom:-1px;font:700 9px/1 "IBM Plex Mono",monospace;background:var(--ink);color:var(--bg);border-radius:3px;padding:1px 2px}
-.agp.off svg{opacity:.4}
+.agp.off .pim{opacity:.45}
+.agp.dim{opacity:.28}
+.pim{display:block;width:100%;height:100%;background:center/contain no-repeat}
+.agrow{border-left:4px solid var(--rc);padding-left:6px;display:flex;flex-direction:column;gap:2px}
+.agtag{display:inline-block;background:var(--rc);color:#fff;font:600 10px/1 "IBM Plex Mono",monospace;padding:2px 5px;border-radius:3px;white-space:nowrap}
+.agp.insq{background:color-mix(in srgb,var(--rc) 24%,transparent);border-color:var(--rc)}
+.agp.insq .n{background:var(--rc);color:#fff}
+.agsq{border-left:5px solid var(--rc);padding-left:8px;background:color-mix(in srgb,var(--rc) 13%,transparent);border-radius:4px}
+.agsq .pim{width:24px;height:24px;flex:none}
 .agsqs{display:flex;flex-direction:column;gap:4px}
 .dim .armtip{display:block;margin-top:3px;color:var(--olive);font-style:italic}
 .agcvs{display:flex;flex-direction:column;gap:14px}
@@ -354,8 +362,7 @@ legend{padding:0;margin-bottom:6px}
 .agcol h4{font-size:10.5px}
 .agcol.empty{opacity:.7}
 .agtype{font-size:11px}
-.agp{width:24px;height:24px;padding:1px;border-radius:4px}
-.agp svg{width:20px;height:20px}
+.agp{width:36px;height:36px;padding:1px;border-radius:4px}
 .agp .n{font-size:8px}
 .agsq{font-size:12.5px;gap:8px;padding-top:4px}
 .agsq .st{font-size:11.5px}
@@ -712,14 +719,14 @@ const PARTS2={
     {id:'retract',name:'Retractable',note:'Folds into the wing. Heavier and dearer, far cleaner.',from:1935.5,mass:190,drag:0,cost:600},
   ],
   canopy:[
-    {id:'open',name:'Open cockpit',note:'A windscreen and nothing more. Draggy and cold.',from:1935.0,mass:5,drag:.015,cost:20,view:0},
-    {id:'hood',name:'Sliding hood',note:'Enclosed and faired into the rear fuselage. Hard to see behind.',from:1936.0,mass:25,drag:0,cost:200,view:0},
+    {id:'open',name:'Open cockpit',note:'A windscreen and nothing more. Draggy and cold, but the pilot sees all round.',from:1935.0,mass:5,drag:.015,cost:20,view:.03},
+    {id:'hood',name:'Sliding hood',note:'Enclosed and faired into the rear fuselage. Fast, but hard to see behind.',from:1936.0,mass:25,drag:0,cost:200,view:0},
     {id:'bubble',name:'Bubble canopy',note:'Blown Perspex over a cut-down rear fuselage. The pilot sees attacks coming.',from:1943.5,mass:30,drag:.004,cost:350,view:.06},
   ],
   frame:[
-    {id:'tube',cost:300,name:'Steel tube and fabric',note:'Hurricane method. Cheap and easy to repair, but draggy and it burns.',from:1935.0,kgm:34,wkg:19,hp:380,fire:.022,drag:.025},
+    {id:'tube',cost:300,name:'Steel tube and fabric',note:'Hurricane method. Cheap and easy to repair, but draggy and it burns.',from:1935.0,kgm:38,wkg:20,hp:380,fire:.022,drag:.032,serv:.98},
     {id:'skin',cost:450,name:'Stressed-skin aluminium',note:'An alloy monocoque shell. Light for its strength.',from:1935.5,kgm:36,wkg:21,hp:420,fire:.016,drag:0},
-    {id:'wood',cost:220,name:'Wooden monocoque',note:'Bonded plywood. Cheap and uses no strategic alloy, but heavy.',from:1940.0,kgm:42,wkg:24,hp:360,fire:.02,drag:.005},
+    {id:'wood',cost:220,name:'Wooden monocoque',note:'Bonded plywood. Cheap and uses no strategic alloy, but heavy, and its glue and ply suffer at sea.',from:1940.0,kgm:42,wkg:24,hp:360,fire:.02,drag:.005,serv:.88},
   ],
   engine:[
     {id:'mer9',price:1500,name:'Bristol Mercury IX',type:'radial',hp:840,mass:440,from:1935.0,rel:.92,eta:.85,note:'Nine-cylinder radial. Light and simple.'},
@@ -825,7 +832,7 @@ function noseOf(E){ const f=(E&&ENGFORM[E.id])||{};
 const RATED={bmw3a:2000,mer9:4500,j210:3000,mer2:5000,db601:4500,v1710:3500,mer45:5800,bmw801:5500,ash82:4000,db605:5800,vk105:3000,mer61:8500,r2800:9000,sabre:4500,v1650:8000,grif65:7500,j213:6000,
   peg:1100,kotobuki:3000,r1535:2700,r1820:2300,perseus:2000,kinsei:2800,r1830:5800,taurus:1500,sakae12:4200,r1820g:4200,r2600:3700,sakae21:6000,merlin32:900,kinsei54:3000,r2800n:6400,r2600w:3800,homare:6000,r2800w:5600};
 PARTS2.frame.push(
-  {id:'lite',cost:420,name:'Lightweight stressed skin',note:'Thin skins and drilled-out frames, Zero-style. Light and long-ranged, but it breaks up and burns under fire.',from:1936.0,kgm:28,wkg:16,hp:330,fire:.02,drag:0},
+  {id:'lite',cost:420,name:'Lightweight stressed skin',note:'Thin skins and drilled-out frames, Zero-style. Light and long-ranged, but it breaks up and burns under fire.',from:1936.0,kgm:29,wkg:17,hp:320,fire:.025,drag:0,serv:.97},
   {id:'rugged',cost:520,name:'Rugged stressed skin',note:'Heavy-gauge skins and frames built for hard deck landings and battle damage. Grumman-style.',from:1937.0,kgm:46,wkg:26,hp:540,fire:.014,drag:0});
 PARTS2.frame.sort((a,b)=>a.hp-b.hp);   // weakest airframe first
 PARTS2.arm.push(
@@ -927,7 +934,7 @@ const ARMOUR2=[
   {id:'fuel',name:'Self-sealing tanks',note:'Rubber-lined tanks that close over holes. About +5% of the fuel weight',mass:0,cost:250,from:1940.0},
 ];
 const DIMS2=[
-  {k:'span',label:'Wingspan',unit:'m',min:8.5,max:17,step:.1,hint:'Tip to tip. Clipped wings roll faster.'},
+  {k:'span',label:'Wingspan',unit:'m',min:8.5,max:17,step:.1,hint:'Tip to tip. Longer wings turn, climb and take off better and hold more fuel; clipped wings roll faster, go a little faster and take less hangar.'},
   {k:'chord',label:'Mean chord',unit:'m',min:1.3,max:3.0,step:.05,hint:'Average width of the wing, front to back.'},
   {k:'gap',label:'Wing gap',unit:'m',min:.9,max:1.6,step:.05,multi:true,hint:'Height between the wings.'},
   {k:'knee',label:'Knee depth',unit:'m',min:.1,max:.6,step:.01,gull:true,maxOf:d=>kneeMax(d),hint:'How far an inverted gull wing drops to its knee, where the wheels hang. Deeper gives shorter, lighter legs. It cannot go so deep that the knee would touch the deck: a deeper chord, or a fuselage that sits more steeply tail-down, allows less.'},
@@ -935,15 +942,15 @@ const DIMS2=[
   {k:'foldIn',label:'Distance between the fold hinges',unit:'m',min:2.4,max:16,step:.1,fold:true,maxOf:d=>Math.max(2.4,Math.floor((d.span-1)*10)/10),hint:'The folded aircraft is a little wider than this. Hinges further out keep the undercarriage and guns in the fixed centre section.'},
 ];
 const FUS2=[
-  {k:'fusLen',label:'Fuselage length',unit:'m',min:7.5,max:12.5,step:.1,hint:'Longer is steadier, shorter is twitchier.'},
-  {k:'tailArea',label:'Tail area',unit:'m²',min:2.5,max:5.5,step:.1,hint:'Tailplane, fin and rudder together.'},
+  {k:'fusLen',label:'Fuselage length',unit:'m',min:7,max:12.5,step:.1,hint:'A long tail arm makes a steady gun platform, holds a powerful engine\'s swing and eases deck landings. It also holds more fuel. Shorter is lighter, cheaper and takes less hangar.'},
+  {k:'tailArea',label:'Tail area',unit:'m²',min:2,max:6.5,step:.1,hint:'Tailplane, fin and rudder together. A bigger wing or a stronger engine needs a bigger tail, or a longer fuselage, to stay steady.'},
   {k:'cockpitPos',label:'Cockpit position',unit:'m',min:3.0,max:5.8,step:.05,hint:'Pilot\'s seat, measured back from the spinner.'},
 ];
-// Room for fuel inside the airframe: about 26 litres for each square metre of wing (one wing on a biplane, since the lower wing
-// rarely held tanks) and 40 for each metre of fuselage beyond the engine and cockpit. Checked against the Wildcat, Hellcat, Corsair,
+// Room for fuel inside the airframe: about 25 litres for each square metre of wing (one wing on a biplane, since the lower wing
+// rarely held tanks) and 50 for each metre of fuselage beyond the engine and cockpit. Checked against the Wildcat, Hellcat, Corsair,
 // Avenger, Dauntless and Zero, whose internal tanks held between 530 and 1,270 litres.
 // A bomb bay takes the lower fuselage over its length, so the fuselage holds less fuel.
-const fuelCap=d=>{ const b=d.stow==='bay'?bayOf(d):null; return Math.max(250,Math.floor((26*d.span*d.chord+40*Math.max(0,d.fusLen-5-(b?b.len:0))+(d.fuelPos==='rear'?120:0))/10)*10); };
+const fuelCap=d=>{ const b=d.stow==='bay'?bayOf(d):null; return Math.max(250,Math.floor((25*d.span*d.chord+50*Math.max(0,d.fusLen-5.2-(b?b.len:0))+(d.fuelPos==='rear'?120:0))/10)*10); };
 const SL2={
   ammo:{k:'ammo',label:'Rounds per machine gun',unit:'',min:200,max:1000,step:25,hint:'From 28 g a round (.303) to 120 g (.50).'},
   ammoC:{k:'ammoC',label:'Rounds per cannon',unit:'',min:50,max:250,step:10,hint:'Shells weigh 0.2–0.5 kg each with their links.'},
@@ -1017,12 +1024,21 @@ function compute2(d){
   // Climb at sea level on take-off power: the spare power left at the best climbing speed, after drag and the drag of lift.
   const climb=jet?Math.max(150,60+60*(effHp*745*.52/W-.35*stallMs*1.45/LD)):(()=>{ const ind0=2*W*W/(1.225*Math.PI*eI*d.span*d.span), Pa=E.hp*745*.62; let best=0;
     for(let v=25;v<130;v++) best=Math.max(best,(Pa-(.5*1.225*v**3*1.655*D0+ind0/v))/W); return Math.max(60,best*60); })();
-  const smF=clamp(1+(.12-sm)*1.4,.8,1.25), tailF=Math.pow(.45/clamp(Vh,.15,1),.12), dihF=1;
+  // How steady it is. The tail's volume (its area times its arm, against the wing's) damps every wobble; its side area times its arm also
+  // has to hold the swing of the engine, so a big engine in a short airframe yaws about (the Bearcat's fault); and with the centre of
+  // gravity too near the neutral point it never settles. Scaled so that the war's ordinary naval fighter is about 1. It counts in every
+  // shot and every bomb aimed, and in every deck landing.
+  const swing=jet?18:d.tailArea*tailArm/Math.max(.3,E.hp/1000), gV=clamp(Math.pow(Math.max(.02,Vh)/.23,.35),.6,1.07), gT=clamp(Math.pow(Math.max(.5,swing)/15,.4),.55,1.07),
+    gS=clamp(sm<.07?1-2.4*(.07-sm):sm>.2?1-.5*(sm-.2):1,.5,1), steady=gV*gT*gS;
+  // A little less stability lets it be hauled round faster; too small a tail cannot hold the nose up in the tightest turns.
+  const smF=clamp(1+(.1-sm)*.7,.85,1.1), tailF=clamp(Math.pow(Math.max(.02,Vh)/.22,.2),.75,1.03);
   // Heavy wing loading hurts more at these speeds, power helps sustain the turn, and fast machines can fight in the vertical, which narrows the gap.
-  const turn=18*Math.pow(2700/stall*Math.pow(138/stall,.4)*smF*tailF*dihF*Math.pow(effHp/mass/.33,.25)/18,.6);
-  const roll=P.roll*Math.pow(11/d.span,1.2)*(bi?.9:1)*(radial?1.05:1);
+  const turn=19*Math.pow(2700/stall*Math.pow(138/stall,.4)*smF*tailF*Math.pow(effHp/mass/.33,.6)/18,.6);
+  const wingGunM=G.banks.reduce((s,b)=>s+(b.at==='wing'?b.n*(GUN[b.g].gm+(GUN[b.g].k==='cannon'?Math.min(d.ammoC,GUN[b.g].max||1e9):d.ammo)*GUN[b.g].rkg):0),0);
+  const roll=P.roll*Math.pow(11/d.span,1.2)*(bi?.9:1)*(radial?1.05:1)*(1-.12*Math.min(1,wingGunM/500));   // heavy guns out in the wings are slow to start and stop
   const torque=jet?0:.02+E.hp/1e5;
-  const durability=Math.round(F.hp*L.str*(1+(d.chord-2)*.1));
+  // strength grows with the amount of structure: a big airframe takes more hits than a small one built the same way
+  const durability=Math.round(F.hp*L.str*Math.pow((area/(bi?1.4:1)*20+d.fusLen*36)/764,.3));
   const endurance=Math.max(20,Math.round(jet?(d.fuelL-30*E.kn)/(E.kn*.035):(d.fuelL-.2*E.hp)/(E.hp*.0007)));
   // Carrier figures, at sea-level air. Take-off uses part flap, landing full flap.
   const massTO=mass+Dp.L*.72+Dp.mass, WTO=massTO*9.81;   // a full drop tank adds to the take-off weight only
@@ -1038,29 +1054,40 @@ function compute2(d){
   const burn=jet?E.kn*60:.4*E.hp*.3*(E.sfc||1), cruise=speed*.62, range=(d.fuelL*.85+Dp.L*.97)/burn*cruise, radius=range/3;   // litres an hour on about 40% power
   const bk=banks2(d);
   const fireRate=bk.reduce((s,b,i)=>s+b.n*b.rpm/60*GUN[G.banks[i].g].kg,0);
-  const fireTime=Math.round(Math.min(...bk.map(b=>b.rounds/b.n/(b.rpm/60))));
-  const costFrame=Math.round((area*120*P.labour*(A.id==='lam'?1.15:1)+d.fusLen*F.cost+d.tailArea*80+U.cost+C.cost+1000+d.fuelL*3)*L.labour);   // tanks cost about £3 a litre to build in
+  // Each kind of gun fires until its own rounds are gone. banks: what it does in a fight (kilograms a second, counting explosive shells
+  // half as much again, centreline guns for their accuracy and slow shells for their poor reach) and for how many seconds.
+  const banks=bk.map((b,i)=>{ const g=GUN[G.banks[i].g]; return {w:b.n*b.rpm/60*g.kg*(g.k==='cannon'?1.25:1)*(b.at==='wing'?1:1.12)*Math.pow(g.vel,.8),t:b.rounds/b.n/(b.rpm/60)}; });
+  const fireMax=Math.max(...banks.map(b=>b.t)), fireTime=Math.round(fireMax);
+  // About half of what an aircraft costs is the same whatever its size: propeller, instruments, radio, wheels, hydraulics, inspection and
+  // test. The rest goes with the airframe.
+  const costFrame=Math.round((area*60*P.labour*(A.id==='lam'?1.15:1)+d.fusLen*F.cost*.55+d.tailArea*60+U.cost+C.cost+d.fuelL*1.5)*L.labour+6500);   // tanks cost about £1.50 a litre to build in
   const costArmour=ARMOUR2.filter(a=>arm[a.id]).reduce((s,a)=>s+a.cost,0);
   const costNaval=150+Cr.cost+Rg.price+Fl.cost+Br.cost+Fo.cost+(Ld.mass?Sw.cost:0)+Dp.cost;
   const cost=E.price+costFrame+G.price+costArmour+costNaval;
-  return {mass,area,AR,eff,cg,np,ac,sm,Vh,D0,speed,stall,climb,turn,roll,torque,durability,endurance,fireRate,fireTime,
+  const fireP=F.fire*FP.fire*clamp(Math.sqrt(d.fuelL/600),.8,1.6);   // big tanks fill more of the aircraft, so more hits find fuel
+  // How easily it is shot down (1 is an unprotected aircraft of ordinary strength): by fire, through the pilot, through the engine (a
+  // liquid-cooled one is lost with its coolant) or by breaking up. Shares after the causes combat losses were put down to.
+  const vuln=.3*clamp(fireP/.02,.5,1.8)*(arm.fuel?.5:1)+.18*(arm.pilot?.6:1)+.22*(radial?.85:jet?1.1:1.2)*(arm.engine?.65:1)+.3*Math.pow(520/Math.max(150,durability),.8);
+  // How well it keeps going with carrier maintenance: engine, and an airframe that stands salt air and hard landings
+  const serv=clamp(E.rel*(F.serv??1)*(jet?.95:1),.3,.99);
+  return {steady,swing,vuln,serv,banks,fireMax,noseLen:cockpit,mass,area,AR,eff,cg,np,ac,sm,Vh,D0,speed,stall,climb,turn,roll,torque,durability,endurance,fireRate,fireTime,
     effHp,cost,costParts:{engine:E.price,airframe:costFrame,guns:G.price,armour:costArmour,naval:costNaval},
-    pwr:effHp/mass,bleed:Math.sqrt(D0/.32)*Math.sqrt(6/(AR*eff)),rel:E.rel,fireP:F.fire*FP.fire*clamp(Math.sqrt(d.fuelL/600),.8,1.6)/* big tanks fill more of the aircraft, so more hits find fuel */,rotary:radial,view:C.view,jet,
+    pwr:effHp/mass,bleed:Math.sqrt(D0/.32)*Math.sqrt(6/(AR*eff)),rel:E.rel,fireP,rotary:radial,view:C.view,jet,
     items,engLen,fuelX,cockpit,gunX,
     prop,height,foldSpan,foldHeight,run25,run0,vlof,acc,approach,landMass,massTO,dropL:Dp.L,cruise,range,radius,loadX,load:Ld.mass,loadKind:Ld.kind,crewN:Cr.n,foldTime:Fo.time,glide:R.id==='dive'&&Br.id==='none'};
 }
-const RANGE2={speed:[350,720],climb:[300,1300],turn:[10,24],roll:[0,1.4],stall:[100,220],tough:[250,600],stab:[-.1,.4],fire:[0,8],fireTime:[0,40],endur:[0,300],radius:[0,900],load:[0,1000],rel:[.5,1],cost:[6000,22000]};
+const RANGE2={speed:[350,720],climb:[300,1300],turn:[10,24],roll:[0,1.4],stall:[100,220],tough:[250,600],stab:[-.1,.4],fire:[0,8],fireTime:[0,40],endur:[0,300],radius:[0,900],load:[0,1000],rel:[.5,1],cost:[10000,24000],steady:[.5,1.15],prot:[.6,1.9],serv:[.5,1]};
 const ROWS2=ROWS1.map(r=>Object.assign({},r,{
   speed:{why:(s,d)=>`${f0(s.effHp)} hp at fighting height (the supercharger decides how much survives the climb) against a drag factor of ${f2(s.D0)}. Speed rises with the cube root of power over drag. Fixed gear, an open cockpit, a radial's broad nose, fabric covering and wing cannon all add drag.`},
   climb:{why:(s,d)=>`${f0(s.effHp)} hp for ${f0(s.mass)} kg is ${s.pwr.toFixed(3)} hp/kg. Every kilogram of fuel, armour and ammunition slows the climb.`},
   turn:{why:(s,d)=>`Mostly set by stall speed (${f0(s.stall)} km/h): a lightly loaded wing turns tighter. Stability (${f0(s.sm*100)}%) and tail size adjust it. The tightest sustained turns come at a few hundred km/h; much slower and the wing runs out of lift, much faster and the pilot runs out of g.`},
-  roll:{why:(s,d)=>`${part('planform',d.planform).name} wing, ${f1(d.span)} m span. Short, tapered wings roll fastest; an elliptical wing is heavy on the stick. Roll sets how fast the pilot can reverse a turn.`},
+  roll:{why:(s,d)=>`${part('planform',d.planform).name} wing, ${f1(d.span)} m span. Short, tapered wings roll fastest; an elliptical wing is heavy on the stick, and heavy guns in the wings slow it. Roll sets how fast the pilot can reverse a turn.`},
   stall:{why:(s,d)=>`Wing loading ${f0(s.mass/s.area)} kg/m² (${f0(s.mass)} kg on ${f1(s.area)} m²) with a ${part('airfoil',d.airfoil).name.toLowerCase()} and a ${part('planform',d.planform).name.toLowerCase()} planform, which gives ${f0(part('planform',d.planform).e*100)}% of ideal lift.`},
-  tough:{why:(s,d)=>`${part('frame',d.frame).name} (${part('frame',d.frame).hp}) × ${part('layout',d.layout).name.toLowerCase()} (${part('layout',d.layout).str}), adjusted for the ${f2(d.chord)} m chord. A .303 round hitting the structure costs 0.66; a 20 mm shell costs about eight times that.`},
+  tough:{why:(s,d)=>`${part('frame',d.frame).name} (${part('frame',d.frame).hp}) × ${part('layout',d.layout).name.toLowerCase()} (${part('layout',d.layout).str}), more for a big airframe and less for a small one. A .303 round hitting the structure costs 0.66; a 20 mm shell costs about eight times that.`},
   fire:{unit:'kg/s',fmt:f2,why:(s,d)=>`${part('arm',d.arm).banks.map(b=>`${b.n} × ${GUN[b.g].name}${b.at==='hub'?' through the hub':b.at==='cowl'?' in the cowling':' in the wings'}`).join(', ')}. Cowling guns are synchronised and fire 15% slower. Cannon shells explode, so they do far more harm than their weight suggests. Wing guns spread their fire; centreline guns are more accurate.`},
-  fireTime:{hint:'before the first guns run dry',why:(s,d)=>{const k=new Set(part('arm',d.arm).banks.map(b=>GUN[b.g].k)); return `${[k.has('mg')?`${d.ammo} rounds per machine gun`:'',k.has('cannon')?`${d.ammoC} per cannon (some cannon hold fewer)`:''].filter(Boolean).join(' and ')}. Fighters of this war carry seconds of fire, not minutes, so every burst counts.`;}},
+  fireTime:{hint:'until every gun is empty',why:(s,d)=>{const k=new Set(part('arm',d.arm).banks.map(b=>GUN[b.g].k)); return `${[k.has('mg')?`${d.ammo} rounds per machine gun`:'',k.has('cannon')?`${d.ammoC} per cannon (some cannon hold fewer)`:''].filter(Boolean).join(' and ')}. Fighters of this war carry seconds of fire, not minutes, so every burst counts.`;}},
   endur:{hint:'fuel left for the fight',why:(s,d)=>{const E=part('engine',d.engine); return `${d.fuelL} L (${f0(d.fuelL*.72)} kg). The climb, the trip and the reserve take about ${f0(.2*E.hp)} L, and the ${E.hp} hp engine burns ${f1(E.hp*.0007)} L a second at combat power. When it runs out the pilot must break off.`;}},
-  cost:{why:(s,d)=>`Engine £${s.costParts.engine.toLocaleString()}, airframe £${s.costParts.airframe.toLocaleString()} (including £1,000 of radio and instruments, and £3 a litre for the fuel tanks), guns £${s.costParts.guns.toLocaleString()}${s.costParts.armour?`, armour £${s.costParts.armour}`:''}. Elliptical and laminar wings, metal skin and retractable gear cost more to build.  Each sortie your budget buys as many as it can, up to 20, against the rival's twelve: cheaper machines mean a bigger squadron.`},
+  cost:{why:(s,d)=>`Engine £${s.costParts.engine.toLocaleString()}, airframe £${s.costParts.airframe.toLocaleString()} (£6,500 of it for the propeller, radio, instruments, wheels and testing every aircraft needs, whatever its size), guns £${s.costParts.guns.toLocaleString()}${s.costParts.armour?`, armour £${s.costParts.armour}`:''}. Elliptical and laminar wings, metal skin and retractable gear cost more to build.  Each sortie your budget buys as many as it can, up to 20, against the rival's twelve: cheaper machines mean a bigger squadron.`},
 }[r.k]||{}));
 /* ---------- The campaign: one rival fleet a year, 1936–1945 ---------- */
 // Each year caps your carriers by standard displacement (the treaty measure: the ship complete and crewed, without fuel or reserve
@@ -1191,8 +1218,13 @@ ROWS2.splice(ROWS2.findIndex(r=>r.k==='endur')+1,0,
 { const c=ROWS2.find(r=>r.k==='cost'), w=c.why; c.why=(s,d)=>`${w(s,d)} Carrier kit (arrester hook, flaps, wing folding, extra seats, rear guns, bomb bay) £${s.costParts.naval.toLocaleString()}.`; }
 { const c=ROWS2.find(r=>r.k==='stall'); c.hint='clean, without flaps'; }
 ROWS2.splice(ROWS2.findIndex(r=>r.k==='endur'),1);   // endurance only matters in test flights, so it is worked out but not shown
+ROWS2.splice(ROWS2.findIndex(r=>r.k==='stab')+1,0,{k:'steady',label:'Steadiness',unit:'%',hint:'aiming, and landing on',get:s=>s.steady,fmt:v=>f0(v*100),
+  why:(s,d)=>`Tail volume ${f2(s.Vh)} (the naval fighters of the war were about 0.25) and a tail arm that ${s.swing>=15?'holds':s.swing>=10?'only just holds':'does not hold'} the swing of the engine. ${s.sm<.07?`With a static margin of only ${f0(s.sm*100)}% it never settles. `:''}A steady machine hits more with guns, bombs and torpedoes and lands on with fewer accidents. A longer fuselage or a bigger tail helps; a bigger wing or a stronger engine needs more of them.`});
+ROWS2.splice(ROWS2.findIndex(r=>r.k==='tough')+1,0,{k:'prot',label:'Survival',unit:'%',hint:'against gunfire',get:s=>1/s.vuln,fmt:v=>f0(v*100),
+  why:(s,d)=>`Aircraft are lost to fire, through the pilot, through the engine and by breaking up, and each can be guarded against: self-sealing tanks and tanks away from the pilot, armour, an air-cooled engine, and a strong airframe. An unprotected aircraft of ordinary strength is about 100%.`});
+{ const c=ROWS2.find(r=>r.k==='rel'); if(c){ c.label='Serviceability'; c.get=s=>s.serv; c.why=(s,d)=>`${part('engine',d.engine).name} (${f0(s.rel*100)}% reliable) in a ${part('frame',d.frame).name.toLowerCase()} airframe. Unreliable aircraft take longer to make ready again, turn back with engine trouble, and now and then are lost over the sea.`; } }
 const DESIGN2={paint:'silver',layout:'low',planform:'rect',airfoil:'std',gear:'fixed',canopy:'open',frame:'tube',engine:'mer9',arm:'mg4',span:11.6,chord:2.05,gap:1.2,dihedral:5,
-  wingPos:1.95,fusLen:8.4,tailArea:3.2,cockpitPos:3.9,fuelPos:'fus',fuelL:360,ammo:500,ammoC:100,armour:{pilot:false,engine:false,fuel:false},doctrine:'turn',name:'Fighter Mk I',
+  wingPos:2.25,fusLen:8.4,tailArea:3.2,cockpitPos:3.9,fuelPos:'fus',fuelL:360,ammo:500,ammoC:100,armour:{pilot:false,engine:false,fuel:false},doctrine:'turn',name:'Fighter Mk I',
   role:'fighter',roleWas:'fighter',crew:'c1',rear:'none',load:'none',stow:'ext',brakes:'none',flaps:'split',fold:'none',foldIn:4.6};
 function fixDesign2(d){
   if(part('arm',d.arm).needsJet&&part('engine',d.engine).type!=='jet') d.arm=available(part('arm','mg8'))?'mg8':'mg4';
@@ -1664,7 +1696,8 @@ function hatchRect(c,T,x,y,w,h){c.save(); c.beginPath(); c.rect(x,y,w,h); c.clip
 // Chord at a fraction f of the half-span, and how far its leading edge sits behind the root's (straight quarter-chord line).
 function chordAt(pf,ch,f){ const tp=pf==='taper'||pf==='gull', cr=pf==='rect'?ch:tp?ch*1.3:ch*1.273, c=pf==='rect'?ch:tp?ch*(1.3-.6*f):ch*1.273*Math.sqrt(Math.max(0,1-f*f)); return {c,le:(cr-c)*.25,cr}; }
 function paintGA2(c,d,opt){
-  const T=tokens(), st=compute(d), L=part('layout',d.layout), A=part('airfoil',d.airfoil), E=part('engine',d.engine), G=part('arm',d.arm); const jetE=E.type==='jet';
+  const T=opt.sprite?Object.assign(tokens(),{ink:'#15191C',muted:'#5A6166',water:'#A9C6D6'}):tokens(), st=compute(d), L=part('layout',d.layout), A=part('airfoil',d.airfoil), E=part('engine',d.engine), G=part('arm',d.arm); const jetE=E.type==='jet';
+  const bare=opt.ghost||opt.sprite;   /* the outline of a rival, or the picture used on the charts: no hidden details and no notes */
   const s=opt.plan?ERA.ga.plan:ERA.ga.side, len=d.fusLen, body=opt.body, ink=T.ink, radial=E.type==='radial', bi=L.wings===2, ck=st.cockpit, el=st.engLen;
   const hatch=(x,y,w,h)=>hatchRect(c,T,x,y,w,h);
   const nC=(part('crew',d.crew)||{n:1}).n, Ld=part('load',d.load)||{mass:0}, G2=gaShape(d,st);
@@ -1784,22 +1817,22 @@ function paintGA2(c,d,opt){
   // ailerons and roundels
   c.lineWidth=1; for(const sg of [-1,1]){ c.beginPath(); for(let i=0;i<=6;i++){ const f=.55+i*.065, w=chordAt(pf,d.chord,f), x=PX(sg*f*d.span/2), y=PY(wl+w.le+w.c*.75); i?c.lineTo(x,y):c.moveTo(x,y);} c.stroke(); }
   c.fillStyle=opt.mark; for(const sg of [-1,1]){ const w=chordAt(pf,d.chord,.7); c.beginPath(); c.arc(PX(sg*.7*d.span/2),PY(wl+w.le+w.c/2),Math.min(w.c*.32,.5)*s,0,TAU); c.fill(); }
-  if(d.brakes==='dive'&&!opt.ghost){ c.strokeStyle=T.accent; c.lineWidth=2.4; for(const sg of [-1,1]){ c.beginPath(); for(let i=0;i<=6;i++){ const f=.16+.32*i/6, w=chordAt(pf,d.chord,f), x=PX(sg*f*d.span/2), y=PY(wl+w.le+w.c*.82); i?c.lineTo(x,y):c.moveTo(x,y);} c.stroke(); } }
+  if(d.brakes==='dive'&&!bare){ c.strokeStyle=T.accent; c.lineWidth=2.4; for(const sg of [-1,1]){ c.beginPath(); for(let i=0;i<=6;i++){ const f=.16+.32*i/6, w=chordAt(pf,d.chord,f), x=PX(sg*f*d.span/2), y=PY(wl+w.le+w.c*.82); i?c.lineTo(x,y):c.moveTo(x,y);} c.stroke(); } }
   // a gull wing's knees: where it bends from down to up
   if(G2.gull&&!opt.ghost){ const zk=d.span/2*.36; c.strokeStyle=ink; c.lineWidth=1.2; for(const sg of [-1,1]){ const w=chordAt(pf,d.chord,.36); c.beginPath(); c.moveTo(PX(sg*zk),PY(wl+w.le)); c.lineTo(PX(sg*zk),PY(wl+w.le+w.c)); c.stroke(); } }
   // fold hinges
-  if(d.fold!=='none'&&!opt.ghost){ const hx=d.fold==='tips'?d.span/2-.5:st.foldSpan/2-(d.fold==='up'||d.fold==='uph'?.2:.3); c.setLineDash([5,4]); c.strokeStyle=T.accent; c.lineWidth=1.4;
+  if(d.fold!=='none'&&!bare){ const hx=d.fold==='tips'?d.span/2-.5:st.foldSpan/2-(d.fold==='up'||d.fold==='uph'?.2:.3); c.setLineDash([5,4]); c.strokeStyle=T.accent; c.lineWidth=1.4;
     for(const sg of [-1,1]){ const w=chordAt(pf,d.chord,Math.min(1,hx/(d.span/2))); c.beginPath(); c.moveTo(PX(sg*hx),PY(wl+w.le-.3)); c.lineTo(PX(sg*hx),PY(wl+w.le+w.c+.3)); c.stroke(); } c.setLineDash([]); }
   // wing guns
   let gi=0; for(const b of G.banks) if(b.at==='wing'){ const cannon=GUN[b.g].k==='cannon';
     for(let k=0;k<b.n/2;k++,gi++){ const x=1.25+gi*.32, w=chordAt(pf,d.chord,x/(d.span/2)); c.strokeStyle=ink; c.lineWidth=cannon?3:1.6;
       for(const sg of [-1,1]){ c.beginPath(); c.moveTo(PX(sg*x),PY(wl+w.le+.25)); c.lineTo(PX(sg*x),PY(wl+w.le-(cannon?.5:.2))); c.stroke(); } } }
-  if(d.fuelPos==='wing'){ c.setLineDash([4,3]); c.strokeStyle=T.accent; c.lineWidth=1.4; for(const sg of [-1,1]) c.strokeRect(PX(sg>0?.55:-1.55),PY(wl+.25),1*s,rootC*.5*s); c.setLineDash([]); }
+  if(d.fuelPos==='wing'&&!opt.sprite){ c.setLineDash([4,3]); c.strokeStyle=T.accent; c.lineWidth=1.4; for(const sg of [-1,1]) c.strokeRect(PX(sg>0?.55:-1.55),PY(wl+.25),1*s,rootC*.5*s); c.setLineDash([]); }
   // fuselage
   const nw=NZ.nw, fw=NZ.fw;
   const fus=()=>{ c.beginPath(); c.moveTo(PX(-nw),PY(0)); c.lineTo(PX(nw),PY(0)); c.lineTo(PX(fw),PY(el)); c.lineTo(PX(.5),PY(ck+.6)); c.lineTo(PX(.12),PY(len)); c.lineTo(PX(-.12),PY(len)); c.lineTo(PX(-.5),PY(ck+.6)); c.lineTo(PX(-fw),PY(el)); c.closePath(); };
   fus(); c.fillStyle=body; c.fill(); c.strokeStyle=ink; c.lineWidth=1.6; c.stroke();
-  if(Ld.mass){ const r=(Ld.dia||.4)/2; c.setLineDash([3,3]); c.strokeStyle=ink; c.lineWidth=1.2; c.beginPath(); c.ellipse(PX(0),PY(st.loadX),r*s,Ld.len/2*s,0,0,TAU); c.stroke(); c.setLineDash([]); }
+  if(Ld.mass&&!opt.sprite){ const r=(Ld.dia||.4)/2; c.setLineDash([3,3]); c.strokeStyle=ink; c.lineWidth=1.2; c.beginPath(); c.ellipse(PX(0),PY(st.loadX),r*s,Ld.len/2*s,0,0,TAU); c.stroke(); c.setLineDash([]); }
   if(opt.nose){ c.save(); fus(); c.clip(); c.fillStyle=opt.nose; c.fillRect(PX(-.7),PY(0),1.4*s,el*.7*s); c.restore(); fus(); c.stroke(); }
   if(jetE){ c.fillStyle=body; c.strokeStyle=ink; c.lineWidth=1.4; for(const sg of [-1,1]){ c.beginPath(); c.ellipse(PX(sg*d.span*.22),PY(d.wingPos+d.chord*.3),.4*s,1.7*s,0,0,TAU); c.fill(); c.stroke(); } }
     c.fillStyle=opt.nose||T.muted; c.beginPath(); c.moveTo(PX(-(radial?.3:NZ.rs)),PY(0)); c.quadraticCurveTo(PX(0),PY(-.55),PX(radial?.3:NZ.rs),PY(0)); c.closePath(); c.fill(); c.stroke();
@@ -1813,16 +1846,16 @@ function paintGA2(c,d,opt){
       c.lineWidth=1; for(const x of G2.glass.frames){ c.beginPath(); c.moveTo(PX(-gw(x)),PY(x)); c.lineTo(PX(gw(x)),PY(x)); c.stroke(); } c.lineWidth=1.2; }
     if(G2.tur){ const t=G2.tur; c.fillStyle=T.water; c.globalAlpha=.7; c.beginPath(); c.arc(PX(0),PY(t.x),t.r*s,0,TAU); c.fill(); c.globalAlpha=1; c.stroke(); c.fillStyle=ink; c.beginPath(); c.arc(PX(0),PY(t.x),.13*s,0,TAU); c.fill(); }
     if(G2.gun){ const g=G2.gun; c.lineWidth=g.heavy?2.6:1.8; for(const z of g.n>1?[-.08,.08]:[0]){ c.beginPath(); c.moveTo(PX(z),PY(g.a[0])); c.lineTo(PX(z),PY(g.b[0])); c.stroke(); } c.lineWidth=1.2; } }
-  if(am.pilot) hatch(PX(-.4),PY(ck+.38),.8*s,.12*s);
-  if(am.engine) hatch(PX(-.45),PY(.15),.9*s,(el-.3)*s);
-  if(am.fuel&&d.fuelPos!=='wing') hatch(PX(-.35),PY(st.fuelX-.3),.7*s,.6*s);
-  if(d.fuelPos!=='wing'){ c.setLineDash([4,3]); c.strokeStyle=T.accent; c.lineWidth=1.4; c.strokeRect(PX(-.3),PY(st.fuelX-.3),.6*s,.6*s); c.setLineDash([]); }
+  if(!opt.sprite){ if(am.pilot) hatch(PX(-.4),PY(ck+.38),.8*s,.12*s);
+    if(am.engine) hatch(PX(-.45),PY(.15),.9*s,(el-.3)*s);
+    if(am.fuel&&d.fuelPos!=='wing') hatch(PX(-.35),PY(st.fuelX-.3),.7*s,.6*s); }
+  if(d.fuelPos!=='wing'&&!opt.sprite){ c.setLineDash([4,3]); c.strokeStyle=T.accent; c.lineWidth=1.4; c.strokeRect(PX(-.3),PY(st.fuelX-.3),.6*s,.6*s); c.setLineDash([]); }
   // tailplane
   const ts=Math.sqrt(d.tailArea)*1.9, tc=d.tailArea*.6/ts*1.2;
   c.fillStyle=body; c.strokeStyle=ink; c.lineWidth=1.4; c.beginPath(); c.ellipse(PX(0),PY(len-tc*.55),ts/2*s,tc/2*s,0,0,TAU); c.fill(); c.stroke();
   c.beginPath(); c.moveTo(PX(-.12),PY(len-tc*1.1)); c.lineTo(PX(.12),PY(len-tc*1.1)); c.lineTo(PX(.08),PY(len+.05)); c.lineTo(PX(-.08),PY(len+.05)); c.closePath(); c.fillStyle=body; c.fill(); c.stroke();
-  c.strokeStyle=ink; c.lineWidth=1.2; c.beginPath(); c.moveTo(PX(-.7),PY(st.cg)); c.lineTo(PX(.7),PY(st.cg)); c.stroke();
-  if(opt.ghost) return;
+  if(!opt.sprite){ c.strokeStyle=ink; c.lineWidth=1.2; c.beginPath(); c.moveTo(PX(-.7),PY(st.cg)); c.lineTo(PX(.7),PY(st.cg)); c.stroke(); }
+  if(bare) return;
   const dim=(xa,ya,xb,yb,txt,vert)=>{c.strokeStyle=T.muted; c.fillStyle=T.muted; c.lineWidth=1; c.beginPath(); c.moveTo(xa,ya); c.lineTo(xb,yb); c.stroke();
     const tick=(x,y)=>{c.beginPath(); vert?(c.moveTo(x-5,y),c.lineTo(x+5,y)):(c.moveTo(x,y-5),c.lineTo(x,y+5)); c.stroke();}; tick(xa,ya); tick(xb,yb);
     c.save(); c.translate((xa+xb)/2,(ya+yb)/2); if(vert) c.rotate(-Math.PI/2); c.font='500 11px "IBM Plex Mono", monospace'; c.textAlign='center';
@@ -1837,6 +1870,52 @@ function paintGA2(c,d,opt){
   c.font='600 13px "Barlow", sans-serif'; c.fillText((d.name||'Untitled').slice(0,24),469,620);
 }
 
+/* ---------- Aircraft seen from above: the drawing office's plan view, in the machine's own paint, as the charts, the decks and the
+   Airgroups screen show it ---------- */
+// The picture of a design at full size, nose up, with wings spread (m) and folded (f). Kept by design; the one on the drawing board is
+// checked for changes now and then.
+const PLANEIMG=new WeakMap();
+function planeMaster(d){
+  let M=PLANEIMG.get(d); const now=performance.now(), live=d===S.design;
+  if(M&&(!live||now-M.at<1000)) return M;
+  const sig=live?JSON.stringify(d):null; if(M&&sig===M.sig){ M.at=now; return M; }
+  const k=ERA.ga.plan, st=compute(d), top=22, w=Math.ceil((d.span+1.6)*k), h=Math.ceil(top+d.fusLen*k+10), mk=()=>{ const o=document.createElement('canvas'); o.width=w; o.height=h; return o; };
+  const m=mk(), c=m.getContext('2d'); c.setTransform(1,0,0,1,w/2-320,top-ERA.ga.py);
+  paintGA(c,d,Object.assign({plan:true,sprite:true,x0:590},paintFor(c,d.paint)));   // (the side view falls off the top)
+  // folded: the wings inboard of the hinge, and the outer panels laid back along the fuselage, swung up on edge, or just the tips
+  let f=m; if(d.fold&&d.fold!=='none'&&st.foldSpan<d.span-.1){ f=mk(); const g=f.getContext('2d'), hx=d.fold==='tips'?d.span/2-.5:clamp(st.foldSpan/2-(d.fold==='up'||d.fold==='uph'?.2:.3),.8,d.span/2-.2), hp=hx*k, lp=(d.span/2-hx)*k;
+    const tb=top+d.fusLen*k*.62, yw=top+(d.wingPos+d.chord*.5)*k, ch=(d.chord+1.2)*k, y0=Math.max(0,yw-ch/2);   // aft of tb is the tail, which never folds
+    g.save(); g.beginPath(); g.rect(w/2-hp,0,2*hp,h); g.rect(0,tb,w,h-tb); g.clip(); g.drawImage(m,0,0); g.restore();
+    for(const sg of [1,-1]){ g.save(); g.translate(w/2+sg*hp,yw); g.scale(sg,1);
+      if(d.fold==='back'||d.fold==='sto'){ g.translate(-.12*k,0); g.rotate(Math.PI/2); g.scale(1,.3); }   // turned so the tip points aft, on edge
+      else g.scale(d.fold==='tips'?.5:-.22,1);   // swung up: seen nearly on edge, leaning in
+      g.drawImage(m,w/2+hp,y0,lp,ch,0,-ch/2,lp,ch); g.restore(); } }
+  M={m,f,k,w,h,cx:w/2,cy:top+d.fusLen*k/2,sig,at:now,span:d.span,len:d.fusLen,sp:new Map()}; PLANEIMG.set(d,M); return M; }
+// The picture shrunk to about ppm device pixels to the metre, with an edge round it (white for yours, red for the enemy's) that keeps a
+// dark machine clear of a dark sea.
+function planeSprite(d,fold,edge,ppm){
+  const M=planeMaster(d), q=Math.min(M.k,2**(Math.round(Math.log2(Math.max(.02,ppm))*2)/2)), key=(fold?'f':'m')+edge+q; let sp=M.sp.get(key); if(sp) return sp;
+  let src=fold?M.f:M.m, sw=M.w, sh=M.h; const r=q/M.k, mk=(w,h)=>{ const o=document.createElement('canvas'); o.width=Math.max(1,Math.ceil(w)); o.height=Math.max(1,Math.ceil(h)); return o; };
+  let z=1; while(r/z<.5){ const o=mk(sw/2,sh/2), g=o.getContext('2d'); g.imageSmoothingQuality='high'; g.drawImage(src,0,0,sw/2,sh/2); src=o; sw/=2; sh/=2; z/=2; }   // halved as often as it takes, so thin lines are kept
+  const pad=3, W=M.w*r+2*pad, H=M.h*r+2*pad, a=mk(W,H), ga=a.getContext('2d'); ga.imageSmoothingQuality='high'; ga.drawImage(src,0,0,sw,sh,pad,pad,M.w*r,M.h*r);
+  let cv=a; if(edge){ const t=mk(W,H), gt=t.getContext('2d'); gt.drawImage(a,0,0); gt.globalCompositeOperation='source-in'; gt.fillStyle=edge; gt.fillRect(0,0,W,H);
+    const e=clamp(M.span*q*.02,.5,1.4); cv=mk(W,H); const g=cv.getContext('2d'); for(let i=0;i<8;i++) g.drawImage(t,Math.cos(i*Math.PI/4)*e,Math.sin(i*Math.PI/4)*e); g.drawImage(a,0,0); }
+  sp={cv,q,ox:M.cx*r+pad,oy:M.cy*r+pad}; M.sp.set(key,sp); return sp; }
+const EDGEBLUE='rgba(255,255,255,.65)', EDGERED='#FF5B4C';
+// Draws an aircraft with its nose along hdg (degrees from north), ppm of the canvas's own units to the metre. o: fold, red (the enemy's),
+// edge, alpha, and pitch in radians: seen from above, a machine diving (pitch below zero) is foreshortened with its nose further away,
+// so the nose narrows and the tail swells; climbing, the other way round.
+function planeDraw(c,d,x,y,hdg,ppm,o={}){
+  const m=c.getTransform(), dev=Math.hypot(m.a,m.b)||1, sp=planeSprite(d,!!o.fold,o.edge||(o.red?EDGERED:EDGEBLUE),ppm*dev), k=ppm/sp.q, w=sp.cv.width, h=sp.cv.height, pt=o.pitch||0;
+  c.save(); c.translate(x,y); c.rotate(hdg*DEG); c.scale(k,k); if(o.alpha!=null) c.globalAlpha=o.alpha; c.imageSmoothingQuality='high';
+  if(Math.abs(pt)<.03) c.drawImage(sp.cv,-sp.ox,-sp.oy);
+  else { const fl=Math.max(.3,Math.cos(pt)), tp=Math.sin(pt)*.45, n=h*k*dev>9?10:1, half=d.span/2*sp.q;
+    for(let i=0;i<n;i++){ const y0=h*i/n, dh=h/n, v=(y0+dh/2-sp.oy)/half, s=Math.max(.3,1-tp*v); c.drawImage(sp.cv,0,y0,w,dh,-sp.ox*s,(y0-sp.oy)*fl,w*s,dh*fl+(i<n-1?.5:0)); } }
+  c.restore(); }
+// The picture as a style class, for the Airgroups screen.
+function planeClass(d){ const M=planeMaster(d); if(M.cls) return M.cls; const n=64, q=n*.92/Math.max(d.span,d.fusLen), sp=planeSprite(d,false,EDGEBLUE,q), o=document.createElement('canvas'); o.width=o.height=n; const g=o.getContext('2d'), z=q/sp.q;
+  g.imageSmoothingQuality='high'; g.translate(n/2,n/2); g.scale(z,z); g.drawImage(sp.cv,-sp.ox,-sp.oy);
+  M.cls='pim'+(planeClass.n=(planeClass.n||0)+1); let st=$('#pimcss'); if(!st){ st=document.createElement('style'); st.id='pimcss'; document.head.append(st); } st.append(`.${M.cls}{background-image:url(${o.toDataURL()})}`); return M.cls; }
 /* ---------- Workshop UI ---------- */
 function chipHTML(cat,p,sel,extra=''){
   const why=blocked(cat,p,S.design);
@@ -1860,7 +1939,7 @@ function commonGroups(){
 function renderControls(){ $('#controls').innerHTML=ERA.controls().join(''); }
 function verdictText(st){
   if(st.sm<-.04) return {bad:true,t:`Unflyable: the centre of gravity sits ${f0(-st.sm*100)}% of the chord behind the neutral point. Move weight forward, move the wing back, or enlarge the tail.`};
-  if(st.sm<.05) return {bad:true,t:`Twitchy: the CG is ${st.sm<0?`${f0(-st.sm*100)}% behind`:`only ${f0(st.sm*100)}% ahead of`} the neutral point. Very agile, like a Camel, but pilots have to fly it short of the stall, and a hard break can throw it into a spin.`};
+  if(st.sm<.05) return {bad:true,t:`Twitchy: the CG is ${st.sm<0?`${f0(-st.sm*100)}% behind`:`only ${f0(st.sm*100)}% ahead of`} the neutral point. A little more agile, but it never settles: its shots and bombs go wide, deck landings go wrong, and a hard break can throw it into a spin.`};
   if(st.sm>.3) return {bad:true,t:`Sluggish: the CG is ${f0(st.sm*100)}% ahead of the neutral point. Safe, but slow to answer the stick.`};
   return {bad:false,t:`${stabWord(st.sm)}: static margin ${f0(st.sm*100)}% of the chord.`};
 }
@@ -2545,8 +2624,11 @@ function makePlane(d,side,skill,name){
   // a twitchy machine (static margin under 5%) can be pulled closer to the stall: that part of its turn rate is extra
   // pull at the stall, not less drag, so the power and drag are fitted without it
   const agile=clamp(1+(.05-st.sm)*1.4,1,1.25);
-  return {side,name,design:d,st,tactic:'balanced',misReach:st.misRange||0,skill:Math.min(.95,skill+(st.view||0)),fit:fitFlight(Object.assign({},st,{turn:st.turn/agile}),!!(ERA.jet||st.jet),nmax),
-    vmax:st.speed/3.6,vs:st.stall/3.6,nmax,agile,rollRate:ERA.rollBase*st.roll,torque:st.torque,spinny:st.sm<.05?clamp(.2+(.05-st.sm)*3,.2,.5):0,   // chance of a spin each time it reaches the stall, before the pilot's skill
+  // These pilots turn more than real ones did, who mostly fought at high speed and in the vertical, so in a dogfight the gap between one
+  // wing and another is narrowed to about a third of what the sheet says.
+  const flyTurn=18.5*Math.pow(st.turn/agile/18.5,.3), flyStall=148*Math.pow(st.stall/148,.3);
+  return {side,name,design:d,st,tactic:'balanced',misReach:st.misRange||0,skill:Math.min(.95,skill+(st.view||0)),fit:fitFlight(Object.assign({},st,{turn:flyTurn,stall:flyStall}),!!(ERA.jet||st.jet),nmax),
+    vmax:st.speed/3.6,vs:flyStall/3.6,nmax,agile,rollRate:ERA.rollBase*st.roll,torque:st.torque,spinny:st.sm<.05?clamp(.2+(.05-st.sm)*3,.2,.5):0,   // chance of a spin each time it reaches the stall, before the pilot's skill
     hp:st.durability,hpMax:st.durability,armour:Object.assign({},d.armour||{}),fireP:st.fireP,rel:st.rel,
     selfHit:G.selfHit||0,leadV:bk.reduce((a,g,i,all)=>a+g.vel/all.length,0),aimMul:st.sightAim||1,
     guns:bk.map((g,i,a)=>Object.assign(g,{inMag:g.mag||1e9,cool:Math.random()*.1,jam:0,reload:0,lat:a.length>1?-1+2*i/(a.length-1):0})),
@@ -2562,17 +2644,17 @@ function rearGunFor(d){ if(!PARTS.rear||!PARTS.crew) return null; const Rg=part(
     stream:Math.max(1,Math.round(Rg.n*g.rpm*.9/(ERA.streamDiv||1200)))}; }
 // He takes the nearest enemy his mounting can bear on: a ring mounting covers the cone astern and above, a turret the whole upper
 // hemisphere except straight ahead. He leads the target by its speed relative to his own aircraft, and shoots worse in hard manoeuvres.
-const RGS={ring:16,turret:11};   // gunner's aiming error against a fixed gun's: a swinging gun on a bucking aircraft, aimed by eye
-function rearGunner(p,u,dt){ const G=p.rg; G.cool=Math.max(0,G.cool-dt); if(G.jam>0){ G.jam-=dt; return; } if(G.rounds<=0){ G.tgt=null; return; }
+const RGS={ring:36,turret:24};   // gunner's aiming error against a fixed gun's: a swinging gun on a bucking aircraft, aimed by eye
+function rearGunner(p,u,dt){ const G=p.rg; G.cool=Math.max(-dt,G.cool-dt); if(G.jam>0){ G.jam-=dt; return; } if(G.rounds<=0){ G.tgt=null; return; }
   const reach=ERA.gunR*(G.turret?1.15:.95); let best=null, bd=1e9;
   for(const q of F.planes){ if(q.side===p.side||!q.alive||q.gone) continue; const rel=vsub(q.pos,p.pos), dd=vlen(rel); if(dd>reach||dd<12) continue;
     const dir=vmul(rel,1/dd), astern=angleBetween(vmul(u,-1),dir), up=vdot(dir,p.up);
     if(G.turret?(astern<1.95&&up>-.3):(astern<1.3&&up>-.4)) if(dd<bd){ bd=dd; best=q; } }
   G.tgt=best; if(!best||G.cool>0) return;
   const g=G.g, mv=ERA.muzzle*g.vel, tl=bd/mv, aim=vsub(vadd(vadd(best.pos,vmul(vsub(best.V,p.V),tl)),[0,0,.5*GRAV*tl*tl]),p.pos);
-  const sg=ERA.spread*(G.turret?RGS.turret:RGS.ring)*(1.7-p.skill)*(1+Math.max(0,(p.n||1)-1)*.3)*(p.novice?1.6:1), jit=()=>(Math.random()+Math.random()-1)*sg;
+  const sg=ERA.spread/clamp(p.st.steady||1,.5,1.2)*(G.turret?RGS.turret:RGS.ring)*(1.7-p.skill)*(1+Math.max(0,(p.n||1)-1)*.3)*(p.novice?1.6:1), jit=()=>(Math.random()+Math.random()-1)*sg;
   const a=vnorm(aim), side=vnorm(vcross(a,[0,0,1])), upv=vcross(side,a), d=vnorm(vadd(a,vadd(vmul(side,jit()),vmul(upv,jit()))));
-  const n=Math.min(G.stream,G.rounds); G.cool=60*G.stream/(G.rpm*G.n); G.rounds-=n; p.rgShots+=n; p.shotT=F.t;
+  const gap=60*G.stream/(G.rpm*G.n), n=Math.min(G.stream*(1+Math.floor(-G.cool/gap)),G.rounds); G.cool=gap; G.rounds-=n; p.rgShots+=n; p.shotT=F.t;
   F.bullets.push({p:vsub(p.pos,vmul(u,2.5)),V:vadd(vmul(d,mv),p.V),life:reach*1.3/mv,owner:p,target:best,n,dmg:g.dmg*n,pen:g.pen,big:g.dmg>4,rear:true});
   if(Math.random()<ERA.jam*n*1.5) G.jam=4+Math.random()*4; }
 const outOfFight=p=>p.fuel<=0||p.noAmmo||p.engineOut||p.retreat;
@@ -2582,7 +2664,7 @@ const energyH=p=>p.pos[2]+p.v*p.v/(2*GRAV);
 function pilot(p,foe){
   const u=vnorm(p.V);
   let dir=u, tau=1.2, fire=false, throttle=1;
-  if(outOfFight(p)) dir=vnorm([p.side?1:-1,0,0]);   // home: your lines to the west, theirs to the east
+  if(outOfFight(p)) dir=p.home||vnorm([p.side?1:-1,0,0]);   // home: your lines to the west, theirs to the east (in a battle, its carrier)
   else if(!foe.alive||foe.gone||foe.withdrew) dir=vnorm([-p.pos[0],-p.pos[1],0]);
   else {
     const rel=vsub(foe.pos,p.pos), dist=vlen(rel), tl=dist/(ERA.muzzle*p.leadV);
@@ -2684,7 +2766,7 @@ function flyTowards(p,ai,dt,power){
   if(p.v<p.vs*.4){ p.V=vmul(vnorm(p.V),p.vs*.4); p.v=p.vs*.4; }
   p.pos=vadd(p.pos,vmul(p.V,dt)); p.n=n;
 }
-function particle(pos,type,n=1){
+function particle(pos,type,n=1){ if(F.battle) return;
   for(let i=0;i<n;i++){
     const s=type==='spark'?6+Math.random()*10:type==='fire'?3+Math.random()*12:1+Math.random()*2;
     const d=vnorm([Math.random()-.5,Math.random()-.5,Math.random()-.5]), life=type==='smoke'?2.6:type==='trail'?3:type==='fire'?1.1:.35;
@@ -2709,6 +2791,11 @@ function hit(t,shooter,b){
   else if(zone==='pilot'){ t.wounds+=dmg; if(t.wounds>=K_.wk||Math.random()<K_.pk*dmg) kill(t,'pilot'); else t.skill*=Math.pow(.75,dmg*3/K_.wk); }
   else t.ctrl=Math.max(.5,t.ctrl-K_.ctrl*dmg);
 }
+// The edge one aircraft has over another that its pilot cannot show by turning: being faster, and climbing better, he chooses when to come
+// in and when to leave, gets the steadier shots, and is seldom long in anybody else's sights (hitChance: the share of the rounds that reach
+// an aircraft that tell; a gunner swinging a gun on a bucking bomber makes few of them do so). The same in test flights and battles.
+const hitChance=b=>b.rear?.25:clamp(.75*Math.pow(fightEdge(b.owner.st,b.target.st),1.7)*Math.pow(clamp(b.owner.st.steady||1,.4,1.15),1.6),.06,1);
+const fightEdge=(a,b)=>b&&b.speed?clamp(Math.pow(a.speed/b.speed,2.6)*Math.pow(Math.max(1,a.climb)/Math.max(1,b.climb),.3),.4,2.4):1;
 function updatePlane(p,foe,dt){
   if(p.gone) return;
   if(!p.alive){
@@ -2728,6 +2815,7 @@ function updatePlane(p,foe,dt){
   if(p.cut>0) p.cut-=dt; else if(Math.random()<dt*(1-p.rel)*.04){p.cut=2.5+Math.random()*2; p.cuts++;}
   const power=p.engineOut?0:p.eng*(p.cut>0?.3:1);
   if(p.engineOut){ p.glide+=dt; if(p.glide>9){p.gone=true; p.withdrew=true; p.reason='forced down'; credit(p); return;} }
+  if(p.kin){ p.pos=vadd(p.pos,vmul(p.V,dt)); if(p.rg) rearGunner(p,vnorm(p.V),dt); return; }   /* in a battle: a bomber keeping to its course */
   const ai=pilot(p,foe);
   flyTowards(p,ai,dt,power*ai.throttle);
   const gz=groundAt(p.pos[0],p.pos[1]); if(p.pos[2]<=gz){ p.pos[2]=gz; kill(p,'ground'); p.downT=5; return; }
@@ -2735,19 +2823,21 @@ function updatePlane(p,foe,dt){
   // guns: belts, drums, jams
   const u=vnorm(p.V), right=vcross(u,p.up);
   for(const g of p.guns){
-    g.cool=Math.max(0,g.cool-dt);
+    g.cool=Math.max(-dt,g.cool-dt);
     if(g.jam>0){g.jam-=dt; continue;}
     if(g.reload>0){g.reload-=dt; if(g.reload<=0) g.inMag=Math.min(g.mag,g.rounds); continue;}
     if(!ai.fire||g.rounds<=0||g.cool>0) continue;
-    const n=Math.min(g.stream,g.rounds); g.cool=60*g.stream/(g.rpm*g.n); g.rounds-=n; p.shots+=n; p.shotT=F.t;
-    const sg=ERA.spread*(1.7-p.skill)*g.aim*p.aimMul*(p.novice?2:1), jit=()=>(Math.random()+Math.random()-1)*sg;
+    const gap=60*g.stream/(g.rpm*g.n); for(let due=1+Math.floor(-g.cool/gap);due>0&&g.rounds>0;due--){
+    const n=Math.min(g.stream,g.rounds); g.cool=Math.max(0,g.cool)+(due===1?gap:0); g.rounds-=n; p.shots+=n; p.shotT=F.t;
+    const sg=ERA.spread/Math.pow(clamp(p.st.steady||1,.5,1.2),1.6)/fightEdge(p.st,foe.st)*(1.7-p.skill)*g.aim*p.aimMul*(p.novice?2:1), jit=()=>(Math.random()+Math.random()-1)*sg;
     // wing guns sit out on the wings and are angled in to meet at 250 m
     const lat=g.at==='wing'?(g.flip=-(g.flip||1))*p.design.span*.28:g.lat;
     const d=vnorm(vadd(u,vadd(vmul(right,jit()-(g.at==='wing'?lat/250:0)),vmul(p.up,jit())))), mv=ERA.muzzle*g.vel;
+    if(F.battle&&TR&&!(p.trcT>F.t)){ p.trcT=F.t+.35; const q=vadd(p.pos,vmul(u,ERA.gunR*1.2)); (TR.trc||(TR.trc=[])).push({x0:F.ox+p.pos[0]/1000,y0:F.oy+p.pos[1]/1000,a0:p.pos[2],x1:F.ox+q[0]/1000,y1:F.oy+q[1]/1000,a1:q[2],t:TR.t,dur:.55,ext:1,light:true}); }
     F.bullets.push({p:vadd(vadd(p.pos,vmul(u,4)),vmul(right,lat)),V:vadd(vmul(d,mv),p.V),life:ERA.gunR*1.4/mv,owner:p,target:foe,n,dmg:g.dmg*n,pen:g.pen,big:g.dmg>4});
     if(p.selfHit&&Math.random()<p.selfHit){p.eng=Math.max(.5,p.eng-.01); p.ownProp++;}
     if(g.mag){ g.inMag--; if(g.inMag<=0&&g.rounds>0){g.reload=5; p.drums++;} }
-    if(Math.random()<(g.mag?.0015:ERA.jam)*n){g.jam=3+Math.random()*3; p.jams++;}
+    if(Math.random()<(g.mag?.0015:ERA.jam)*n){g.jam=3+Math.random()*3; p.jams++; break; } }
   }
   if(p.rg) rearGunner(p,u,dt);
   if(p.evadeT>0) p.evadeT-=dt;
@@ -2851,8 +2941,9 @@ function chooseTactic(p,q){
   const a=p.st, b=q.st, turn=a.turn/b.turn, climb=a.climb/b.climb, speed=a.speed/b.speed;
   if(turn>1.06&&turn>=climb*.95) return 'turn';
   // faster or better-climbing: fight on its own terms, slashing and extending. Jets do not: at their speeds a long extension
-  // only hands the enemy your tail, so a jet that is faster still fights at close quarters.
-  if(ERA.id!=='super'&&(climb>1.08||speed>1.06)) return 'energy';
+  // only hands the enemy your tail, so a jet that is faster still fights at close quarters; nor do the fighters of this war, where running
+  // out straight and climbing only cost them the fight. Their speed tells when they break off: nobody can follow them.
+  if(ERA.id!=='super'&&ERA.id!=='ww2'&&(climb>1.08||speed>1.06)) return 'energy';
   return turn>1.02?'turn':'balanced';
 }
 // When a side has lost most of its aircraft, the rest break off for home.
@@ -2861,6 +2952,10 @@ function squadMorale(){
     const theirs=F.planes.filter(p=>p.side!==sd&&p.alive&&!p.gone&&!outOfFight(p)).length, left=mine.filter(p=>p.alive&&!p.gone&&!outOfFight(p)).length;
     if(((lost>=Math.ceil(mine.length*.5))||(left<theirs*.4&&lost>0))&&lost<mine.length) for(const p of mine) if(p.alive&&!p.retreat){ p.retreat=true; if(!p.reason) p.reason='morale'; } }
 }
+// In a battle: fighters who have lost most of their number, or are badly hit, break off.
+function dogMorale(){ F.seen0=F.seen0||[new Set(),new Set()]; for(const sd of [0,1]){ const fs=F.planes.filter(p=>p.side===sd&&!p.kin); for(const p of fs) F.seen0[sd].add(p.bp); const n0=F.seen0[sd].size, left=fs.filter(p=>p.alive&&!p.gone&&!outOfFight(p)).length;
+    if(n0>=4&&left<n0*.4) for(const p of fs) if(p.alive&&!p.retreat) p.retreat=true;
+    for(const p of fs) if(p.alive&&!p.retreat&&(p.hp<p.hpMax*.3||p.eng<.6)) p.retreat=true; } }
 function decideSquad(){
   const fighters=F.planes, isLost=p=>!p.alive||p.reason==='forced down'||p.reason==='engine';
   const lost=sd=>fighters.filter(p=>p.side===sd&&isLost(p)).length, dmg=sd=>fighters.filter(p=>p.side===sd).reduce((s,p)=>s+p.dmg,0);
@@ -2883,7 +2978,7 @@ function simStep(dt){
     const t=bl.target;
     if(t.alive&&!t.gone){   // closest approach of round and target during this step
       const r0=vsub(bl.p,t.pos), rv=vsub(bl.V,t.V), s=clamp(-vdot(r0,rv)/(vdot(rv,rv)||1),0,dt);
-      if(vlen(vadd(r0,vmul(rv,s)))<ERA.hitR){ bl.life=0; bl.p=vadd(bl.p,vmul(bl.V,s)); if(bl.rear) bl.owner.rgHits+=bl.n||1; hit(t,bl.owner,bl); continue; }
+      if(vlen(vadd(r0,vmul(rv,s)))<ERA.hitR){ bl.life=0; if(Math.random()>hitChance(bl)) continue; bl.p=vadd(bl.p,vmul(bl.V,s)); if(bl.rear) bl.owner.rgHits+=bl.n||1; hit(t,bl.owner,bl); continue; }
     }
     bl.V[2]-=GRAV*dt; bl.p=vadd(bl.p,vmul(bl.V,dt)); bl.life-=dt;
   }
@@ -2893,7 +2988,7 @@ function simStep(dt){
   for(const q of F.parts){q.p=vadd(q.p,vmul(q.V,dt)); q.V=vmul(q.V,.97); if(q.type==='smoke') q.V[2]+=.6*dt; q.life-=dt;}
   F.parts=F.parts.filter(q=>q.life>0);
   for(const ch of F.chutes) if(!ch.down){ ch.V=vmul(ch.V,.99); ch.p=vadd(ch.p,vmul(ch.V,dt)); ch.p[2]-=7*dt; if(ch.p[2]<=0) ch.down=true; }
-  if(!F.outcome){ squadMorale(); const act=sd=>F.planes.some(p=>p.side===sd&&!p.gone&&p.alive&&!outOfFight(p));
+  if(F.battle) dogMorale(); else if(!F.outcome){ squadMorale(); const act=sd=>F.planes.some(p=>p.side===sd&&!p.gone&&p.alive&&!outOfFight(p));
     if(!act(0)||!act(1)||F.t>F.tLimit) F.outcome=decideSquad(); }
   if(F.outcome&&!F.finished){ F.endT+=dt; if(F.endT>2) finish(); }
 }
@@ -2903,6 +2998,7 @@ const BREAK={morale:'lost heart and broke off',fuel:'ran out of fuel',ammo:'ran 
 /* ---------- Sortie rendering ---------- */
 const sky=$('#sky'), sky3=$('#sky3'); let sctx=null, T=null;
 function drawPlaneTop2(c,p){
+  if(p.alive){ let sc=1.6*MAPSC; planeDraw(c,p.design,p.x,p.y,p.h/DEG+90,2.8*sc,{edge:p.paint.body}); return; }   // the drawing office's picture, edged in its side's colour
   const d=p.design, st=p.st, radial=part('engine',d.engine).type==='radial', bi=part('layout',d.layout).wings===2;
   const k=2.8, pf=bi?'rect':d.planform, col=p.paint.body, dk=p.paint.dark;
   let sc=1.6*MAPSC; if(!p.alive) sc*=Math.max(.35,1-p.downT*.25);
@@ -4050,6 +4146,17 @@ const DROPS=[
     'Aircraft being ranged keep the places they were given, whichever is ready first, so none trade places on deck any more. A row that fills or empties no longer shuffles sideways.',
     'An aircraft with too little deck ahead of it, or barely enough, taxies forward to a catapult, is hooked up and is shot off along its track, by a shuttle you can see in 3D.',
   ]},
+  {at:'2026-12-01T12:00:00+13:00',items:[
+    'On the chart, on the carriers’ decks and in the Airgroups screen every aircraft is drawn as it looks in the drawing office’s plan view, in its own paint, with its wings folded when they are. The enemy’s are edged in red, and their carriers’ decks show their aircraft when you can see them.',
+    'On the chart aircraft fly across from one thing to the next (taking off and joining their flight, coming round to land) instead of jumping, and can be seen climbing and diving.',
+    'Aircraft no longer take off through those parked at the bow: before a launch the forward park is moved aft, as far as it leaves a take-off run, and a launch waits until the deck ahead is clear.',
+    'Crowded carriers no longer choke their own decks. Bombers are stowed below first and fighters left on deck, bombers with nothing to do are struck below when there is room, and aircraft waiting to land come before the next launch. A carrier takes no more on deck than she could get back aboard, so the most crowded (Yorktown in 1942, Implacable) sail with fewer.',
+    'The aircraft designer is rebalanced. A longer fuselage and a bigger tail make a steadier aircraft, and so does not setting the centre of gravity too far back: it shoots, bombs and lands on better. Steadiness has its own line on the sheet. A big engine needs more tail than a small one. About half of what an aircraft costs no longer depends on its size, so tiny aircraft are not the cheap answer to everything; big airframes are stronger; and a small one is still faster, cheaper and takes less hangar.',
+    'Armour, self-sealing tanks, the kind of engine and the airframe all count in battle: the sheet’s Survival line sums them up. Serviceability counts too: unreliable aircraft take longer to make ready, turn back with engine trouble, and now and then are lost. Each kind of gun fires until its own rounds are gone, instead of all stopping when the first runs dry.',
+    'Air combat in battle is the same as in a test flight: where fighters meet the enemy they fly out a real dogfight, with the same pilots, guns and damage, and you can watch it on the chart and in 3D. Damage lasts until the aircraft is back aboard.',
+    'The dogfight tactic of running out straight and climbing, which lost nearly every fight for whoever had the faster aircraft, is gone. Speed and climb now give a pilot the better chances, and turning counts for less than it did.',
+    'A squadron is all of one type: fighters, dive bombers or torpedo bombers. In the Airgroups screen each is marked and coloured by its type, so the wrong one is not sent. The enemy’s are made up the same way.',
+  ]},
 ];
 const dropTime=at=>new Date(at).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 { let n=0; const html=DROPS.map(d=>{ const lines=d.items.map(t=>`<li><span class="num">#${++n}</span><span>${t}</span></li>`).reverse().join(''); return `<section><h4>${dropTime(d.at)}</h4><ul>${lines}</ul></section>`; }).reverse().join('');
@@ -4414,7 +4521,7 @@ for(const [id,k] of [['cvt-comp','comp'],['cvt-3d','d3'],['cvt-water','water']])
 // sets whether it can happen, and the sea's pitch and roll set how fast. Times are in seconds, distances on deck in metres from the
 // forward end of the flight deck, and positions at sea in kilometres (x east, y north).
 const TRK={launch:25,land:35,lift:40,spot:45,warm:240,taxi:20,go:150,rearm:{fighter:420,dive:900,torpedo:1200},cat:{c34:90,c38:60,c40:45,c43:35}};
-const ROLECOL={fighter:'#D8463A',dive:'#4C9E45',torpedo:'#3D7FD6'};
+const CAPORD=['aft','fwd','hangar'], ROLEORD=['fighter','dive','torpedo'], ROLECOL={fighter:'#D8463A',dive:'#4C9E45',torpedo:'#3D7FD6'};
 let TR=null;
 const trS=()=>S.trials||(S.trials={cls:null,sea:4,air:{}});
 const trLib=()=>[S.design,...(S.lib||[])].filter((d,i,a)=>d&&a.findIndex(x=>x.name===d.name)===i);
@@ -4461,22 +4568,33 @@ function shipDmgText(T){ if(T.status!=='afloat') return {sinking:'Sinking',capsi
   return [h.bomb&&`${h.bomb} bomb${h.bomb>1?'s':''}`,h.torp&&`${h.torp} torpedo${h.torp>1?'es':''}`,h.near&&`${h.near} near miss${h.near>1?'es':''}`,T.flood>1&&`${fmtK(T.flood)} t of water`,Math.abs(T.list)>.5&&`list ${f1(Math.abs(T.list))}°`,T.fires&&`${T.fires} fire${T.fires>1?'s':''}`,T.deckHoles&&`${T.deckHoles} hole${T.deckHoles>1?'s':''} in the flight deck`,shipSys(T)].filter(Boolean).join(' · '); }
 function trAirList(cv,cs){ const ts=trS(), out=[]; for(const d of trLib()){ const a=compute(d), f=cvAircraft(cv,cs,a,d), n=f.ok?(ts.air[d.name]||0):0; for(let i=0;i<n;i++) out.push({d,a,f}); } return out; }
 // Where everything goes at the start: the hangar first (if the aircraft fits it and a lift), then the forward deck.
-function trStow(cv,cs,list){ let area=cs.hArea2, hangar=0, deck=0, aft=0, left=0;
+// When some must stand on deck, the bombers are stowed below first and fighters are the ones left on deck, ready to go up without a lift;
+// but only if that finds a place for as many.
+function trStow(cv,cs,list){ const a=list.slice(), r=trStow0(cv,cs,list); if(!r.deck||!a.some(x=>navalise(x.d).role==='fighter')) return r;
+  const b=[...a.filter(x=>navalise(x.d).role!=='fighter'),...a.filter(x=>navalise(x.d).role==='fighter')], q=trStow0(cv,cs,b);
+  if(q.left<=r.left){ list.splice(0,list.length,...b); return q; }
+  list.splice(0,list.length,...a); return trStow0(cv,cs,list); }
+function trStow0(cv,cs,list){ let area=cs.hArea2, hangar=0, deck=0, aft=0, left=0;
   const fwd=[]; for(const x of list){ const fh=x.a.foldSpan*x.d.fusLen*HPACK; if(!x.f.tall&&x.f.lift&&area>=fh){ area-=fh; hangar++; x.where='hangar'; } else if(cv.barrier||!x.f.tall&&x.f.lift) fwd.push(x); else { left++; x.where=null; } }   // with no barrier, everything parked forward must be able to go below before anything lands
   // the forward park is spotted type by type, widest folded first, so each row is of one kind and packs tight; the list is put in that order
   fwd.sort((p,q)=>q.a.foldSpan-p.a.foldSpan||(p.d.name<q.d.name?-1:p.d.name>q.d.name?1:0));
   { const fs=new Set(fwd); const rest=list.filter(x=>!fs.has(x)); list.splice(0,list.length,...rest.filter(x=>x.where==='hangar'),...fwd,...rest.filter(x=>x.where!=='hangar')); }
   // the forward park leaves room ahead of the barrier for four aircraft to land, or nothing could ever come aboard
-  const P=fwd.map(x=>({d:x.d,st:x.a})), big=P.slice().sort((a,b)=>b.st.foldSpan*b.d.fusLen-a.st.foldSpan*a.d.fusLen)[0]; let cap=trFwdLayout(cv,P).fit;
+  const P=fwd.map(x=>({d:x.d,st:x.a})), big=P.slice().sort((a,b)=>b.st.foldSpan*b.d.fusLen-a.st.foldSpan*a.d.fusLen)[0]; let cap=trFwdLayout(cv,P).fit; const all=cap;
   if(big) while(cap>0&&trFwdLayout(cv,[...P.slice(0,cap),big,big,big,big]).fit<cap+4) cap--;
   for(let i=0;i<cap&&i<fwd.length;i++){ deck++; fwd[i].where='fwd'; }
   // what will not fit forward stands in a deck park aft of the barrier, as carriers kept one: it is the first to launch, and nothing can
   // land until it has been launched or struck forward
-  const A=fwd.slice(cap), af=cv.barrier&&A.length?trAftLayout(cv,A.map(x=>({d:x.d,st:x.a}))).fit:0;
-  A.forEach((x,i)=>{ if(i<af){ aft++; x.where='aft'; } else { left++; x.where=null; } });
+  const A=fwd.slice(cap), af=cv.barrier&&A.length?trAftLayout(cv,A.map(x=>({d:x.d,st:x.a})),trBar(cv)+3).fit:0, afMax=Math.max(0,all-cap);   // no more on deck in all than could stand forward, or they could never all come back aboard
+  A.forEach((x,i)=>{ if(i<Math.min(af,afMax)){ aft++; x.where='aft'; } else { left++; x.where=null; } });
   return {hangar,deck:deck+aft,fwd:deck,aft,left}; }
 // The deck in plan. The barrier stands a little over halfway aft; the landing area is behind it, the forward park in front of it.
 const trBar=cv=>cv.deckL*.6;
+// The deck park aft with the aircraft being moved back to it, each in the place it will keep.
+const trAftAll=()=>[...TR.aft,...TR.planes.filter(q=>q.state==='spotaft')].sort((a,b)=>(a.aftN||0)-(b.aftN||0));
+// The aircraft parked (or being moved) forward that stand in the way of p taking off down the deck from x0 along the line y.
+function bowFoul(p,x0,y){ const cv=TR.cv; trFwdLayout(cv,[...TR.fwd,...TR.planes.filter(q=>q.state==='spotfwd').sort((a,b)=>a.t-b.t)]);
+  return TR.planes.filter(q=>q!==p&&((q.state==='fwd'||q.state==='spotfwd')&&q.dx<x0&&Math.abs(q.dy-y)<p.d.span/2+q.st.foldSpan*.45||q.state==='spotaft')); }
 // The range with the aircraft on their way to it, each in the place it will keep: they were given their places in the order they set off
 // (spotN, the latest furthest forward), and finishing out of that order changes nobody's place. extra: one about to set off.
 const spotOrd=p=>p.spotN??-1;
@@ -4493,7 +4611,7 @@ function runOff(p){ const v1n=Math.max(4,p.st.vlof-(p.wod||0)), run=Math.max(5,p
 // The range of centrelines a row of aircraft can use across the deck, with wingtips kept clear of the island where the row runs past it.
 function trRowBand(ib,xa,xb,Wd,sp,gap){ let cl=-(Wd-sp*gap)/2, ch=(Wd-sp*gap)/2;
   if(ib&&xb>ib.x0&&xa<ib.x1){ if(ib.side<0) cl=Math.max(cl,-ib.inner+sp/2+.4); else ch=Math.min(ch,ib.inner-sp/2-.4); } return [cl,ch]; }
-function trPackLayout(cv,pack){ const out=[], ib=islBand(cv), Wd=cv.deckW*.92; let x=TR&&TR.cv===cv&&TR.aft&&TR.aft.length?trAftLayout(cv,TR.aft).front-1.5:cv.deckL-2, i=pack.length-1;   // ahead of any deck park aft
+function trPackLayout(cv,pack){ const out=[], ib=islBand(cv), Wd=cv.deckW*.92; const aft=TR&&TR.cv===cv&&TR.aft?trAftAll():[]; let x=aft.length?trAftLayout(cv,aft).front-1.5:cv.deckL-2, i=pack.length-1;   // ahead of any deck park aft
   while(i>=0){ const p0=pack[i], sp=p0.d.span, [cl,ch]=trRowBand(ib,x-p0.d.fusLen,x,Wd,sp,.62);
     if(cl>ch){ x=ib.x0-.5; continue; }   // the island leaves no room for even one: start the row just ahead of it
     const row=[]; let rd=0, ms=0;   // side by side only where the wings clear each other, with a metre between the tips
@@ -4504,30 +4622,31 @@ function trPackLayout(cv,pack){ const out=[], ib=islBand(cv), Wd=cv.deckW*.92; l
 // Aircraft parked forward stand folded in rows from the bow aft, up to the barrier, clear of the island, packed as tight as deck crews
 // packed them: tails hanging out over the deck edge, and every other row nested into the one ahead, each aircraft set between two of
 // the other's, so the rows overlap by a seventh of a fuselage.
-function trFwdLayout(cv,list){ const lim=cv.barrier?trBar(cv)-3:cv.deckL*.45, ib=islBand(cv), Wd=cv.deckW*1.06; let x=6, fit=0, i=0, prev=null;
+function trFwdLayout(cv,list){ const lim=cv.barrier?trBar(cv)-3:cv.deckL*.45, ib=islBand(cv), Wd=cv.deckW*1.06; let x=6, fit=0, i=0, prev=null, pair=false;
   while(i<list.length){ const p0=list[i], fs=p0.st.foldSpan; if(x+p0.d.fusLen>lim) break;
     const [cl,ch]=trRowBand(ib,x,x+p0.d.fusLen,Wd,fs,1); if(cl>ch){ x=ib.x1+.5; prev=null; continue; }
     // a nested row takes the gaps of the row ahead, where they are wide enough and inside the deck; otherwise a plain row, spread evenly
-    let slots=null; if(prev&&prev.length>1){ slots=[]; for(let k=0;k+1<prev.length;k++){ const y=(prev[k]+prev[k+1])/2; if(prev[k+1]-prev[k]>=fs+.45-1e-9&&y>=cl-1e-9&&y<=ch+1e-9) slots.push(y); } if(!slots.length) slots=null; }
+    let slots=null; if(prev&&prev.length>1){ slots=[]; for(let k=0;k+1<prev.length;k++){ const y=(prev[k]+prev[k+1])/2; if(prev[k+1]-prev[k]>=fs+.45-1e-9&&y>=cl-1e-9&&y<=ch+1e-9) slots.push(y); } if(slots.length<2) slots=null; }
     const row=[]; let rd=0, ms=0;
     while(i<list.length&&x+list[i].d.fusLen<=lim){ const m=Math.max(ms,list[i].st.foldSpan); if(slots?row.length>=slots.length:row.length&&row.length*(m+.45)>ch-cl+1e-9) break; row.push(list[i]); ms=m; rd=Math.max(rd,list[i].d.fusLen); i++; fit++; }
     if(!row.length) break;
     const n=i<list.length?row.length:Math.max(row.length,1+Math.floor((ch-cl)/(ms+.45)+1e-9)), ys=slots?slots.slice(0,row.length):row.map((p,k)=>n>1?cl+(ch-cl)*k/(n-1):(cl+ch)/2);
-    row.forEach((p,k)=>{ p.dx=x; p.dy=ys[k]; }); x+=slots?rd*.86+.3:rd*.86+.3; prev=slots?null:ys; }
-  if(fit) x+=list[fit-1].d.fusLen*.14;
+    row.forEach((p,k)=>{ p.dx=x; p.dy=ys[k]; }); pair=!slots&&n===2; x+=rd*(pair?1.02:.86)+.3; prev=slots||pair?null:ys; }   /* rows of two stand nose to tail */
+  if(fit&&!pair) x+=list[fit-1].d.fusLen*.14;
   return {fit,end:x}; }
 // The deck park aft stands folded in rows from the stern forward, packed as the forward park is, no further forward than just behind the
 // barrier. list[0] is aftmost. front is where the park ends forward.
-function trAftLayout(cv,list){ const lim=trBar(cv)+3, ib=islBand(cv), Wd=cv.deckW*1.06; let x=cv.deckL-2, fit=0, i=0, prev=null;
+// (lim0: how far forward it may come. At sea, with the whole park moved aft for a launch, it may come past the barrier.)
+function trAftLayout(cv,list,lim0){ const lim=lim0??cv.deckL*.2, ib=islBand(cv), Wd=cv.deckW*1.06; let x=cv.deckL-2, fit=0, i=0, prev=null, pair=false;
   while(i<list.length){ const p0=list[i], fs=p0.st.foldSpan; if(x-p0.d.fusLen<lim) break;
     const [cl,ch]=trRowBand(ib,x-p0.d.fusLen,x,Wd,fs,1); if(cl>ch){ x=ib.x0-.5; prev=null; continue; }
-    let slots=null; if(prev&&prev.length>1){ slots=[]; for(let k=0;k+1<prev.length;k++){ const y=(prev[k]+prev[k+1])/2; if(prev[k+1]-prev[k]>=fs+.45-1e-9&&y>=cl-1e-9&&y<=ch+1e-9) slots.push(y); } if(!slots.length) slots=null; }
+    let slots=null; if(prev&&prev.length>1){ slots=[]; for(let k=0;k+1<prev.length;k++){ const y=(prev[k]+prev[k+1])/2; if(prev[k+1]-prev[k]>=fs+.45-1e-9&&y>=cl-1e-9&&y<=ch+1e-9) slots.push(y); } if(slots.length<2) slots=null; }
     const row=[]; let rd=0, ms=0;
     while(i<list.length&&x-list[i].d.fusLen>=lim){ const m=Math.max(ms,list[i].st.foldSpan); if(slots?row.length>=slots.length:row.length&&row.length*(m+.45)>ch-cl+1e-9) break; row.push(list[i]); ms=m; rd=Math.max(rd,list[i].d.fusLen); i++; fit++; }
     if(!row.length) break;
     const n=i<list.length?row.length:Math.max(row.length,1+Math.floor((ch-cl)/(ms+.45)+1e-9)), ys=slots?slots.slice(0,row.length):row.map((p,k)=>n>1?cl+(ch-cl)*k/(n-1):(cl+ch)/2);
-    row.forEach((p,k)=>{ p.dx=x-p.d.fusLen; p.dy=ys[k]; }); x-=rd*.86+.3; prev=slots?null:ys; }
-  if(fit) x-=list[fit-1].d.fusLen*.14;
+    row.forEach((p,k)=>{ p.dx=x-p.d.fusLen; p.dy=ys[k]; }); pair=!slots&&n===2; x-=rd*(pair?1.02:.86)+.3; prev=slots||pair?null:ys; }
+  if(fit&&!pair) x-=list[fit-1].d.fusLen*.14;
   return {fit,front:fit?x:cv.deckL-2}; }
 // Each carrier at sea, yours or an enemy's, keeps its own deck, lifts, aircraft, flights and orders. TR always holds the one being
 // worked on (the one you are looking at, between steps); the others wait in TR.cvs and are swapped in to be stepped.
@@ -4584,7 +4703,7 @@ function trLiftOK(L,p,down,park){ const cv=TR.cv; if(L.busy>TR.t||L.broken) retu
     const over=q=>q!==p&&q.dx<L.x+L.l/2&&q.dx+q.d.fusLen>L.x-L.l/2&&Math.abs(q.dy)<L.w/2+(q.state==='ranged'||q.state==='spotting'?q.d.span:q.st.foldSpan)/2;
     const occ=packWith(); trPackLayout(cv,occ); if(occ.some(over)) return false;
     const fo=[...TR.fwd,...TR.planes.filter(q=>q.state==='spotfwd').sort((a,b)=>a.t-b.t)]; trFwdLayout(cv,fo); if(fo.some(over)) return false;
-    if(TR.aft.length&&!park){ trAftLayout(cv,TR.aft); if(TR.aft.some(over)) return false; } }   // (park: the deck crew shifts the park aft to let one of its own down)
+    if(!park){ const all=trAftAll(); if(all.length){ trAftLayout(cv,all); if(all.some(over)) return false; } } }   // (park: the deck crew shifts the park aft to let one of its own down)
   if(!L.edge){ if(TR.ops==='recover'&&L.x+L.l/2>trBar(cv)) return false; const pk=trPackLayout(cv,TR.pack); if(TR.pack.length&&L.x+L.l/2>pk.front) return false;
     if(!down&&TR.fwd.length){ const fl=trFwdLayout(cv,TR.fwd); if(L.x-L.l/2<fl.end) return false; } }
   const a=p.st, d=p.d; return L.edge?a.foldSpan<=L.w+4&&d.fusLen<=L.l+1:(a.foldSpan<=L.w&&d.fusLen<=L.l)||(a.foldSpan<=L.l&&d.fusLen<=L.w); }
@@ -4592,7 +4711,10 @@ const trCanBelow=p=>!p.f.tall&&p.f.lift;
 // The deck an aircraft needs ahead of it to fly off with this wind over the deck: 40 m for a catapult shot, or its take-off run.
 function trRunNeed(p,W){ const cv=TR.cv, cs=TR.cs; if(cv.cats>0&&!TR.ship.catsOut&&(p.st.massTO||p.st.mass)<=cs.cat.kg&&p.st.vlof<=cs.cat.v/3.6+W.head) return 40; return Math.max(0,p.st.vlof-W.head)**2/(2*p.st.acc)+15; }
 const trHangarFree=()=>TR.cs.hArea2-TR.planes.filter(p=>p.state==='hangar'||p.state==='liftdown').reduce((s,p)=>s+p.st.foldSpan*p.d.fusLen*HPACK,0);
-function trRearmTime(p){ return TRK.rearm[p.role]*(p.state==='fwd'&&!trCanBelow(p)?1.5:1)*((TR.cs.faults&&TR.cs.faults.rearmK)||1); }
+// How likely one is to make a mess of a deck landing, against the war's ordinary naval aircraft (1): faster over the deck, unsteady, or
+// with a long nose between the pilot and the deck. eng: its speed over the deck, m/s.
+const landRisk=(p,eng)=>clamp(Math.pow(Math.max(6,eng)*3.6/75,1.2)/clamp(p.st.steady||1,.5,1.15)*Math.pow((p.st.noseLen||4)/4,1.2),.5,3);
+function trRearmTime(p){ return TRK.rearm[p.role]*(p.state==='fwd'&&!trCanBelow(p)||p.state==='aft'&&p.role!=='fighter'?1.5:1)*((TR.cs.faults&&TR.cs.faults.rearmK)||1)*(1+1.2*Math.max(0,.92-(p.st.serv??.92)))*(p.hurt?3:1); }   // a troublesome engine keeps it on the hangar floor longer
 // A ship turning at about two of her lengths' radius and gathering or losing way slowly, toward the course and speed she has been
 // given: steerHdg and steerKn when she keeps station or takes evasive action, otherwise ordHdg and ordKn.
 function shipMove(sh,dt,L,max){ const oh=sh.steerHdg??sh.ordHdg, ok=sh.steerKn??sh.ordKn, dh=angN(oh-sh.hdg), rate=Math.max(.15,sh.kn*KN/(2.2*L)*180/Math.PI);
@@ -4655,33 +4777,54 @@ function trStepCV(dt){
   const W=trWOD(), into=Math.abs(W.rel)<=20, flyable=!m.stop;
   // in the hangar: rearming and refuelling, and with an open hangar, warming engines for the next launch
   for(const p of R.planes){ if(p.rearm&&p.rearm<=t&&R.avgas<p.d.fuelL){ trWarn('avgas','The aviation fuel is used up: no more refuelling.',900); p.rearm=t+120; continue; }
-    if(p.rearm&&p.rearm<=t){ p.rearm=0; p.armed=true; p.dropped=false; p.ammoS=null; p.fuel=p.st.range/p.st.cruise*3600*.92; R.avgas-=p.d.fuelL; if(p.landT!=null) R.stats.turn.push(t-p.landT); p.landT=null; }
+    if(p.rearm&&p.rearm<=t){ p.rearm=0; p.armed=true; p.dropped=false; p.ammoS=null; p.dmg=null; p.hurt=false; p.fuel=p.st.range/p.st.cruise*3600*.92; R.avgas-=p.d.fuelL; if(p.landT!=null) R.stats.turn.push(t-p.landT); p.landT=null; }
     if(p.state==='hangar'&&p.armed&&p.order&&cv.hside==='open'&&!p.warm){ p.warmT=p.warmT||t; if(t-p.warmT>=TRK.warm) p.warm=true; } }
   // lifts finishing their trips
   for(const L of R.lifts) if(L.load&&L.busy<=t){ const p=L.load; L.load=null;
     if(p.state==='liftup'){ p.state='deckq'; L.hold=p; } else if(p.state==='liftdown'){ p.state='hangar'; L.upAt=t+12; p.warm=false; if(!p.armed&&!p.rearm) p.rearm=t+trRearmTime(p); } }   // empty, a lift takes 12 s to come back up
+  const due=R.circuit.length||R.flights.some(f=>f.mission==='home'&&Math.hypot(f.x-R.ship.x,f.y-R.ship.y)<60)||R.planes.some(p=>p.state==='air'&&p.fuel<3000);   // aircraft will want to land soon
+  // Before aircraft are ranged for a launch, those parked forward are moved back to the deck park aft, so that the bow is clear: as far as
+  // they can be and still leave a take-off run ahead of them. Nothing is ranged until that is done.
+  for(const p of R.planes.filter(q=>q.state==='spotaft'&&q.t<=t).sort((a,b)=>(a.aftN||0)-(b.aftN||0))){ p.state='aft'; R.aft=[...R.aft,p].sort((a,b)=>(a.aftN||0)-(b.aftN||0)); }
+  // the wind she can make over the deck for a launch: the range is gauged by that, not by what there is before she turns into the wind
+  const WX={head:Math.max(W.head,KN*Math.min(46,R.wind.kn+cs.speed*spdF(sh)*.95))};
+  // with aircraft waiting to land and nothing ranged, the deck officer brings nothing more up until they are down
+  const landFirst=R.auto&&R.circuit.length>0&&!R.pack.length&&!R.planes.some(q=>q.state==='spotting');
+  let clearing=R.planes.some(q=>q.state==='spotaft'), CUR=R.cur;
+  if(!clearing&&!R.fwd.length) CUR.shiftT=null;
+  { const up=R.planes.filter(p=>p.armed&&(p.order&&p.state==='hangar'||p.respot&&(p.state==='fwd'||p.state==='aft')));
+    if(up.length&&R.fwd.length&&R.ops==='idle'&&!due&&!R.pack.length&&!R.planes.some(q=>q.state==='spotting'||q.state==='spotfwd')){ if(CUR.shiftT==null) CUR.shiftT=t;
+      const run=Math.min(cv.deckL*.6,Math.min(...up.map(p=>trRunNeed(p,WX))));
+      // if not all of them can go, room is left ahead of the park for a first row to fly off
+      const all0=trAftAll(), whole=trAftLayout(cv,[...all0,...R.fwd.slice().reverse()]), room=whole.fit===all0.length+R.fwd.length&&whole.front>=run?0:14;
+      if(t-CUR.shiftT<1800) for(const p of R.fwd.slice().reverse()){ if(p.below&&trCanBelow(p)&&trHangarFree()>=p.st.foldSpan*p.d.fusLen*HPACK){ clearing=true; continue; }
+        const all=trAftAll(), a=trAftLayout(cv,[...all,p]); if(a.fit<all.length+1||a.front<run+(p.respot?room:Math.max(room,12))) break;   // no more room aft
+        const toC=p.dx+p.d.fusLen/2; trFwdLayout(cv,R.fwd); const fromC=p.dx+p.d.fusLen/2; clearing=true; if(t<(CUR.shiftN||0)||!pathClear(fromC,toC,t,p)||!trTeam(TRK.spot*m.handle)) break; CUR.shiftN=t+5;   // one after another, not all in a bunch
+        trFwdLayout(cv,R.fwd); p.fx=p.dx; p.fy=p.dy; R.fwd=R.fwd.filter(q=>q!==p); p.state='spotaft'; p.aftN=R.aftSeq=(R.aftSeq||0)+1; p.t0=t; p.dur=TRK.spot*m.handle; p.t=t+p.dur; setLane(p,fromC,toC,t,p.t); } } }
+  // from the deck park aft, the foremost first, each joins the back of the range where it stands, so long as the range still leaves the
+  // front aircraft its take-off run; not behind aircraft from below already ranged, which would have to be pushed forward for it
+  if(R.ops!=='recover'&&!clearing&&!landFirst&&!R.pack.some(q=>q.spotN!=null)&&!R.planes.some(q=>q.state==='spotting')) for(const p of R.aft.filter(q=>q.respot&&q.armed).reverse()){ const a0=R.aft, fe=R.fwd.length?trFwdLayout(cv,R.fwd).end:0; R.aft=a0.filter(q=>q!==p);
+    const pk=trPackLayout(cv,[...R.pack,p]), lead=R.pack[0]||p;
+    if(pk.front<Math.max(Math.min(cv.deckL*.6,trRunNeed(lead,WX))*(R.pack.length<2?.9:1),fe+2)){ R.aft=a0;   /* the first pair may have to wait for her full speed */ trWarn('packfull','The range is as big as it can be and still leave the first aircraft room to take off.',600); break; }
+    p.respot=false; p.order=false; p.state='ranged'; p.spotN=null; R.pack.push(p); if(!p.warm) p.warmT=t; }
   // ordered up for a launch: up a lift that fits and is free, then spotted at the front of the range by a deck crew
-  if(R.ops!=='recover'&&flyable){ for(const p of R.planes.filter(q=>q.order&&q.state==='hangar'&&q.armed)){
-      if(trPackLayout(cv,[p,...R.planes.filter(q=>q.state==='liftup'||q.state==='deckq'),...packWith()]).front<Math.min(cv.deckL*.6,trRunNeed(p,W))){ trWarn('packfull','The range is as big as it can be and still leave the first aircraft room to take off.',600); break; }
+  // (any still parked forward that are to fly come first: they are in the way of the rest)
+  const bow=landFirst?[]:R.fwd.filter(q=>q.respot&&q.armed);
+  if(R.ops!=='recover'&&flyable&&!clearing&&!landFirst&&!(bow.length&&R.pack.length)){ for(const p of R.planes.filter(q=>q.order&&q.state==='hangar'&&q.armed)){
+      if(trPackLayout(cv,[p,...R.planes.filter(q=>q.state==='liftup'||q.state==='deckq'),...packWith()]).front<Math.min(cv.deckL*.6,trRunNeed(p,WX))*(R.pack.length<2?.93:1)){ trWarn('packfull','The range is as big as it can be and still leave the first aircraft room to take off.',600); break; }
       const L=R.lifts.find(L=>trLiftOK(L,p)); if(!L) break;
       L.busy=t+TRK.lift*m.handle; L.load=p; L.t0=t; L.dur=TRK.lift*m.handle; L.dir='up'; p.lift=L.i; p.state='liftup'; } }
-  for(const p of R.planes.filter(q=>q.state==='deckq'||(q.state==='fwd'&&q.respot&&q.armed))){ if(R.ops==='recover') break;
+  for(const p of [...bow.slice().sort((a,b)=>R.fwd.indexOf(b)-R.fwd.indexOf(a)),...R.planes.filter(q=>q.state==='deckq')]){ if(R.ops==='recover'||clearing) break;
     p.spotN=R.spotSeq=(R.spotSeq||0)+1; const pk=trPackLayout(cv,packWith([p])), fe=R.fwd.length?trFwdLayout(cv,R.fwd.filter(q=>q!==p)).end:0;
-    if(pk.front<Math.max(Math.min(cv.deckL*.6,trRunNeed(p,W)),fe+2)){ trWarn('packfull','The range is as big as it can be and still leave the first aircraft room to take off.',600); break; }
+    if(pk.front<Math.max(Math.min(cv.deckL*.6,trRunNeed(p,WX))*(R.pack.length<2?.93:1),fe+2)){ trWarn('packfull','The range is as big as it can be and still leave the first aircraft room to take off.',600); break; }
     const toC=p.dx+p.d.fusLen/2; let fromC; if(p.state==='fwd'){ trFwdLayout(cv,R.fwd); fromC=p.dx+p.d.fusLen/2; } else fromC=R.lifts[p.lift].x;
     if(!pathClear(fromC,toC,t,p,p.state==='deckq'?R.lifts[p.lift]:null)) break;   // a lift is down in the way: wait for it
     const dur=(TRK.spot+part('fold',p.d.fold).time)*m.handle*(p.state==='fwd'?1.3:1); if(!trTeam(dur)) break;
     if(p.state==='fwd'){ trFwdLayout(cv,R.fwd); p.fx=p.dx; p.fy=p.dy; p.fromLift=null; R.fwd=R.fwd.filter(q=>q!==p); } else p.fromLift=p.lift;
     p.state='spotting'; p.t0=t; p.dur=dur; p.t=t+dur; p.order=false; p.respot=false; setLane(p,fromC,toC,t,t+dur); const HL=R.lifts[p.lift]; if(HL&&HL.hold===p) HL.hold=null; }
   for(const p of R.planes) if(p.state==='spotting'&&p.t<=t){ p.state='ranged'; packIn(R.pack,p); if(!p.warm) p.warmT=t; }
-  // from the deck park aft, aftmost first, each joins the back of the range where it stands, so long as the range still leaves the front
-  // aircraft its take-off run (the park behind it shrinks as it goes, and the range with it)
-  if(R.ops!=='recover') for(const p of R.aft.filter(q=>q.respot&&q.armed)){ const a0=R.aft, fe=R.fwd.length?trFwdLayout(cv,R.fwd).end:0; R.aft=a0.filter(q=>q!==p);
-    const pk=trPackLayout(cv,[...R.pack,p]), lead=R.pack[0]||p;
-    if(pk.front<Math.max(Math.min(cv.deckL*.6,trRunNeed(lead,W)),fe+2)){ R.aft=a0; trWarn('packfull','The range is as big as it can be and still leave the first aircraft room to take off.',600); break; }
-    p.respot=false; p.order=false; p.state='ranged'; p.spotN=null; R.pack.push(p); if(!p.warm) p.warmT=t; }
-  { const due=R.circuit.length||R.flights.some(f=>f.mission==='home'&&Math.hypot(f.x-R.ship.x,f.y-R.ship.y)<60)||R.planes.some(p=>p.state==='air'&&p.fuel<3000);   // begun in good time: clearing the park takes a while
-    if(due&&R.aft.length&&R.ops!=='launch') for(const p of R.aft.slice().reverse()){   // the forward rows of the park first
+  { /* begun in good time before aircraft are to land: clearing the park aft takes a while */
+    if(due&&R.aft.length&&R.ops!=='launch'&&!R.pack.length&&!clearing&&!R.planes.some(q=>q.state==='spotting')) for(const p of R.aft.slice().reverse()){   // the forward rows of the park first
       const fo=[...R.fwd,...R.planes.filter(q=>q.state==='spotfwd')];
       if(trFwdLayout(cv,[...fo,p,p,p]).fit<fo.length+3){
         // no room forward: down to the hangar, if there is room there (aircraft that went up from it leave some)
@@ -4696,28 +4839,32 @@ function trStepCV(dt){
     if(!trTeam(TRK.spot*m.handle)) break; trPackLayout(cv,R.pack); p.fx=p.dx; p.fy=p.dy; R.pack=R.pack.filter(q=>q!==p); p.unrange=false; p.state='spotfwd'; p.t0=t; p.dur=TRK.spot*m.handle; p.t=t+p.dur; setLane(p,fromC,toC,t,p.t); }
   for(const p of R.planes.filter(q=>q.state==='spotfwd'&&q.t<=t).sort((a,b)=>a.t-b.t)){ p.state='fwd'; R.fwd.push(p); }
   for(const p of R.pack) if(!p.warm&&t-p.warmT>=TRK.warm) p.warm=true;
-  // struck below from the forward park
+  // struck below from the forward park, and from the one aft (the foremost first) when nothing is ranged ahead of it
+  for(const p of R.aft.filter(q=>q.below).reverse()){ if(!trCanBelow(p)){ p.below=false; continue; } if(R.pack.length||R.planes.some(q=>q.state==='spotting')||clearing||trHangarFree()<p.st.foldSpan*p.d.fusLen*HPACK) break;
+    const L=R.lifts.find(L=>trLiftOK(L,p,true,true)); if(!L) break; trAftLayout(cv,trAftAll()); if(!pathClear(p.dx+p.d.fusLen/2,L.x,t,p,L)||!trTeam(TRK.taxi*m.handle)) break;
+    trAftLayout(cv,trAftAll()); p.fx=p.dx; p.fy=p.dy; L.busy=t+(TRK.taxi+TRK.lift)*m.handle; L.load=p; L.t0=t; L.dur=(TRK.taxi+TRK.lift)*m.handle; L.taxi=TRK.taxi*m.handle; L.dir='down'; p.lift=L.i;
+    p.state='liftdown'; p.below=false; p.respot=false; R.aft=R.aft.filter(q=>q!==p); setLane(p,p.fx+p.d.fusLen/2,L.x,t,t+L.taxi); }
   for(const p of R.fwd.filter(q=>q.below)){ if(!trCanBelow(p)){ p.below=false; trLog(`${p.d.name} cannot go below: ${p.f.tall?'too tall for the hangar':'fits no lift'}.`); continue; }
     if(trHangarFree()<p.st.foldSpan*p.d.fusLen*HPACK){ trWarn('hfull','The hangar is full.',900); break; }
     const L=R.lifts.find(L=>trLiftOK(L,p,true)); if(!L) continue; trFwdLayout(cv,R.fwd); if(!pathClear(p.dx+p.d.fusLen/2,L.x,t,p,L)) continue; if(!trTeam(TRK.taxi*m.handle)) break;
     trFwdLayout(cv,R.fwd); p.fx=p.dx; p.fy=p.dy; L.busy=t+(TRK.taxi+TRK.lift)*m.handle; L.load=p; L.t0=t; L.dur=(TRK.taxi+TRK.lift)*m.handle; L.taxi=TRK.taxi*m.handle; L.dir='down'; p.lift=L.i;
     p.state='liftdown'; p.below=false; R.fwd=R.fwd.filter(q=>q!==p); setLane(p,p.fx+p.d.fusLen/2,L.x,t,t+L.taxi); }
   // fighters in the forward park are refuelled and rearmed where they stand; bombers must go below for bombs and torpedoes
-  for(const p of R.fwd) if(!p.armed&&!p.rearm&&(p.role==='fighter'||!trCanBelow(p))) p.rearm=t+trRearmTime(p);
+  for(const p of [...R.fwd,...R.aft]) if(!p.armed&&!p.rearm&&(p.role==='fighter'||!trCanBelow(p)||p.state==='aft')) p.rearm=t+trRearmTime(p);
   // launching: the front aircraft of the range goes when the deck is clear ahead of it, into the wind, warm and armed. One with too little
   // deck ahead of it, or barely enough, taxies forward to a catapult instead, is hooked up, and is shot off when the engine is run up
-  const away=p=>{ p.state='air'; p.warm=false; R.stats.launched++; p.spotN=null; p.launchT=t; p.wod=W.head; };
+  const away=p=>{ p.state='air'; p.warm=false; R.stats.launched++; p.spotN=null; p.trouble=undefined; p.launchT=t; p.wod=W.head; };
   for(const p of R.planes.filter(q=>q.state==='cat'&&q.t<=t)){
     if(sh.catsOut||!flyable){ p.state='ranged'; p.spotN=R.spotSeq=(R.spotSeq||0)+1; R.pack.unshift(p); continue; }
     away(p); p.runDx=p.dx; p.runDy=p.dy; p.byCat=true; R.stats.cat=(R.stats.cat||0)+1; setLane(p,p.dx+p.d.fusLen/2,-20,t,t+8); { const fl=trJoinFlight(p); fl.planes.push(p); p.fl=fl; } R.nextLaunch=Math.max(R.nextLaunch,t+8); }
   if(R.ops==='launch'&&t>=R.nextLaunch){ const onCat=R.planes.filter(q=>q.state==='cat');
-    if(!R.pack.length){ if(!onCat.length) R.ops='idle'; if(!onCat.length&&R.launchStart!=null){ trLog(`Range launched in ${mmss(t-R.launchStart)}.`); R.stats.launchT.push(t-R.launchStart); R.launchStart=null; } }
+    if(!R.pack.length){ R.cur.foulT=R.cur.shiftT=null; if(!onCat.length) R.ops='idle'; if(!onCat.length&&R.launchStart!=null){ trLog(`Range launched in ${mmss(t-R.launchStart)}.`); R.stats.launchT.push(t-R.launchStart); R.launchStart=null; } }
     else if(!flyable) trWarn('stopL',`Launch held: ${m.stop.toLowerCase()}`,1e9);
     else if(Math.abs(W.rel)>30) trWarn('xwind',`Launch held: the wind is ${f0(Math.abs(W.rel))}° on the ${W.rel>0?'starboard':'port'} bow. Turn into the wind.`,1e9);
     else if(R.planes.some(q=>q.state==='spotting')){}   // one is still being pushed to its place, ahead of the front one
     else { const p=R.pack[0], pk=trPackLayout(cv,R.pack), run=p.dx, need=Math.max(0,p.st.vlof-W.head)**2/(2*p.st.acc)+15;
       const cat=cv.cats>0&&!TR.ship.catsOut&&run>=40&&(p.st.massTO||p.st.mass)<=cs.cat.kg&&p.st.vlof<=cs.cat.v/3.6+W.head, byCat=cat&&run<need*1.2;
-      const rdy=R.cur.catReady||(R.cur.catReady=[0,0]), dyOK=k=>onCat.every(q=>q.catN!==k&&Math.abs(q.dy-catDy(cv,k))>(q.d.span+p.d.span)/2+1), ck=byCat?[0,1].filter(k=>k<cv.cats&&rdy[k]<=t&&dyOK(k)).sort((a,b)=>rdy[a]-rdy[b])[0]:null;
+      let foul; const rdy=R.cur.catReady||(R.cur.catReady=[0,0]), dyOK=k=>onCat.every(q=>q.catN!==k&&Math.abs(q.dy-catDy(cv,k))>(q.d.span+p.d.span)/2+1), ck=byCat?[0,1].filter(k=>k<cv.cats&&rdy[k]<=t&&dyOK(k)).sort((a,b)=>rdy[a]-rdy[b])[0]:null;
       if(!p.warm) trWarn('warm',`Launch waiting: ${p.d.name} is still warming up.`,1e9);
       else if(!pathClear(0,run+p.d.fusLen,t,p)) trWarn('liftL','Launch waiting: a lift is down on the deck run.',60);
       else if(byCat&&ck==null||!byCat&&onCat.length){}   // the catapults are busy, or one is on a catapult, in the way of a deck run
@@ -4727,10 +4874,15 @@ function trStepCV(dt){
         if(R.auto){ if(p.noRun==null||p.noRun===false||t-p.noRun>1800) p.noRun=t; sh.ordKn=Math.max(sh.ordKn,Math.floor(cs.speed));
           if(t-p.noRun>480||t-p.noRun>60&&Math.abs(W.rel)<8&&sh.kn>=Math.floor(cs.speed*spdF(sh))-1){ const pf=R.planes.filter(q=>q.state==='spotfwd').sort((a,b)=>a.t-b.t);
             if(trFwdLayout(cv,[...R.fwd,...pf,p]).fit<R.fwd.length+pf.length+1){ for(const q of R.pack){ q.noRun=null; q.unrange=true; } R.ops='idle'; trWarn('norun','Deck officer: the front of the range cannot get off with this wind; striking the range forward.',600); }
-            else { const toC=p.dx+p.d.fusLen/2; if(trTeam(TRK.spot*m.handle)){ trPackLayout(cv,R.pack); p.fx=p.dx; p.fy=p.dy; R.pack=R.pack.filter(q=>q!==p); p.noRun=null; p.spotN=null; p.state='spotfwd'; p.t0=t; p.dur=TRK.spot*m.handle; p.t=t+p.dur; setLane(p,p.fx+p.d.fusLen/2,toC,t,p.t); R.nextLaunch=t+20; trWarn('norun',`Deck officer: ${p.d.name} cannot get off with this wind and is pushed forward.`,120); } } } } }
-      else if(byCat){ R.pack.shift(); p.noRun=null; trClear('xwind','stopL','warm'); p.fx=p.dx; p.fy=p.dy||0; p.state='cat'; p.catN=ck; p.dx=catDx(p); p.dy=catDy(cv,ck);
+            else { const toC=p.dx+p.d.fusLen/2; if(trTeam(TRK.spot*m.handle)){ trPackLayout(cv,R.pack); p.fx=p.dx; p.fy=p.dy; R.pack=R.pack.filter(q=>q!==p); p.noRun=null; p.spotN=null; p.task=null; p.state='spotfwd'; p.t0=t; p.dur=TRK.spot*m.handle; p.t=t+p.dur; setLane(p,p.fx+p.d.fusLen/2,toC,t,p.t); R.nextLaunch=t+20; trWarn('norun',`Deck officer: ${p.d.name} cannot get off with this wind and is pushed forward.`,120); } } } } }
+      /* aircraft parked forward are in its way: those being moved are waited for, any that can go below are sent there, and only a deck so
+         full that there is nowhere at all to put them has to fly over them */
+      else if((foul=bowFoul(p,run,byCat?catDy(cv,ck):p.dy||0)).length&&(foul.some(q=>q.state!=='fwd')||t>=(R.cur.foulOK||0)&&t-(R.cur.foulT??=t)<(R.auto?foul.some(q=>trCanBelow(q)&&trHangarFree()>=q.st.foldSpan*q.d.fusLen*HPACK)?240:45:900))){
+        trWarn('foul','Launch waiting: aircraft parked forward are in the way.',600);
+        if(R.auto&&foul.every(q=>q.state==='fwd')){ let free=trHangarFree(); for(const q of foul) if(trCanBelow(q)&&(free-=q.st.foldSpan*q.d.fusLen*HPACK)>=0) q.below=true; if(foul.some(q=>q.below)) R.ops='idle'; } }
+      else if(byCat){ if(foul.length) R.cur.foulOK=Math.max(R.cur.foulOK||0,t+2400); R.pack.shift(); p.noRun=null; trClear('xwind','stopL','warm'); p.fx=p.dx; p.fy=p.dy||0; p.state='cat'; p.catN=ck; p.dx=catDx(p); p.dy=catDy(cv,ck);
         p.t0=t; p.catTx=Math.hypot(p.fx-p.dx,p.fy-p.dy)/3.5+5; p.dur=p.catTx+12*m.handle; p.t=t+p.dur; rdy[ck]=Math.max(t+(TRK.cat[cv.cat]||60)*m.launch,p.t+8); setLane(p,p.fx+p.d.fusLen/2,p.dx+p.d.fusLen/2,t,t+p.catTx); R.nextLaunch=t+12; }
-      else { R.pack.shift(); p.noRun=null; away(p); trClear('xwind','stopL','warm');
+      else { if(foul.length) R.cur.foulOK=Math.max(R.cur.foulOK||0,t+2400); R.pack.shift(); p.noRun=null; away(p); trClear('xwind','stopL','warm');
         p.runDx=run; p.runDy=p.dy||0; p.byCat=false; setLane(p,run+p.d.fusLen/2,-20,t,t+14);
         if(run<need*1.1&&Math.random()<.08){ p.state='lost'; p.lostKind='bow'; p.lostT=t; R.stats.lost++; R.stats.crashes++; trLog(`${p.d.name} went off the bow on take-off: too little deck.`); }
         else { const fl=trJoinFlight(p); fl.planes.push(p); p.fl=fl; }
@@ -4775,6 +4927,12 @@ function trStepCV(dt){
     if(f.mission==='cap'&&f.intc){ tx=f.intc.x; ty=f.intc.y; orbit=false; spd=Math.min(...f.planes.map(p=>p.st.speed))*.9/3600; }
     const r=f.mission==='cap'?8:4, dx=clamp(tx,-BOXKM,BOXKM)-f.x, dy=clamp(ty,-BOXKM,BOXKM)-f.y, dd=Math.hypot(dx,dy);
     if(!orbit||dd>r*1.5){ const s=Math.min(dd,spd*dt); if(dd>1e-6){ f.x+=dx/dd*s; f.y+=dy/dd*s; } } else { const a=Math.atan2(f.y-ty,f.x-tx)+spd*dt/r, qx=tx+Math.cos(a)*r, qy=ty+Math.sin(a)*r, ex=qx-f.x, ey=qy-f.y, ed=Math.hypot(ex,ey), st=Math.min(ed,spd*dt*1.15); if(ed>1e-6){ f.x+=ex/ed*st; f.y+=ey/ed*st; } }
+    // engine trouble: some have to turn back not long after take-off, and now and then one comes down in the sea
+    if(Math.floor(t/60)!==Math.floor((t-dt)/60)) for(const p of [...f.planes]){ const bad=1-(p.st.serv??.92);
+      if(p.trouble===undefined) p.trouble=Math.random()<bad*.12;
+      if(Math.random()<bad*.012/60){ p.state='lost'; p.lostKind='engine'; R.stats.lost++; trLog(`${p.d.name} of ${f.name} lost its engine and came down in the sea.`); continue; }
+      if(p.trouble&&p.launchT!=null&&t-p.launchT>420&&!['home','attack'].includes(f.mission)&&f.phase!=='attack'&&f.phase!=='back'&&f.planes.length>1){ p.trouble=null; const g=trRegroup([p],{role:p.role,name:`${f.name.replace(/, flight \d+$/,'')} (engine trouble)`,mission:'home'}); if(g) trLog(`${p.d.name} of ${f.name} turns back with engine trouble.`); } }
+    f.planes=f.planes.filter(p=>p.state==='air');
     for(const p of f.planes){ p.fuel-=dt; if(p.fuel<=0){ p.state='lost'; p.lostKind='fuel'; R.stats.lost++; trLog(`${p.d.name} of ${f.name} ran out of fuel and ditched.`); } }
     if(f.mission==='home'&&home<6) for(const p of f.planes){ p.state='circuit'; p.fl=null; R.circuit.push(p); } }
   R.flights=R.flights.filter(f=>f.planes.some(p=>p.state==='air'));
@@ -4803,7 +4961,7 @@ function trStepCV(dt){
     else if(!pathClear(cv.deckL*.7+p.d.fusLen/2,p.dx+p.d.fusLen/2,t+18,p)) trWarn('liftR','Landing held: a lift is down where the next aircraft will taxi forward.',60);
     else { const eng=p.st.approach/3.6-W.head, wire=cs.wire;
       if(eng>wire.v/3.6||p.st.landMass>wire.kg){ R.stats.waveoffs++; p.woT=t; p.wod=W.head; p.eng=eng; trWarn('eng'+p.id,`${p.d.name} waved off: it would catch the wire at ${f0(eng*3.6)} km/h, more than the gear takes. More wind over the deck helps.`,120); p.fuel-=TRK.go; R.nextLand=t+TRK.land*m.land; R.circuit.push(R.circuit.shift()); }
-      else { const lk=(cs.faults&&cs.faults.landK)||1, pw=(.03+.04*(m.stern/1.5)**2+.02*(m.roll/4)**2)*lk, pc=(.006+.012*(m.stern/1.5)**2+(eng>wire.v/3.6*.9?.03:0))*lk;
+      else { const lk=((cs.faults&&cs.faults.landK)||1)*landRisk(p,eng), pw=(.03+.04*(m.stern/1.5)**2+.02*(m.roll/4)**2)*lk, pc=(.006+.012*(m.stern/1.5)**2+(eng>wire.v/3.6*.9?.03:0))*lk;
         if(Math.random()<pw){ R.stats.waveoffs++; p.woT=t; p.wod=W.head; p.eng=eng; p.fuel-=TRK.go; R.circuit.push(R.circuit.shift()); trLog(`${p.d.name} waved off and goes round again.`); }
         else { R.circuit.shift(); R.stats.landed++; p.landT=p.tdT=t; p.wod=W.head; p.eng=eng; p.armed=false; trClear('packR','nobar','fwdfull','xwindR','stopR');
           if(cv.barrier&&Math.random()<pc){ p.state='lost'; p.lostKind='barrier'; p.lostT=t; R.stats.crashes++; R.stats.lost++; trLog(`${p.d.name} missed the wires and went into the barrier: written off.`); }
@@ -4845,7 +5003,7 @@ function tfSpawnRed(x,y){ const R=TR, e=etfOf(); if(R.tfs.filter(q=>q.side==='re
   const hdg=Math.round((bearing(-x,-y)+(Math.random()-.5)*140+360)%360), id=R.tfs.length+1, tf={id,side:'red',name:`Enemy task force ${R.tfs.filter(q=>q.side==='red').length+1}`,ships:[],gx:x,gy:y,ghdg:hdg,gkn:16,ordHdg:hdg,ordKn:16,known:null,nextSearch:R.t+300,nextStrike:0};
   const cls=etfCls(); let planes=0;
   for(let i=0;i<(e.CV||0)&&cls;i++){ const T=tgtMake('CV',x,y,hdg,{side:'red',cv:cls.cv,cs:cvStats(cls.cv)}); const C=trCarrier(cls,{T,side:'red',name:T.name,tf,list:etfAir(cls)}); R.tgts.push(T); tf.ships.push(T); R.cvs.push(C); planes+=C.planes.length;
-    withC(C,()=>{ const fs=TR.planes.filter(p=>p.role==='fighter').sort((a,b)=>(b.state==='aft')-(a.state==='aft')); if(fs.length){ const sq={id:++TR.sqid,name:'Fighter patrol',task:'cap'}; for(const p of fs.slice(0,Math.ceil(fs.length*.4))){ p.sq=sq.id; p.task='cap'; } TR.sq.push(sq); } }); }
+    withC(C,()=>{ const fs=TR.planes.filter(p=>p.role==='fighter').sort((a,b)=>CAPORD.indexOf(a.state)-CAPORD.indexOf(b.state)); if(fs.length){ const sq={id:++TR.sqid,name:'Fighter patrol',task:'cap'}; for(const p of fs.slice(0,Math.ceil(fs.length*.4))){ p.sq=sq.id; p.task='cap'; } TR.sq.push(sq); } }); }
   for(const ty of ['BB','BC','CA','CL','DD']) for(let i=0;i<(e[ty]||0);i++){ const T=tgtMake(ty,x,y,hdg,{side:'red'}); R.tgts.push(T); tf.ships.push(T); }
   tfPlace(tf); R.tfs.push(tf); if(sightOn()){ for(const T of tf.ships) T.vis=false; sightSnap(tf,tf.ships); tf.contact=false; }
   trLog(`${tf.name} placed ${f0(Math.hypot(x-R.ship.x,y-R.ship.y))} km from you: ${shipMix(tf.ships.map(T=>T.type))}${planes?`, ${planes} aircraft`:''}, steaming ${String(hdg).padStart(3,'0')}° at 16 knots. It does not know where you are.${sightOn()?' You saw it for a moment as it came on: the chart marks where it was.':''}`); trPanels(true); }
@@ -4887,7 +5045,7 @@ function battleStart(rid){
   // Where each fleet starts: near opposite sides of the area, anywhere along them, steaming roughly toward each other. Which side is yours
   // is a matter of chance, and neither knows where along the far side the other is: only searching will find it.
   const B=BOXKM, rnd=(a,b)=>a+Math.random()*(b-a), face=Math.floor(Math.random()*4)*90, [ux,uy]=hdgV(face), at=(a,l)=>[(ux*a+uy*l)*B,(uy*a-ux*l)*B];
-  const [bx,by]=at(-rnd(.7,.82),rnd(-.6,.6)), [rx,ry]=at(rnd(.7,.82),rnd(-.6,.6)), hb=Math.round((face+rnd(-20,20)+360)%360), hr=Math.round((face+180+rnd(-20,20)+360)%360);
+  const [bx,by]=at(-rnd(.6,.72),rnd(-.6,.6)), [rx,ry]=at(rnd(.6,.72),rnd(-.6,.6)), hb=Math.round((face+rnd(-20,20)+360)%360), hr=Math.round((face+180+rnd(-20,20)+360)%360);
   // yours
   const tf={id:1,side:'blue',name:'Your task force',ships:[],gx:bx,gy:by,ghdg:hb,gkn:16,ordHdg:hb,ordKn:16}; TR.tfs.push(tf);
   ships.forEach((s,i)=>{ const c=clsOf(s.cls), T=tgtMake('CV',bx,by,hb,{side:'blue',cv:c.cv,cs:cvStats(c.cv),name:s.name}); TR.tgts.push(T); tf.ships.push(T); TR.cvs.push(trCarrier(c,{T,side:'blue',name:s.name,tf,list:mine.lists[i]})); });
@@ -4897,7 +5055,7 @@ function battleStart(rid){
   const et={id:2,side:'red',name:r.title+"'s fleet",ships:[],gx:rx,gy:ry,ghdg:hr,gkn:16,ordHdg:hr,ordKn:16,known:null,nextSearch:Math.round(1800-1500*r.skill),nextStrike:0};
   theirs.forEach((x,i)=>{ const cls={id:'rv'+rid+'-'+i,name:x.name,cv:x.cv}, T=tgtMake('CV',rx,ry,hr,{side:'red',cv:x.cv,cs:cvStats(x.cv),name:x.name}); TR.tgts.push(T); et.ships.push(T);
     const C=trCarrier(cls,{T,side:'red',name:x.name,tf:et,list:rl.lists[i]}); TR.cvs.push(C);
-    withC(C,()=>{ const fs=TR.planes.filter(p=>p.role==='fighter').sort((a,b)=>(b.state==='aft')-(a.state==='aft')); if(fs.length){ const sq={id:++TR.sqid,name:'Fighter patrol',task:'cap'}; for(const p of fs.slice(0,Math.ceil(fs.length*.4))){ p.sq=sq.id; p.task='cap'; } TR.sq.push(sq); } }); });
+    withC(C,()=>{ const fs=TR.planes.filter(p=>p.role==='fighter').sort((a,b)=>CAPORD.indexOf(a.state)-CAPORD.indexOf(b.state)); if(fs.length){ const sq={id:++TR.sqid,name:'Fighter patrol',task:'cap'}; for(const p of fs.slice(0,Math.ceil(fs.length*.4))){ p.sq=sq.id; p.task='cap'; } TR.sq.push(sq); } }); });
   for(const [ty,n] of Object.entries(r.esc||{})) for(let i=0;i<n;i++){ const T=tgtMake(ty,rx,ry,hr,{side:'red'}); TR.tgts.push(T); et.ships.push(T); }
   tfPlace(et); TR.tfs.push(et); for(const T of et.ships) T.vis=false;
   // the rival knows no more than you do: it makes for a stretch of sea to search first, toward your side of the area
@@ -4977,12 +5135,14 @@ function trOrder(h,kn){ if(TR.adv){ const tf=TR.tfs.find(q=>q.side==='blue'); if
 function tfStep(tf,dt){ const R=TR, t=R.t, live=tf.ships.filter(T=>T.status==='afloat'); if(!live.length) return;
   const cvs=live.filter(T=>T.cvC&&!T.cvC.gone).map(T=>T.cvC), lead=cvs[0];
   let oh=tf.side==='blue'&&lead?lead.ship.ordHdg:tf.ordHdg, ok=tf.side==='blue'&&lead?lead.ship.ordKn:tf.ordKn;
-  const flying=cvs.some(C=>C.ops!=='idle'); if(flying){ oh=R.wind.from; ok=Math.max(ok,clamp(28-R.wind.kn,8,40)); }
+  const flying=cvs.some(C=>C.ops!=='idle'); if(flying){ oh=R.wind.from; ok=Math.max(ok,clamp(28-R.wind.kn,8,40),...cvs.filter(C=>C.ops==='launch').map(C=>C.ship.ordKn)); }
   // at the edge of the area a fleet turns back, unless in a battle it is breaking off: a rival that has had enough, or yours when the
   // last course you ordered (not a turn into the wind to fly, nor any steering of the fleet's own) points out of the area
   const outward=h=>{ const [ux,uy]=hdgV(h); return (Math.abs(tf.gx)>BOXKM-15&&ux*Math.sign(tf.gx)>.3)||(Math.abs(tf.gy)>BOXKM-15&&uy*Math.sign(tf.gy)>.3); };
   const out=R.battle&&(tf.leaving||(tf.side==='blue'&&tf.youHdg!=null&&outward(tf.youHdg)));
-  // (while her carriers fly she keeps into the wind, sliding along the edge rather than over it: below)
+  // (while her carriers fly she keeps into the wind; one that has come to the edge with the wind blowing in over it has no room to, so she
+  // first runs back into the area for the sea room, then turns into the wind again)
+  if(flying&&!out){ const m=Math.max(Math.abs(tf.gx),Math.abs(tf.gy)); if(m>BOXKM-15&&outward(R.wind.from)) tf.clr=true; else if(m<BOXKM-60) tf.clr=false; if(tf.clr){ oh=bearing(-tf.gx,-tf.gy); ok=Math.max(ok,24); } } else tf.clr=false;
   if(!out&&!flying&&(Math.abs(tf.gx)>BOXKM-15||Math.abs(tf.gy)>BOXKM-15)){ const back=bearing(-tf.gx,-tf.gy); if(Math.abs(angN(oh-back))>80){ oh=back; if(tf.side==='red') tf.ordHdg=Math.round(back); else trOrder(back); } }
   const able=live.filter(T=>spdF(T)>.35), vmax=Math.min(...(able.length?able:live).map(T=>(T.cvC?T.cvC.cs.speed:T.maxKn)*spdF(T)))*.88;
   tf.ghdg=(tf.ghdg+clamp(angN(oh-tf.ghdg),-1.2*dt,1.2*dt)+360)%360; tf.gkn=Math.max(0,tf.gkn+clamp(Math.min(ok,vmax)-tf.gkn,-.08*dt,.05*dt));
@@ -5030,7 +5190,7 @@ const vtShare=()=>{ const d=techDate(); return d<1943?0:d<1944?.3:d<1945?.5:.7; 
 const aaRpb=k=>{ const G=AAGUN[k]; if(!G.vt) return G.rpb; const s=vtShare(); return 1/((1-s)/G.rpb+s/340); };
 // The Summary's figures are for the war's aircraft, mostly 350 to 550 km/h; a slow biplane is easier to lead and a fast one harder.
 const aaSpdK=p=>clamp(Math.sqrt(420/Math.max(120,(p.av?p.av*3.6:0)||p.st.cruise||420)),.75,1.35);
-const toughK=st=>clamp(Math.sqrt(560/Math.max(150,st.durability||560)),.5,1.6);
+const toughK=st=>clamp(st.vuln!=null?st.vuln*1.25:1,.45,2);
 // The chance a second that one ship's guns (g, barrels by kind, kH and kL the share of heavy and close-range guns still working) bring
 // down one aircraft d km off (slant range), with inR[k] aircraft in reach of each kind sharing them. AADUTY: the share of the practical
 // rate that reaches the aircraft over an action (see AADUTY).
@@ -5075,9 +5235,63 @@ function advEvade(air){ const R=TR, t=R.t;
     T.ev={until:t+45,hdg}; if(T.tf&&T.tf.ships.length===1){ T.steerHdg=hdg; T.steerKn=T.maxKn; }
     if((!T.evLog||t-T.evLog>900)&&(T.side!=='red'||!sightOn()||T.vis)){ T.evLog=t; trLog(`${T.side==='red'?'Enemy ':''}${T.spec.name.toLowerCase()} ${T.name} takes evasive action.`); } } }
 // Fighter patrols go after the enemy aircraft they can find: radar sees them about 90 km off (enemy radar about 70 km, from late 1942),
-// lookouts and the patrol itself about 30 km in clear weather. Wherever fighters meet enemy aircraft within 4 km, there is a fight: each
-// fighter has a chance every second to shoot down the one it is after, more with heavier guns and more speed than its target, less
-// against a sturdy one. Defending fighters go mostly for the bombers; escorts fight them off. Bombers' gunners shoot back a little.
+// lookouts and the patrol itself about 30 km in clear weather. Wherever fighters meet enemy aircraft there is a dogfight, flown out by the
+// same pilots, guns and damage as a test flight (dogStep).
+/* ---------- Dogfights in battle: flown by the test flight's own pilots, aircraft, guns and damage ---------- */
+// R.dogs: the dogfights going on. Each is a small world of its own (the F the test flight runs in), in metres east, north and up of a
+// point (ox, oy) that follows the fight. Fighters (and bombers sent to intercept) are free: they fly themselves, and the chart, the guns of
+// the ships and the 3D view take where they are from p.atk ('df') as for any aircraft in an attack. Bombers, scouts and everything else
+// keep to what they were doing (kin): they are moved along their own way, shoot back with their gunners and take hits like anyone.
+const DOGIN=4.5, DOGOUT=7, dogFree=(p,f)=>(p.role==='fighter'||f.mission==='intercept'||f.mission==='cap')&&!(p.ammoS!=null&&p.ammoS<=0)&&f.mission!=='home'&&!p.hurt;
+// where an aircraft is, by its own attack or its place in its flight, about 80 m from its neighbours: {x, y} in km, height in m, heading
+function dogPos(p,f){ if(p.atk) return {x:p.ax,y:p.ay,alt:Math.max(40,p.alt||0),h:p.ahdg||0};
+  const i=Math.max(0,f.planes.indexOf(p)), h=trFlightHdg(f), a=h*DEG, [l,b]=formSlots(Math.max(2,f.planes.length))[i]||[0,0], w=l*.08, k=b*.08;
+  return {x:f.x-Math.sin(a)*k+Math.cos(a)*w,y:f.y-Math.cos(a)*k-Math.sin(a)*w,alt:flAlt(f,p)+(i%3)*25,h}; }
+const dogSkill=side=>side==='red'&&TR.battle?(RIVALS[TR.battle.rid].skill||.6):.6;
+// Two flights have met: both join the dogfight there, or a new one.
+function dogJoin(A,B){ const R=TR, L=R.dogs||(R.dogs=[]), mx=(A.pos.x+B.pos.x)/2, my=(A.pos.y+B.pos.y)/2;
+  const gun=X=>X.ps.some(p=>dogFree(p,X.f)); if(!gun(A)&&!gun(B)&&!A.ps.some(p=>p.sp)&&!B.ps.some(p=>p.sp)) return;   // two lots of bombers pass each other by
+  let D=[...A.ps,...B.ps].map(p=>p.sp&&p.sp.D).find(Boolean)||L.find(q=>Math.hypot(q.ox-mx,q.oy-my)<8);
+  if(!D){ D={battle:true,sea:true,t:0,planes:[],squad:true,custom:{},bullets:[],missiles:[],parts:[],chutes:[],rival:{},speed:1,tLimit:1e9,acc:0,last:0,outcome:null,endT:0,finished:false,view:'map',ox:mx,oy:my,apart:0}; L.push(D); }
+  for(const X of [A,B]) for(const p of X.ps){ if(p.sp||p.state!=='air') continue; const q=dogPos(p,X.f); if(Math.hypot(q.x-D.ox,q.y-D.oy)>10) continue;
+    const free=dogFree(p,X.f), sp=makePlane(p.d,X.side==='red'?1:0,dogSkill(X.side),p.d.name), [hx,hy]=hdgV(q.h), v=(p.atk&&p.av)||(p.st.cruise/3.6)*(free?1.25:1);
+    sp.bp=p; sp.C=X.C; sp.D=D; sp.kin=!free; sp.pos=[(q.x-D.ox)*1000,(q.y-D.oy)*1000,q.alt]; sp.V=[hx*v,hy*v,0]; sp.v=v; sp.fuel=sp.fuelMax=1e9; sp.paint={};
+    // what it has left: ammunition from earlier fights, and earlier hits
+    if(p.ammoS!=null){ const k=clamp(p.ammoS/Math.max(1,p.st.fireMax||20),0,1); for(const g of sp.guns) g.rounds=Math.round(g.rounds*k); }
+    if(p.dmg) Object.assign(sp,p.dmg);
+    p.sp=sp; D.planes.push(sp); if(free){ p.atk0=p.atk||null; p.dfa={kind:'df',ph:'fight'}; dogShow(sp); }
+    const mate=D.planes.find(m=>m!==sp&&m.side===sp.side&&m.kin===sp.kin&&!m.wing&&!m.leader&&m.bp.fl===p.fl); if(mate&&!sp.kin){ sp.leader=mate; mate.wing=sp; } } }
+// a free fighter's place in the fight, put where the rest of the game looks for it
+function dogShow(sp){ const p=sp.bp, D=sp.D, u=vnorm(sp.V); if(p.atk!==p.dfa){ p.atk0=p.atk||p.atk0; p.atk=p.dfa; }
+  p.ax=D.ox+sp.pos[0]/1000; p.ay=D.oy+sp.pos[1]/1000; p.alt=sp.pos[2]; p.ahdg=(Math.atan2(u[0],u[1])/DEG+360)%360; p.av=sp.v; p.pitchA=Math.asin(clamp(u[2],-1,1));
+  const rt=vnorm(vcross(u,[0,0,1])); p.rollA=Math.atan2(vdot(sp.up,rt),vdot(sp.up,vcross(rt,u))); }
+// It leaves the fight: back to what it was doing, with what it has left.
+function dogLeave(sp){ const p=sp.bp, full=sp.guns.length?Math.max(...sp.guns.map(g=>g.rounds/Math.max(1,g.rounds0||g.rounds||1))):1; if(p.sp!==sp) return; p.sp=null;
+  if(!sp.kin){ p.ammoS=sp.noAmmo?0:full*Math.max(1,p.st.fireMax||20); const f=p.fl; p.atk=f&&f.phase==='attack'&&p.atk0&&p.atk0.kind!=='df'?p.atk0:null; p.atk0=null; p.dfa=null; }
+  p.dmg={hp:sp.hp,eng:sp.eng,ctrl:sp.ctrl,wounds:sp.wounds,holes:sp.holes,skill:sp.skill}; if(sp.hp<sp.hpMax*.55||sp.eng<.8||sp.wounds>0||sp.retreat) p.hurt=true; }
+function dogStep(dt){ const R=TR, L=R.dogs; if(!L||!L.length) return; const keep=F;
+  for(const D of L){ if(!(dt>0)) break;
+    // the kin go their own way, in a straight line over this step
+    for(const sp of D.planes){ if(!sp.kin||!sp.alive) continue; const q=dogPos(sp.bp,sp.bp.fl||{planes:[sp.bp],x:sp.bp.ax||0,y:sp.bp.ay||0}); const to=[(q.x-D.ox)*1000,(q.y-D.oy)*1000,q.alt], d=vsub(to,sp.pos), far=vlen(d)>400*Math.max(1,dt);
+      if(far) sp.pos=to; sp.V=far?vmul([...hdgV(q.h),0],sp.st.cruise/3.6):vmul(d,1/dt); sp.v=Math.max(30,vlen(sp.V)); sp.kinH=q.h; if(vlen(sp.V)<20) sp.V=vmul([...hdgV(q.h),0],sp.st.cruise/3.6); }
+    for(const sp of D.planes){ const S=sp.C.ship; sp.home=vnorm([(S.x-D.ox)*1000-sp.pos[0],(S.y-D.oy)*1000-sp.pos[1],0]); if(!sp.kin&&sp.bp.fl&&sp.bp.fl.mission==='home') sp.retreat=true; for(const g of sp.guns) if(g.rounds0==null) g.rounds0=Math.max(1,ERA.banks(sp.design)[sp.guns.indexOf(g)].rounds); }
+    const n=Math.max(1,Math.ceil(dt/.1)), h=dt/n; F=D; try{ for(let i=0;i<n;i++) simStep(h); } finally { F=keep; }
+    // the fight's middle moves with it, so the pilots' bounds go with them
+    const live=D.planes.filter(sp=>sp.alive&&!sp.gone); if(live.length){ const cx=live.reduce((a,p)=>a+p.pos[0],0)/live.length, cy=live.reduce((a,p)=>a+p.pos[1],0)/live.length; if(Math.hypot(cx,cy)>400){ D.ox+=cx/1000; D.oy+=cy/1000; for(const q of [...D.planes,...D.bullets]){ const P=q.pos||q.p; P[0]-=cx; P[1]-=cy; } } }
+    for(const sp of D.planes){ const p=sp.bp; if(p.sp!==sp) continue;
+      if(!sp.alive||sp.reason==='forced down'){ p.sp=null; p.atk=null; R.fx.push({kind:'tsplash',x:D.ox+sp.pos[0]/1000,y:D.oy+sp.pos[1]/1000,t:R.t+8}); advLoss({p,C:sp.C,side:sp.side?'red':'blue'},'air'); continue; }
+      if(p.state!=='air'){ dogLeave(sp); sp.gone=true; continue; }
+      if(sp.gone){ dogLeave(sp); continue; }
+      if(!sp.kin) dogShow(sp); }
+    D.planes=D.planes.filter(sp=>sp.bp.sp===sp||!sp.alive&&!sp.gone&&sp.downT<6);
+    // it is over when the two sides are well apart, or one has nobody left there
+    const on=D.planes.filter(sp=>sp.bp.sp===sp), near=on.some(a=>!a.kin&&!outOfFight(a)&&on.some(b=>b.side!==a.side&&vlen(vsub(a.pos,b.pos))<DOGOUT*1000));
+    D.apart=near?0:D.apart+dt; if(D.apart>12||!on.length){ for(const sp of on) dogLeave(sp); D.over=true; }
+    else for(const sp of on) if(sp.kin&&!on.some(b=>b.side!==sp.side&&vlen(vsub(sp.pos,b.pos))<DOGOUT*1000)) dogLeave(sp); }
+  R.dogs=L.filter(D=>!D.over);
+  // a flight all of whose aircraft are in the fight is where they are
+  for(const C of cvAll()) for(const f of (C===R.cur?R.flights:C.flights)){ const up=f.planes.filter(p=>p.state==='air'), fr=up.filter(p=>p.sp&&!p.sp.kin); f.dog=fr.length;
+    if(fr.length&&fr.length===up.length){ f.x=fr.reduce((s,p)=>s+p.ax,0)/fr.length; f.y=fr.reduce((s,p)=>s+p.ay,0)/fr.length; } } }
 const fPos=f=>{ const ps=f.planes.filter(p=>p.state==='air'&&p.atk); return ps.length?{x:ps.reduce((s,p)=>s+p.ax,0)/ps.length,y:ps.reduce((s,p)=>s+p.ay,0)/ps.length}:{x:f.x,y:f.y}; };
 function advFight(dt){ const R=TR, visF=wxVisF(), all=[];
   for(const C of cvAll()) for(const f of C.flights){ const ps=f.planes.filter(p=>p.state==='air'); if(ps.length) all.push({f,C,side:C.side,ps,pos:fPos(f)}); }
@@ -5085,34 +5299,20 @@ function advFight(dt){ const R=TR, visF=wxVisF(), all=[];
   for(const A of all){ if(A.f.mission!=='cap'){ continue; } const home=A.C.ship, det=Math.max(radar(A.side),30*visF);
     const foes=all.filter(B=>B.side!==A.side&&Math.hypot(B.pos.x-home.x,B.pos.y-home.y)<det&&Math.hypot(B.pos.x-A.pos.x,B.pos.y-A.pos.y)<70).sort((a,b)=>Math.hypot(a.pos.x-home.x,a.pos.y-home.y)-Math.hypot(b.pos.x-home.x,b.pos.y-home.y));
     const B=foes[0]; if(B){ if(!A.f.intc&&A.side!=='red') trLog(`${A.side==='red'?'Enemy fighters':A.f.name} ${A.side==='red'?'go':'goes'} after ${B.ps.length} ${B.side==='red'?'enemy ':''}aircraft ${f0(Math.hypot(B.pos.x-home.x,B.pos.y-home.y))} km out.`,true); A.f.intc={x:B.pos.x,y:B.pos.y}; } else A.f.intc=null; }
-  // Each fighter has only so many seconds of fire (its guns' rounds), spent in bursts: once it is out of ammunition it stops shooting.
-  // speed counts most (the faster fighter chooses when to fight), then how tightly it turns, its guns, and how much killing the target takes
-  const pk=(a,b)=>.0028*Math.sqrt(Math.max(.2,a.st.fireRate||1)/1.5)*Math.pow(clamp(a.st.speed/b.st.speed,.6,1.6),1.5)*Math.pow(clamp((a.st.turn||15)/(b.st.turn||15),.7,1.4),.7)*toughK(b.st);
-  // a bomber's gunners shoot back with what they have: nothing, one or two flexible guns, or a power turret
-  const RGK={none:0,r1:1,r2:1.6,t50:2.2}, rk=(a,b)=>.00025*(RGK[a.d.rear]??1)*toughK(b.st);
-  // everyone fires in the same second: those shot down this second still get their shots off
-  const down=[];
+  // Wherever the two sides' aircraft come within 4 km of each other a dogfight begins, or they join the one already going on there.
   for(let i=0;i<all.length;i++) for(let j=i+1;j<all.length;j++){ const A=all[i], B=all[j]; if(A.side===B.side||Math.hypot(A.pos.x-B.pos.x,A.pos.y-B.pos.y)>4) continue;
-    for(const [X,Y] of [[A,B],[B,A]]){ const live=Y.ps.filter(p=>p.state==='air'); if(!live.length) continue; const bombers=live.filter(p=>p.role!=='fighter');
-      for(const a of X.ps){ if(a.state!=='air') continue; let b, k;
-        if(a.role==='fighter'){ if(a.ammoS==null) a.ammoS=Math.max(6,a.st.fireTime||20); if(a.ammoS<=0) continue; a.ammoS-=.12*dt; b=bombers.length&&Math.random()<(X.f.mission==='cap'?(live.length>bombers.length?.5:.9):.2)?bombers[Math.floor(Math.random()*bombers.length)]:live[Math.floor(Math.random()*live.length)]; k=pk(a,b); }
-        // a bomber sent to intercept (or on patrol) goes in with its forward guns like a fighter, though it is no fighter: slower to get
-        // on a target's tail. Otherwise its gunner shoots back at whatever is attacking it, fighter or not.
-        else if((X.f.mission==='intercept'||X.f.mission==='cap')&&(a.st.fireRate||0)>0){ if(a.ammoS==null) a.ammoS=Math.max(6,a.st.fireTime||20); if(a.ammoS<=0) continue; a.ammoS-=.12*dt;
-          b=bombers.length&&Math.random()<.7?bombers[Math.floor(Math.random()*bombers.length)]:live[Math.floor(Math.random()*live.length)]; k=pk(a,b)*.6; }
-        else { const fs=live.filter(q=>q.role==='fighter'), pool=fs.length?fs:(Y.f.mission==='intercept'||Y.f.mission==='cap')?live:[]; b=pool[Math.floor(Math.random()*pool.length)]; k=b?rk(a,b):0; }
-        if(b&&Math.random()<1-Math.exp(-k*dt)) down.push({p:b,C:Y.C,side:Y.side}); } }
+    dogJoin(A,B);
     if(!A.f.fightLog||R.t-A.f.fightLog>600){ A.f.fightLog=R.t; B.f.fightLog=R.t; const Y=A.side==='blue'?A:B, N=Y===A?B:A; trLog(`Air fight ${f0(Math.hypot(A.pos.x-R.ship.x,A.pos.y-R.ship.y))} km from ${R.name}: ${Y.f.name} (${Y.ps.length}) against ${N.ps.length} enemy aircraft.`,true); }
     // an enemy scout jumped by your fighter patrol radios that it has met carrier fighters: he guesses your carriers are not far off
     for(const [S,Q] of [[A,B],[B,A]]) if(S.side==='red'&&S.f.mission==='scout'&&Q.f.mission==='cap'&&S.C.tf){ const tf=S.C.tf; if(!tf.known||R.t-tf.known.t>1200){ const e=12+Math.random()*18, ea=Math.random()*2*Math.PI;
       tf.known={x:S.pos.x+e*Math.cos(ea),y:S.pos.y+e*Math.sin(ea),hdg:0,kn:0,t:R.t,g:grpOf(Q.C.ship),guess:true}; trLog(`An enemy scout jumped by your fighters radioed that it had met carrier fighters: ${tf.name} will guess you are near there.`,true); } } }
-  for(const it of down) advLoss(it,'air');
+  dogStep(dt);
   // Fighters that have fired all their ammunition are no more use up there: they come home to land and rearm (a patrol's fighters
   // go back up when rearmed, as the patrol order stands). A whole flight dry turns for home; the dry ones of a mixed flight leave it.
   if(Math.floor(R.t/10)!==Math.floor((R.t-dt)/10)) for(const C of cvAll()) withC(C,()=>{ const Q=TR;
-    for(const f of [...Q.flights]){ if(f.mission==='home'||f.phase==='attack') continue; const up=f.planes.filter(p=>p.state==='air'), dry=up.filter(p=>p.role==='fighter'&&p.ammoS!=null&&p.ammoS<=0); if(!dry.length) continue;
-      if(dry.length===up.length){ f.mission='home'; f.intc=null; f.itgt=null; f.phase=''; if(C.side!=='red') trLog(`${f.name} is out of ammunition and turns for home to rearm.`); }
-      else { trRegroup(dry,{role:'fighter',name:`${f.name.replace(/, flight \d+$/,'')} (out of ammunition)`,mission:'home'}); if(C.side!=='red') trLog(`${dry.length} fighter${dry.length>1?'s':''} of ${f.name} ${dry.length>1?'are':'is'} out of ammunition and turn${dry.length>1?'':'s'} for home.`); } } }); }
+    for(const f of [...Q.flights]){ if(f.mission==='home'||f.phase==='attack') continue; const up=f.planes.filter(p=>p.state==='air'), dry=up.filter(p=>!p.sp&&p.role==='fighter'&&(p.hurt||p.ammoS!=null&&p.ammoS<=0)); if(!dry.length) continue;
+      if(dry.length===up.length){ f.mission='home'; f.intc=null; f.itgt=null; f.phase=''; if(C.side!=='red') trLog(`${f.name} ${dry.every(p=>p.hurt)?'has been badly shot about':'is out of ammunition'} and turns for home.`); }
+      else { trRegroup(dry,{role:'fighter',name:`${f.name.replace(/, flight \d+$/,'')} (going home)`,mission:'home'}); if(C.side!=='red') trLog(`${dry.length} fighter${dry.length>1?'s':''} of ${f.name} ${dry.length>1?'are':'is'} out of ammunition or badly hit and turn${dry.length>1?'':'s'} for home.`); } } }); }
 // The enemy commander: looks for you with his scouts, ships and patrols; when he knows where you are, sends every bomber that can
 // reach you with all his spare fighters as escort; and his strikes, arriving where you were reported, hunt for you in sight of it.
 function advEnemy(){ const R=TR, t=R.t, blues=R.tgts.filter(T=>T.side==='blue'&&T.status==='afloat'); if(!blues.length) return; const eyes=sideEyes('red');
@@ -5134,13 +5334,14 @@ function advSearch(tf,cs){ let k=0, n=Math.min(11,5+cs.length*3); const aim=tf.s
   for(const C of cs){ withC(C,()=>{ const R=TR; R.quiet=true; const ps=R.planes.filter(p=>p.armed&&!p.task&&!p.sq&&(p.state==='hangar'||p.state==='fwd'||p.state==='aft')&&p.role!=='fighter').sort((a,b)=>b.st.radius-a.st.radius);
     const sq={id:++R.sqid,name:`Squadron ${R.sqid}`}; let j=0;
     for(const p of ps.slice(0,Math.ceil(n/cs.length))){ const b=off+(sector<360?(k+.5)*sector/n:k*360/n), leg=Math.min(p.st.radius*.85,320), [hx,hy]=hdgV(b); k++; j++;
-      p.task='scout'; p.scout={x:clamp(R.ship.x+hx*leg,-BOXKM,BOXKM),y:clamp(R.ship.y+hy*leg,-BOXKM,BOXKM),key:`es${sq.id}-${j}`,name:`${sq.name}, flight ${j}`}; if(p.state==='hangar') p.order=true; else p.respot=true; } R.quiet=false; }); }
+      p.task='scout'; p.scout={x:clamp(R.ship.x+hx*leg,-BOXKM,BOXKM),y:clamp(R.ship.y+hy*leg,-BOXKM,BOXKM),key:`es${sq.id}-${j}`,name:`${SQNAME[p.role]} ${sq.id}, flight ${j}`}; if(p.state==='hangar') p.order=true; else p.respot=true; } R.quiet=false; }); }
   if(k) trLog(`${tf.name} sends out ${k} scouts to look for you.`,true); }
 function advStrike(tf,cs){ const R0=TR, k=tf.known, age=TR.t-k.t, [hx,hy]=hdgV(k.hdg), ex=k.x+hx*k.kn*KN*age/1000, ey=k.y+hy*k.kn*KN*age/1000; let sent=0;
   for(const C of cs){ withC(C,()=>{ const R=TR; R.quiet=true; R.pfx=`Enemy carrier ${C.name}: `; try{ const d=Math.hypot(ex-R.ship.x,ey-R.ship.y), ok=p=>p.armed&&!p.task&&(p.state==='hangar'||p.state==='fwd'||p.state==='aft')&&p.st.radius>=d*1.05;
     const bom=R.planes.filter(p=>ok(p)&&p.role!=='fighter'&&loadKind(p)), fig=R.planes.filter(p=>ok(p)&&p.role==='fighter'&&p.sq==null), esc=fig; if(bom.length<2) return;
-    const sq={id:++R.sqid,name:`Squadron ${R.sqid}`}; for(const p of [...bom,...esc]) p.sq=sq.id; R.sq.push(sq);
-    const so={id:++R.soid,sqs:[sq.id],state:'pick',tgt:null,tgtG:k.g||null,tx:ex,ty:ey}; R.sorties.push(so); trSortieGo(so); sent+=bom.length+esc.length;
+    const made=ROLEORD.map(rl=>{ const ps=[...bom,...esc].filter(p=>p.role===rl); if(!ps.length) return null; const sq={id:++R.sqid,role:rl,name:`${SQNAME[rl]} ${R.sqid}`}; for(const p of ps) p.sq=sq.id; return sq; }).filter(Boolean);   // each type its own squadron
+    R.sq=R.sq.filter(q=>q.task||sqPlanes(q).length); R.sq.push(...made);
+    const so={id:++R.soid,sqs:made.map(q=>q.id),state:'pick',tgt:null,tgtG:k.g||null,tx:ex,ty:ey}; R.sorties.push(so); trSortieGo(so); sent+=bom.length+esc.length;
     trLog(`ranges a strike for you: ${bom.length} bombers and ${esc.length} fighters, ${f0(d)} km to where you were reported.`,true); } finally { R.quiet=false; R.pfx=''; } }); }
   return sent>0; }
 function advStep(dt){ const R=TR, t=R.t;
@@ -5306,13 +5507,13 @@ function atkBegin(f){ const R=TR, t=R.t; let ships=[];
   // each aircraft picks its ship by size: a carrier draws more of them than a destroyer, but every ship may draw some
   const tot=ships.reduce((s,T)=>s+T.disp,0), pickT=()=>{ let r=Math.random()*tot; for(const T of ships){ r-=T.disp; if(r<=0) return T; } return ships[ships.length-1]; };
   const c0=ships.length?ctr(ships):{x:f.tx,y:f.ty}, alt=1500, base={grp:f.tgtG||null,t0:t};
-  const kind=p=>!p.armed||p.dropped?'escort':p.role==='fighter'?'escort':loadKind(p)==='torp'?'torp':p.role==='dive'?'dive':loadKind(p)==='bomb'?'level':'escort';
-  const by={torp:[],dive:[],level:[],escort:[]}, at=new Map(), cnt=new Map();
+  const kind=p=>p.sp&&!p.sp.kin?'busy':!p.armed||p.dropped?'escort':p.role==='fighter'?'escort':loadKind(p)==='torp'?'torp':p.role==='dive'?'dive':loadKind(p)==='bomb'?'level':'escort';
+  const by={torp:[],dive:[],level:[],escort:[],busy:[]}, at=new Map(), cnt=new Map();
   // each aircraft starts its attack from where it was in the formation, on the formation's heading and at its height, so the break
   // from formation into the attack is smooth on the chart (formation spacing about 35 m, as the chart draws it close in)
   const s0=(typeof document!=='undefined'&&trScale())||1, gs0=Math.max(...f.planes.map(p=>Math.max(.6,p.d.span/2000*s0*(1+flAlt(f,p)/2200)))), spW=Math.max(gs0*2.3,.035*s0)/s0;   // the spacing the chart is drawing now
   const hd0=trFlightHdg(f), slot=new Map(); for(const g of flightSpread(f)) for(const m of flightMarks(g.ps,g.x,-g.y,f.phase==='search'?f.shdg||hd0:hd0,spW)) slot.set(m.p,{x:m.x,y:-m.y});
-  for(const p of f.planes){ const k=kind(p); by[k].push(p); const T=k==='escort'||!ships.length?null:pickT(); at.set(p,T); const key=(T?T.id:0)+k; cnt.set(key,(cnt.get(key)||0)+1);
+  for(const p of f.planes){ const k=kind(p); by[k].push(p); if(k==='busy') continue; const T=k==='escort'||!ships.length?null:pickT(); at.set(p,T); const key=(T?T.id:0)+k; cnt.set(key,(cnt.get(key)||0)+1);
     const sl=slot.get(p)||{x:f.x,y:f.y}; p.ax=sl.x; p.ay=sl.y; p.alt=flAlt(f,p); p.ahdg=hd0; p.av=p.st.cruise/3.6; p.pitchA=0; p.rollA=0; }
   const idx=new Map(), nth=(T,k)=>{ const key=(T?T.id:0)+k, n=idx.get(key)||0; idx.set(key,n+1); return n; };
   const aim=T=>({tgt:T?T.id:null,tx:T?T.x:c0.x,ty:T?T.y:c0.y,hdg:T?T.hdg:bearing(f.x-c0.x,f.y-c0.y),inb:bearing(f.x-(T||c0).x,f.y-(T||c0).y)});
@@ -5338,7 +5539,7 @@ function atkFly(p,x,y,v,alt,vz,dt,rate){ const want=bearing(x-p.ax,y-p.ay), d=an
 function strafeStep(p,a,f,dt,k){ const R=TR, t=R.t;
   if(p.role!=='fighter'||f.mission!=='strike'||a.noStrafe) return false;
   if(a.ph==='cover'){ if(t<(a.sChk||0)) return false; a.sChk=t+5+Math.random()*4;
-    if(p.ammoS==null) p.ammoS=Math.max(6,p.st.fireTime||20); if(p.ammoS<4){ a.noStrafe=true; return false; }
+    if(p.ammoS==null) p.ammoS=Math.max(4,p.st.fireMax||20); if(p.ammoS<4){ a.noStrafe=true; return false; }
     const mine=R.side||'blue', foes=cvAll().some(C=>C.side!==mine&&C.flights.some(g=>g.planes.some(q=>q.state==='air'&&q.role==='fighter')&&Math.hypot(g.x-a.tx,g.y-a.ty)<25));
     if(foes) return false;
     const ships=(a.grp?grpLive(a.grp):R.tgts.filter(T=>T.status==='afloat'&&T.side!==mine&&Math.hypot(T.x-a.tx,T.y-a.ty)<12)).filter(T=>T.status==='afloat'); if(!ships.length){ a.noStrafe=true; return false; }
@@ -5380,7 +5581,7 @@ function atkPlane(p,a,f,dt){ const R=TR, t=R.t, st=p.st, cru=st.cruise/3.6, vmax
     if(a.ph==='approach'){ if(atkFly(p,a.sx,a.sy,Math.min(vmax,cru*1.15),hd*2,18,dt)<500) a.ph='run'; return; }
     if(a.ph==='run'){ const Lp=T&&T.status==='afloat'?leadPt(T,p.ax,p.ay,tp.kn*KN):{x:a.tx,y:a.ty}, d=atkFly(p,Lp.x,Lp.y,vr,hd,12,dt,4), lb=bearing(Lp.x-p.ax,Lp.y-p.ay), off=Math.abs(angN(lb-p.ahdg));
       if(d<=tp.rd&&off<8&&(p.alt<=tp.dropH*1.05||d<=tp.rd*.55)){ // drop: the pilot aims at her middle; how good his aim is, and whether the torpedo runs true
-        const over=vr>lim*1.05||p.alt>tp.dropH*1.1, sk=Math.min(.95,(st.view||0)+.6), err=gauss()*2.4*(1.7-sk)/1.1+(over?gauss()*2:0);
+        const over=vr>lim*1.05||p.alt>tp.dropH*1.1, sk=Math.min(.95,(st.view||0)+.6), err=gauss()*2.4*(1.7-sk)/1.1/clamp(st.steady||1,.5,1.15)+(over?gauss()*2:0);
         let fail=null, r=Math.random(); const fl=Object.assign({},tp.fail); if(over) fl.sank=(fl.sank||0)+.3;
         for(const [k,q] of Object.entries(fl)){ if(r<q){ fail=k; break; } r-=q; }
         const [hx,hy]=hdgV(p.ahdg), ex=p.ax+hx*.12, ey=p.ay+hy*.12;
@@ -5396,7 +5597,7 @@ function atkPlane(p,a,f,dt){ const R=TR, t=R.t, st=p.st, cru=st.cruise/3.6, vmax
     if(a.ph==='dive'){ const hz=vd*Math.cos(a.th), vz=vd*Math.sin(a.th), b=bearing(a.tx-p.ax,a.ty-p.ay); p.ahdg=b; const [hx,hy]=hdgV(b), h=Math.min(dt,(p.alt-a.hr)/vz);
       p.ax+=hx*hz*h/1000; p.ay+=hy*hz*h/1000; p.alt-=vz*h; p.av=vd; p.pitchA=-a.th; p.rollA=0;
       if(p.alt<=a.hr+.5){ // release: the bomb falls on along the dive with an error that grows with the release height
-        const sk=Math.min(.95,(st.view||0)+.6), sg=(a.br?26:44)*Math.pow(a.hr/600,.7)*(1.7-sk)/1.1, tf=(-vz+Math.sqrt(vz*vz+2*9.81*a.hr))/9.81;
+        const sk=Math.min(.95,(st.view||0)+.6), sg=(a.br?26:44)*Math.pow(a.hr/600,.7)*(1.7-sk)/1.1/clamp(st.steady||1,.5,1.15), tf=(-vz+Math.sqrt(vz*vz+2*9.81*a.hr))/9.81;
         const lv=shipLead(T,tf), ux=hx, uy=hy, ix=a.tx+lv[0]+(ux*gauss()*sg*1.3+uy*gauss()*sg)/1000, iy=a.ty+lv[1]+(uy*gauss()*sg*1.3-ux*gauss()*sg)/1000, Ld=part('load',p.d.load), vi=Math.sqrt(vd*vd+2*9.81*a.hr);
         R.bombs.push({rx:p.ax,ry:p.ay,ralt:p.alt,x:ix,y:iy,t0:t,t1:t+tf,hdg:b,dive:true,kg:Ld.mass,ap:(BOMBK[Ld.id]||.8)>=1,pen:bombPen(Ld.id,Ld.mass,vi),tgt:a.tgt,by:name,done:false});
         p.dropped=true; p.armed=false; f.stats.bombs++; a.ph='pull'; a.te=t; }
@@ -5406,7 +5607,7 @@ function atkPlane(p,a,f,dt){ const R=TR, t=R.t, st=p.st, cru=st.cruise/3.6, vmax
     if(a.ph==='approach'){ if(atkFly(p,a.sx,a.sy,cru,h,clb,dt)<800) a.ph='run'; return; }
     if(a.ph==='run'){ const tf=Math.sqrt(2*h/9.81), dr=v*tf, [hx,hy]=hdgV(bearing(a.tx-a.sx,a.ty-a.sy)), px=-hy, py=hx, lv=shipLead(T,tf), aimx=a.tx+px*a.lat+lv[0], aimy=a.ty+py*a.lat+lv[1];
       const d=atkFly(p,aimx,aimy,v,h,clb,dt,3);
-      if(d<=dr){ const sk=Math.min(.95,(st.view||0)+.6), sg=95*(1.7-sk)/1.1, Ld=part('load',p.d.load), [ux,uy]=hdgV(p.ahdg), fx=p.ax+ux*dr/1000, fy=p.ay+uy*dr/1000;
+      if(d<=dr){ const sk=Math.min(.95,(st.view||0)+.6), sg=95*(1.7-sk)/1.1/clamp(st.steady||1,.5,1.15), Ld=part('load',p.d.load), [ux,uy]=hdgV(p.ahdg), fx=p.ax+ux*dr/1000, fy=p.ay+uy*dr/1000;
         R.bombs.push({rx:p.ax,ry:p.ay,ralt:p.alt,x:fx+(ux*gauss()*sg*1.4+uy*gauss()*sg)/1000,y:fy+(uy*gauss()*sg*1.4-ux*gauss()*sg)/1000,t0:t,t1:t+tf,hdg:p.ahdg,dive:false,kg:Ld.mass,ap:(BOMBK[Ld.id]||.8)>=1,pen:bombPen(Ld.id,Ld.mass,Math.hypot(v,9.81*tf)),tgt:a.tgt,by:name,done:false});
         p.dropped=true; p.armed=false; f.stats.bombs++; a.ph='escape'; a.te=t; }
       return; }
@@ -5414,10 +5615,10 @@ function atkPlane(p,a,f,dt){ const R=TR, t=R.t, st=p.st, cru=st.cruise/3.6, vmax
 // Every second: the attacks, the torpedoes running, and the bombs arriving.
 function atkFlights(dt){ const R=TR, t=R.t;
   for(const f of R.flights){ if(f.phase!=='attack') continue; f.stats=f.stats||{torps:0,bombs:0};
-    if(f.mission!=='strike'){ for(const p of f.planes) p.atk=null; continue; }
-    for(const p of f.planes) if(p.atk) atkPlane(p,p.atk,f,dt);
-    if(!f.planes.some(p=>p.atk&&(p.atk.kind!=='escort'?p.atk.ph!=='done':['sapp','srun','sout'].includes(p.atk.ph)))&&t-f.t0>20){ const ps=f.planes; f.x=ps.reduce((s,p)=>s+(p.ax??f.x),0)/ps.length; f.y=ps.reduce((s,p)=>s+(p.ay??f.y),0)/ps.length;
-      for(const p of ps) p.atk=null; f.phase='back'; trLog(`${f.name} has made its attack (${f.stats.torps} torpedoes, ${f.stats.bombs} bombs) and turns for home.`,true); } } }
+    if(f.mission!=='strike'){ for(const p of f.planes) if(!p.sp) p.atk=null; continue; }
+    for(const p of f.planes) if(p.atk&&p.atk.kind!=='df') atkPlane(p,p.atk,f,dt);
+    if(!f.planes.some(p=>p.atk&&p.atk.kind!=='df'&&(p.atk.kind!=='escort'?p.atk.ph!=='done':['sapp','srun','sout'].includes(p.atk.ph)))&&t-f.t0>20){ const ps=f.planes; f.x=ps.reduce((s,p)=>s+(p.ax??f.x),0)/ps.length; f.y=ps.reduce((s,p)=>s+(p.ay??f.y),0)/ps.length;
+      for(const p of ps) if(p.atk&&p.atk.kind!=='df') p.atk=null; else p.atk0=null; f.phase='back'; trLog(`${f.name} has made its attack (${f.stats.torps} torpedoes, ${f.stats.bombs} bombs) and turns for home.`,true); } } }
 // The torpedoes running and the bombs arriving, whoever dropped them.
 function atkWeapons(dt){ const R=TR, t=R.t;
   for(const q of R.torps){ if(q.done) continue; const step=q.v*dt; let left=step;
@@ -5502,13 +5703,18 @@ function flightMarks(ps,x,y,hdg,sp){ const g=new Map(); for(const p of ps){ cons
   let r0=-(groups.reduce((s,G)=>s+dep(G),0)+groups.length-2)/2;
   for(const G of groups){ G.q.forEach((p,i)=>{ const [l,bk]=G.sl[i], b=(r0+bk)*sp, w=l*sp; out.push({p,x:x-fw[0]*b+rt[0]*w,y:y-fw[1]*b+rt[1]*w,h:hdg}); }); r0+=dep(G)+1; }
   return out; }
-// A little plane, nose along hdg (degrees from north), its half-span sz pixels. Seen from above, a machine diving (pitch below zero,
-// in radians) is foreshortened with its nose further away, so the nose narrows and the tail swells; climbing, the other way round.
-const PLANEPTS=[[0,-1],[.17,-.5],[1,-.1],[1,.12],[.17,-.02],[.12,.58],[.46,.8],[.46,.98],[-.46,.98],[-.46,.8],[-.12,.58],[-.17,-.02],[-1,.12],[-1,-.1],[-.17,-.5]];
-function planeGlyph(c,x,y,hdg,sz,col,red,pitch=0){ c.save(); c.translate(x,y); c.rotate(hdg*DEG); c.beginPath();
-  const fl=Math.max(.3,Math.cos(pitch)), tp=Math.sin(pitch)*.45;
-  PLANEPTS.forEach(([u,v],i)=>{ const k=1+tp*(-v); i?c.lineTo(u*sz*k,v*sz*fl):c.moveTo(u*sz*k,v*sz*fl); }); c.closePath();
-  c.fillStyle=col; c.fill(); c.lineWidth=red?1.8:.7; c.strokeStyle=red?'#0A0A0A':'rgba(255,255,255,.55)'; c.stroke(); c.restore(); }
+// A formation wheels round to a new course, about four degrees a second, rather than turning all at once.
+function chartHdg(f,h){ const t=TR.t, q=f.dh; if(!q||t<q.t||t-q.t>60) f.dh={h,t}; else { const dt=t-q.t; q.h=(q.h+clamp(angN(h-q.h),-4*dt,4*dt)+360)%360; q.t=t; } return f.dh.h; }
+// Where an aircraft is drawn on the chart. What it is doing (mode: its take-off, its place in a flight, the circuit, its approach, an
+// attack) says where it should be; when that changes, it flies across from where it was instead of jumping, and it climbs and comes
+// down at a rate an aircraft can. snap: exactly where it is said to be. x and y in km; the pitch that comes of the climb is kept too.
+function chartPose(p,mode,x,y,h,alt,snap,maxT){ const t=TR.t, v=p.vp;
+  if(!v||snap||t<v.t||t-v.t>90){ p.vp={mode,x,y,h,alt,t,pitch:0,ex:0,ey:0,eh:0,t0:t,T:0}; return p.vp; }
+  if(v.mode!==mode){ const dx=v.x-x, dy=v.y-y, g=Math.hypot(dx,dy); if(g>20){ v.ex=v.ey=v.eh=0; v.T=0; } else { v.ex=dx; v.ey=dy; v.eh=angN(v.h-h); v.t0=t; v.T=Math.min(maxT||60,4+g/.045); } v.mode=mode; }
+  const u=v.T?clamp((t-v.t0)/v.T,0,1):1, k=1-u*u*(3-2*u), dt=t-v.t, a=v.alt+clamp(alt-v.alt,-14*dt,8*dt), spd=Math.max(40,(p.st.cruise||250)/3.6);
+  if(dt>0){ const pt=clamp((a-v.alt)/dt/spd*1.8,-.35,.35); v.pitch+=(pt-v.pitch)*Math.min(1,dt/2); }
+  v.x=x+v.ex*k; v.y=y+v.ey*k; v.h=h+v.eh*k; v.alt=a; v.t=t; return v; }
+
 // The chart's squares and wind arrows can be switched off; the choice is kept between trials.
 const trMapOpts=()=>{ const ts=trS(); if(!ts.map||!ts.map.v2) ts.map={grid:false,wind:false,v2:1}; return ts.map; };   // off to begin with
 // The fog over what you cannot see, cleared round each of your ships and aircraft as far as each can see.
@@ -5597,16 +5803,17 @@ function trDrawMap(){
   // flights and their lines; close in, each aircraft of an attack on its own
   for(const C of cvAll()) for(const f of C.flights){ if(!f.planes.some(p=>p.state==='air')) continue; const red=C.side==='red', col=ROLECOL[f.role]||'#fff', x=PX(f.x), y=PY(f.y); if(red&&sightOn()&&!f.vis) continue;
     if((f.mission==='scout'||f.mission==='strike')&&f.phase==='out'){ c.strokeStyle=col; c.setLineDash([5,4]); c.beginPath(); if(segVis(c,x,y,PX(f.tx),PY(f.ty))) c.stroke(); c.setLineDash([]); c.beginPath(); c.arc(PX(f.tx),PY(f.ty),5,0,Math.PI*2); c.stroke(); }
-    // each aircraft drawn as a little plane in its type's colour: on an attack run close in, where it is; otherwise in its flight's
-    // formation, every squadron a box of fours, the squadrons of a sortie one behind another
+    // each aircraft drawn as it looks from above: on an attack run close in, where it is; otherwise in its flight's formation, every
+    // squadron a box of fours, the squadrons of a sortie one behind another
     // each machine's size: to scale with the chart at every zoom, like the ships, and larger the higher it flies (nearer the eye)
-    const altOf=p=>p.atk&&p.alt!=null?p.alt:flAlt(f,p), szOf=p=>{ const k=1+Math.max(0,altOf(p))/2200; return Math.max(.6,p.d.span/2000*s*k); };
-    const pitchOf=p=>p.atk?(p.pitchA||0):f.mission==='form'?.2:0;
-    const live=f.planes.filter(p=>p.state==='air'), solo=v.km<60, hd=trFlightHdg(f), gs=live.length?Math.max(...live.map(szOf)):4, sp=Math.max(gs*2.3,.035*s), marks=[];
-    for(const p of live) if(solo&&p.atk) marks.push({p,x:PX(p.ax),y:PY(p.ay),h:p.ahdg});
-    const onDeck2D=p=>!red&&p.launchT!=null&&R.t-p.launchT<25&&C.cv.L/1000*s>=14;   // still on its take-off run or climbing away: drawn with her deck
-    for(const g of flightSpread(f)) marks.push(...flightMarks(g.ps.filter(p=>!(solo&&p.atk)&&!onDeck2D(p)),PX(g.x),PY(g.y),f.phase==='search'?f.shdg||hd:hd,sp));
-    for(const m of marks){ planeGlyph(c,m.x,m.y,m.h,szOf(m.p),ROLECOL[m.p.role]||'#fff',red,pitchOf(m.p)); R.mapHits.push({x:m.x,y:m.y,p:m.p,f,C}); }
+    const altOf=p=>p.atk&&p.alt!=null?p.alt:p.vp&&R.t-p.vp.t<90?p.vp.alt:flAlt(f,p), szOf=p=>{ const k=1+Math.max(0,altOf(p))/2200; return Math.max(.6,p.d.span/2000*s*k); };
+    const live=f.planes.filter(p=>p.state==='air'), solo=v.km<60, hd=chartHdg(f,f.phase==='search'?f.shdg||trFlightHdg(f):trFlightHdg(f)), gs=live.length?Math.max(...live.map(szOf)):4, sp=Math.max(gs*2.3,.035*s), marks=[];
+    for(const p of live) if(solo&&p.atk){ const V=chartPose(p,'atk',p.ax,p.ay,p.ahdg,p.alt,!p.vp||p.vp.mode==='atk'); marks.push({p,x:PX(V.x),y:PY(V.y),h:V.h,pitch:p.pitchA||0}); }
+    const onDeck2D=p=>(!red||!sightOn()||C.ship.vis)&&p.launchT!=null&&R.t-p.launchT<25&&deckShown(C,s);   // still on its take-off run or climbing away: drawn with her deck
+    for(const g of flightSpread(f)){ const ps=g.ps.filter(p=>!(solo&&p.atk)&&!onDeck2D(p)), hg=hd;
+      flightMarks(ps,PX(g.x),PY(g.y),hg,sp).forEach((m,i)=>{ if(!solo){ marks.push(m); m.p.vp=null; return; }   /* far out they are only dots: no need to fly them across */
+        const V=chartPose(m.p,`${f.id}/${ps.length}/${i}`,fc.x+(m.x-W/2)/s,fc.y-(m.y-H/2)/s,m.h,flAlt(f,m.p)); marks.push({p:m.p,x:PX(V.x),y:PY(V.y),h:V.h,pitch:V.pitch}); }); }
+    for(const m of marks){ planeDraw(c,m.p.d,m.x,m.y,m.h,szOf(m.p)/(m.p.d.span/2),{red,pitch:m.pitch}); R.mapHits.push({x:m.x,y:m.y,p:m.p,f,C}); }
     const lx=marks.length?Math.max(...marks.map(m=>m.x)):x, ly=marks.length?Math.min(...marks.map(m=>m.y)):y;
     c.fillStyle=red?'#F6B5AC':f.id===R.selF?SELCOL:'#fff'; c.textAlign='left'; c.fillText(`${red?'Enemy ':C!==R.cur?C.name+' · ':''}${f.name} - ${flightDoing(f)}`,lx+gs+5,ly-2); c.fillStyle=red?'rgba(246,181,172,.8)':'rgba(255,255,255,.75)'; c.fillText(flightMix(live),lx+gs+5,ly+11); }
   selDraw(c,PX,PY,s);
@@ -5764,7 +5971,7 @@ function deckPlaneSpots(){ const R=TR, cv=R.cv, out=[], port=cv.iside==='port';
   trPackLayout(cv,packWith()); for(const p of R.pack) out.push({p,x:p.dx+p.d.fusLen/2,y:p.dy,r:p.d.span*.4});
   for(const p of R.planes) if(p.state==='cat') out.push({p,x:p.dx+p.d.fusLen/2,y:p.dy,r:p.d.span*.4});
   trFwdLayout(cv,R.fwd); for(const p of R.fwd) out.push({p,x:p.dx+p.d.fusLen/2,y:p.dy,r:p.st.foldSpan*.4});
-  trAftLayout(cv,R.aft); for(const p of R.aft) out.push({p,x:p.dx+p.d.fusLen/2,y:p.dy,r:p.st.foldSpan*.4});
+  trAftLayout(cv,trAftAll()); for(const p of R.aft) out.push({p,x:p.dx+p.d.fusLen/2,y:p.dy,r:p.st.foldSpan*.4});
   for(const L of R.lifts) if(L.load) out.push({p:L.load,x:L.x,y:L.edge?(port?-cv.deckW/2-L.w/2:cv.deckW/2+L.w/2):0,r:L.load.st.foldSpan*.4});
   return out.filter(q=>q.p.state!=='lost'); }
 function deckPlaneLose(p,why){ const R=TR; p.state='lost'; p.lostKind=why; R.stats.lost++; R.pack=R.pack.filter(q=>q!==p); R.fwd=R.fwd.filter(q=>q!==p); R.aft=R.aft.filter(q=>q!==p); for(const L of R.lifts) if(L.load===p){ L.load=null; L.busy=0; } if(p.fl) p.fl.planes=p.fl.planes.filter(q=>q!==p); }
@@ -5936,7 +6143,7 @@ function tgtDrawMap(c,PX,PY,s){ const R=TR;
   const hid=sightOn(), inTF=!!trCurTF(); for(const T of R.tgts){ if(T===R.ship&&!inTF||hid&&T.side==='red'&&!T.vis) continue; const x=PX(T.x), y=PY(T.y), len=Math.max(10,T.L/1000*s), wid=Math.max(3,T.B/1000*s*1.2), base=T.side==='red'?'#F08A7E':T.side==='blue'?'#8EC1EA':'#D9DEE2';
     if(T.status==='sunk'){ c.strokeStyle='rgba(255,255,255,.3)'; c.beginPath(); c.arc(x,y,4,0,Math.PI*2); c.stroke(); c.fillStyle='rgba(255,255,255,.35)'; c.textAlign='left'; c.fillText(`${T.type} ${T.name} (sunk)`,x+8,y+4); continue; }
     const hurt=T.flood>1||T.fires||T.hits.bomb+T.hits.torp+T.hits.near>0, col=T.status==='burnt'?'#0B0C0D':T.status!=='afloat'?'#E0604E':base;
-    c.save(); c.translate(x,y); c.rotate(T.hdg*Math.PI/180); if(T.spec.cv){ const cv2=T.cvm||TR.cv, cs2=T.csm||cvStats(cv2); cvChartDraw(c,cv2,cs2,s,col,T.status,T.cvC&&T.side!=='red'?k=>T.cvC===R.cur?deckPlanesDraw(c,k):withC(T.cvC,()=>deckPlanesDraw(c,k)):null); } else shipGlyph(c,T.spec.cv?'CV':T.type,T.L/1000*s,T.B/1000*s,col,T.spec.cv?{deckW:((T.cvm||TR.cv).deckW||T.B)/1000*s,port:(T.cvm||TR.cv).iside==='port'}:{tur:T.spec.tur,fun:T.spec.fun,real:s>=CHARTREAL},T.status==='burnt'); c.restore();
+    c.save(); c.translate(x,y); c.rotate(T.hdg*Math.PI/180); if(T.spec.cv){ const cv2=T.cvm||TR.cv, cs2=T.csm||cvStats(cv2); cvChartDraw(c,cv2,cs2,s,col,T.status,T.cvC?k=>T.cvC===R.cur?deckPlanesDraw(c,k):withC(T.cvC,()=>deckPlanesDraw(c,k)):null); } else shipGlyph(c,T.spec.cv?'CV':T.type,T.L/1000*s,T.B/1000*s,col,T.spec.cv?{deckW:((T.cvm||TR.cv).deckW||T.B)/1000*s,port:(T.cvm||TR.cv).iside==='port'}:{tur:T.spec.tur,fun:T.spec.fun,real:s>=CHARTREAL},T.status==='burnt'); c.restore();
     if(T.tf&&R.view.km>15) continue;   // far out, a task force is labelled once, not ship by ship
     c.fillStyle=base; c.textAlign='left'; c.fillText(`${T.side==='red'?'Enemy ':''}${T.type} ${T.name}`,x+len/2+6,y-2);
     if(hurt) { c.fillStyle='rgba(255,255,255,.75)'; c.fillText(T.status!=='afloat'?{sinking:'sinking',capsizing:'capsizing',blown:'blown up',burnt:'consumed by fire, abandoned'}[T.status]:`List ${listText(Math.abs(T.list))}${T.fires?` · ${T.fires} compartment${T.fires>1?'s':''} on fire`:''}`,x+len/2+6,y+11); } }
@@ -6003,23 +6210,26 @@ function cvChartDraw(c,cv,cs,s,col,status,deck){ const len=cv.L/1000*s, P=s>=CHA
   const k=s/1000; c.save(); c.imageSmoothingQuality='high'; if(status==='burnt') c.filter='brightness(.3)'; else if(status&&status!=='afloat') c.filter='sepia(1) saturate(3) hue-rotate(-25deg)';
   c.drawImage(P.img,-P.wh*k,-P.ex*k,2*P.wh*k,2*P.ex*k); c.restore();
   if(deck&&len>=14) deck(k); }
+const deckShown=(C,s)=>s>=CHARTREAL&&C.cv.L/1000*s>=14;   // whether the chart shows her aircraft on her deck
 // The aircraft on a carrier's deck, drawn on the chart over her picture: ranged aft with wings spread, parked forward with them folded.
 function deckPlanesDraw(c,k){ const R=TR, cv=R.cv, dS=deckStart(cv), port=cv.iside==='port';
   const at=(x,y)=>[-y*k,(-cv.L/2+dS+x)*k];   // deck metres (from the forward end, starboard negative) to the chart, bow up
-  const plane=(p,x,y,spread)=>{ const sp=(spread?p.d.span:p.st.foldSpan), [cx,cy]=at(x,y); c.fillStyle=ROLECOL[p.role]; c.globalAlpha=p.armed?1:.6;
-    c.fillRect(cx-p.d.fusLen*.07*k,cy,p.d.fusLen*.14*k,p.d.fusLen*k); c.fillRect(cx-sp/2*k,cy+p.d.fusLen*.22*k,sp*k,Math.max(1,p.d.chord*.9*k)); c.fillRect(cx-sp*.18*k,cy+p.d.fusLen*.85*k,sp*.36*k,p.d.fusLen*.12*k); c.globalAlpha=1; };
+  const red=R.side==='red', plane=(p,x,y,spread)=>{ const [cx,cy]=at(x+p.d.fusLen/2,y); planeDraw(c,p.d,cx,cy,0,k,{red,fold:!spread}); };
   trPackLayout(cv,packWith()); for(const p of R.pack) plane(p,p.dx,p.dy,true);
   trFwdLayout(cv,[...R.fwd,...R.planes.filter(q=>q.state==='spotfwd').sort((a,b)=>a.t-b.t)]);
   const movers=deckMovers(R,R.t), mv=new Set(movers.map(q=>q.p));
   trFwdLayout(cv,R.fwd); for(const p of R.fwd) if(!mv.has(p)) plane(p,p.dx,p.dy,false);   // one still landing and taxiing forward is drawn where it is, below
-  trAftLayout(cv,R.aft); for(const p of R.aft) plane(p,p.dx,p.dy,false);
+  trAftLayout(cv,trAftAll()); for(const p of R.aft) plane(p,p.dx,p.dy,false);
   for(const L of R.lifts){ if(L.busy>R.t){ const y=L.edge?(port?-cv.deckW/2-L.w:cv.deckW/2):-L.w/2, [x0,y0]=at(L.x-L.l/2,y+L.w); c.fillStyle='rgba(217,178,60,.45)'; c.fillRect(x0,y0,L.w*k,L.l*k); }
     if(L.load) plane(L.load,L.x-L.load.d.fusLen/2,L.edge?(port?-cv.deckW/2-L.w/2:cv.deckW/2+L.w/2):0,false); }
   // aircraft on the move: taxiing to and from their spots and the lifts, rolling down the deck to take off and climbing away, landing
   // and taxiing forward, and flying round the landing circuit. Worked out as the 3D view does it, in her own frame (X forward of
   // amidships, Z to starboard, yaw turning to port), then drawn as little planes over her picture.
-  const t=R.t, ok=p=>p.state!=='lost', g2=(p,X,Z,yaw,spread,alpha)=>{ c.globalAlpha=alpha??1; planeGlyph(c,Z*k,-X*k,-yaw/DEG,Math.max(1.2,(spread?p.d.span:p.st.foldSpan)/2*k),ROLECOL[p.role],false,0); c.globalAlpha=1; };
-  for(const P of movers) if(ok(P.p)) g2(P.p,P.X,P.Z,P.yaw,P.spread,P.a); }
+  const sh=R.ship, [hx,hy]=hdgV(sh.hdg);
+  for(const P of movers){ const p=P.p; if(p.state==='lost') continue;
+    const V=chartPose(p,P.kind||'deck',sh.x+(hx*P.X+hy*P.Z)/1000,sh.y+(hy*P.X-hx*P.Z)/1000,sh.hdg-P.yaw/DEG,P.alt||0,!P.kind||P.kind==='to',P.kind==='ap'?11:45);
+    const ex=(V.x-sh.x)*1000, ey=(V.y-sh.y)*1000, X=ex*hx+ey*hy, Z=ex*hy-ey*hx; if(P.kind==='to') V.pitch=P.pitch||0;
+    planeDraw(c,p.d,Z*k,-X*k,V.h-sh.hdg,k*(1+Math.max(0,V.alt)/2200),{red,fold:!P.spread,alpha:P.a,pitch:P.kind?V.pitch:0}); } }
 // Where each aircraft that is moving about her deck, taking off, landing or in the circuit is now, in her own frame: a light copy of
 // the 3D view's poses for the chart.
 function deckMovers(R,t){ const cv=R.cv, dS=deckStart(cv), port=cv.iside==='port', out=[], CX=(p,dx)=>cv.L/2-dS-dx-p.d.fusLen/2, e3=u=>u*u*(3-2*u);
@@ -6030,22 +6240,22 @@ function deckMovers(R,t){ const cv=R.cv, dS=deckStart(cv), port=cv.iside==='port
   for(const p of R.planes){ const s=p.state; let q=null;
     if(s==='spotting'){ const A=p.fromLift!=null||p.fx==null?liftXZ(p,p.fromLift):{x:CX(p,p.fx),z:-p.fy}, f=(t-p.t0)/Math.max(1,p.dur-ft(p)); q={...go(A,{x:CX(p,p.dx),z:-p.dy},f),spread:p.t-t<=ft(p)}; }
     else if(s==='cat') q={...go({x:CX(p,p.fx),z:-p.fy},{x:CX(p,p.dx),z:-p.dy},(t-p.t0)/p.catTx),spread:true};
-    else if(s==='spotfwd'){ const f=(t-p.t0)/Math.max(1,p.dur); q={...go({x:CX(p,p.fx),z:-p.fy},{x:CX(p,p.dx),z:-p.dy},f)}; }
+    else if(s==='spotfwd'||s==='spotaft'){ const f=(t-p.t0)/Math.max(1,p.dur); q={...go({x:CX(p,p.fx),z:-p.fy},{x:CX(p,p.dx),z:-p.dy},f)}; }
     else if(s==='liftup'||s==='deckq'){ const L=R.lifts[p.lift], f=L&&L.t0!=null?(t-L.t0)/L.dur:1; if(s==='liftup'&&L&&L.dir==='up'&&f<.2) continue; const a=liftXZ(p,p.lift); q={x:a.x,z:a.z,yaw:Math.PI}; }
     else if(s==='liftdown'){ const L=R.lifts[p.lift], f=L&&L.t0!=null?clamp((t-L.t0)/L.dur,0,1):1, fl=L?L.taxi/L.dur:.3, a=liftXZ(p,p.lift);
       q=f<fl?go({x:CX(p,p.fx??8),z:-(p.fy??0)},a,f/fl):{x:a.x,z:a.z,yaw:0,a:clamp(1-(f-fl)/(1-fl)*1.6,0,1)}; }
     else if(s==='fwd'&&p.tdT!=null&&t-p.tdT<120){ const tau=t-p.tdT-14, vc=vc0(p), stop=cv.deckL*.76-vc*1.6/2;
-      if(tau<0){ const kk=Math.min(1,-tau/14); q={x:xTD(p)+vc*tau,z:pattSide*kk*kk*160,yaw:0,spread:true}; }
+      if(tau<0){ const kk=Math.min(1,-tau/14); q={x:xTD(p)+vc*tau,z:pattSide*kk*kk*160,yaw:Math.atan2(pattSide*2*kk*160/14,vc),spread:true,kind:'ap',alt:-vc*tau*Math.tan(4*DEG)}; }
       else if(tau<1.6) q={x:CX(p,cv.deckL*.76-vc*(tau-tau*tau/3.2)),z:0,yaw:0,spread:true};
       else if(tau<4.5) q={x:CX(p,stop),z:0,yaw:0,spread:true};
       else { const tx=p.dx??8, ty=p.dy??0, dur=Math.hypot(stop-tx,ty)/5+6, f=(tau-4.5)/dur; if(f<1) q=go({x:CX(p,stop),z:0},{x:CX(p,tx),z:-ty},f); } }
     else if(s==='air'&&p.launchT!=null&&t-p.launchT<25){ const tau=t-p.launchT, {a,t1,s1,v1}=runOff(p), x0=CX(p,Math.max(5,p.runDx||0)), z0=-(p.runDy||0);
-      if(tau<t1) q={x:x0+.5*a*tau*tau,z:z0,yaw:0,spread:true}; else { const u=tau-t1, turn=Math.max(0,u-9); q={x:x0+s1+v1*u+.8*u*u,z:z0+pattSide*turn*turn*1.6,yaw:-pattSide*Math.min(.7,turn*.06),spread:true}; } }
+      if(tau<t1) q={x:x0+.5*a*tau*tau,z:z0,yaw:0,spread:true,kind:'to',alt:0}; else { const u=tau-t1, turn=Math.max(0,u-9); q={x:x0+s1+v1*u+.8*u*u,z:z0+pattSide*turn*turn*1.6,yaw:-pattSide*Math.min(.7,turn*.06),spread:true,kind:'to',alt:Math.min(1,u/3)*4.5*u,pitch:Math.min(.22,u*.06)}; } }
     else if(s==='circuit'&&!(p.woT!=null&&t-p.woT<28)){ const n=circ.length, kq=Math.max(0,circ.indexOf(p)), r=420, a2=800, PL=4*a2+2*Math.PI*r, ss=((t*55+kq*PL/Math.max(n,1))%PL+PL)%PL, zc=pattSide*(r+150), sd=pattSide;
       if(ss<2*a2) q={x:-a2+ss,z:zc-sd*r,yaw:0}; else if(ss<2*a2+Math.PI*r){ const f=(ss-2*a2)/r; q={x:a2+r*Math.sin(f),z:zc-sd*r*Math.cos(f),yaw:Math.atan2(-sd*Math.sin(f),Math.cos(f))}; }
       else if(ss<4*a2+Math.PI*r) q={x:a2-(ss-2*a2-Math.PI*r),z:zc+sd*r,yaw:Math.PI}; else { const f=(ss-4*a2-Math.PI*r)/r; q={x:-a2-r*Math.sin(f),z:zc+sd*r*Math.cos(f),yaw:Math.atan2(sd*Math.sin(f),-Math.cos(f))}; }
-      q.spread=true; }
-    if(q) out.push({p,X:q.x,Z:q.z,yaw:q.yaw||0,spread:!!q.spread,a:q.a}); }
+      q.spread=true; q.kind='ci'+n+'.'+kq; q.alt=150; }
+    if(q) out.push({p,X:q.x,Z:q.z,yaw:q.yaw||0,spread:!!q.spread,a:q.a,kind:q.kind,alt:q.alt,pitch:q.pitch}); }
   return out; }
 function burstGlyph(c,x,y,r,col,op){ if(!(op>.02)||!(r>0)) return; op=Math.min(1,op); c.save(); c.translate(x,y); c.fillStyle=`rgba(${col},${op})`; c.beginPath();
   for(let i=0;i<16;i++){ const a=i/16*2*Math.PI, q=i%2?r*.5:r; c.lineTo(Math.cos(a)*q,Math.sin(a)*q); } c.closePath(); c.fill();
@@ -6081,7 +6291,7 @@ function trDrawDeck(){
     if(!p.warm&&spread){ c.fillStyle='rgba(255,255,255,.7)'; c.fillRect(X(x)-2,Y(y)-1,2,2); } c.globalAlpha=1; };
   trPackLayout(cv,packWith()); for(const p of TR.pack) plane(p,p.dx,p.dy,true); for(const p of TR.planes) if(p.state==='cat') plane(p,p.dx,p.dy,true);
   trFwdLayout(cv,TR.fwd); for(const p of TR.fwd) plane(p,p.dx,p.dy,false);
-  trAftLayout(cv,TR.aft); for(const p of TR.aft) plane(p,p.dx,p.dy,false);
+  trAftLayout(cv,trAftAll()); for(const p of TR.aft) plane(p,p.dx,p.dy,false);
   for(const L of TR.lifts) if(L.load) plane(L.load,L.x-L.load.d.fusLen/2,L.edge?(port?-cv.deckW/2-L.w/2:cv.deckW/2+L.w/2):0,false);
   c.fillStyle=T.muted; c.font='500 11px "IBM Plex Mono", monospace'; c.textAlign='left';
   const moving=TR.planes.filter(p=>p.state==='spotting'||p.state==='deckq'||p.state==='spotfwd').length;
@@ -6675,7 +6885,7 @@ function tr3Frame(){
   // where every aircraft stands, from the same deck layouts as the plan
   trPackLayout(cv,packWith());
   trFwdLayout(cv,[...R.fwd,...R.planes.filter(q=>q.state==='spotfwd').sort((a,b)=>a.t-b.t)]);
-  trAftLayout(cv,R.aft);
+  trAftLayout(cv,trAftAll());
   const CX=(p,dx)=>cv.L/2-dS-dx-p.d.fusLen/2;
   const liftAt=(p,i,onDeck)=>{ const L=R.lifts[i??p.lift??0]||R.lifts[0], v=L&&TR3.lifts[L.i]; if(!L||!v) return {x:CX(p,cv.deckL*.4),z:0,y:yD};
     const x=cv.L/2-dS-L.x; return onDeck?{x,z:L.edge?v.z:0,y:yD}:{x,z:v.z,y:v.o.position.y+(L.edge?.25:.2)}; };
@@ -6756,7 +6966,7 @@ function tr3Frame(){
     if(s==='ranged') return {x:CX(p,p.dx),z:-p.dy,fold:0,spin:true};
     if(s==='cat') return {...taxi(rec.from||{x:CX(p,p.fx),z:-p.fy},{x:CX(p,p.dx),z:-p.dy},clamp((t-p.t0)/p.catTx,0,1)),fold:0,spin:true,snap:true};
     if(s==='aft') return {x:CX(p,p.dx),z:-p.dy,fold:1};
-    if(s==='spotfwd'){ const f=clamp((t-p.t0)/Math.max(1,p.dur),0,1); return {...taxi(rec.from||{x:CX(p,p.fx),z:-p.fy},{x:CX(p,p.dx),z:-p.dy},f),fold:1,spin:false,snap:true}; }
+    if(s==='spotfwd'||s==='spotaft'){ const f=clamp((t-p.t0)/Math.max(1,p.dur),0,1); return {...taxi(rec.from||{x:CX(p,p.fx),z:-p.fy},{x:CX(p,p.dx),z:-p.dy},f),fold:1,spin:false,snap:true}; }
     if(s==='fwd'){ if(p.tdT!=null&&t-p.tdT<120){ const l=landing(p,rec); if(l) return l; } return {x:CX(p,p.dx),z:-p.dy,fold:1}; }
     if(s==='liftdown'){ const L=R.lifts[p.lift], f=L&&L.t0!=null?clamp((t-L.t0)/L.dur,0,1):1, ft=L?L.taxi/L.dur:.3, q=liftAt(p,p.lift,false);
       if(f<ft) return {...taxi(rec.from||{x:CX(p,p.fx??8),z:-(p.fy??0)},{x:q.x,z:q.z},f/ft),fold:1,spin:false,snap:true}; return {x:q.x,y:q.y+rec.h,z:q.z,fold:1,snap:true}; }
@@ -7262,8 +7472,13 @@ function tgt3Frame(FE,FN,t,dt,jump){ const R=TR, W=(x,z)=>waveH(FE+x,z-FN,t);
 // A squadron is any set of aircraft you pick. Squadrons go together on a sortie, which is ranged, launched and formed up over the ship,
 // then flies to its target at the speed of the slowest aircraft; or they protect the carrier, circling over her and coming down to
 // refuel and going up again for as long as the order stands.
-const AGCOL=[['hangar','Hangar',s=>s==='hangar'||s==='liftdown'],['deck','On deck',s=>['liftup','deckq','spotting','ranged','cat','fwd','spotfwd','aft'].includes(s)],['air','Airborne',s=>s==='air'||s==='circuit']];
-const planeSVG=(col,big)=>`<svg viewBox="0 0 24 24" width="${big?26:24}" height="${big?26:24}" aria-hidden="true"><path fill="${col}" stroke="rgba(0,0,0,.35)" stroke-width=".5" d="M12 1.6c.9 0 1.3.9 1.3 2.2V9h8.9v3.4h-8.9v4.7h3.6v2.2h-3.4L12 21.8l-1.5-2.5H7.1v-2.2h3.6v-4.7H1.8V9h8.9V3.8c0-1.3.4-2.2 1.3-2.2z"/></svg>`;
+const AGCOL=[['hangar','Hangar',s=>s==='hangar'||s==='liftdown'],['deck','On deck',s=>['liftup','deckq','spotting','ranged','cat','fwd','spotfwd','spotaft','aft'].includes(s)],['air','Airborne',s=>s==='air'||s==='circuit']];
+const SQNAME={fighter:'Fighter Squadron',dive:'Dive Bomber Squadron',torpedo:'Torpedo Squadron'}, ROLEPLS={fighter:'Fighters',dive:'Dive bombers',torpedo:'Torpedo bombers'};
+// A squadron is all of one type: what it is, from its aircraft.
+const sqRole=sq=>{ const ps=sqPlanes(sq), p=ps.find(q=>q.state!=='lost')||ps[0]; return p?p.role:sq.role||'fighter'; };
+// The type of the aircraft picked on the Airgroups screen so far, if any: only more of the same can be added.
+const agPickRole=C=>{ const st=agSt(C), p=C.planes.find(q=>st.sel.has(q.id)&&q.state!=='lost'); return p?p.role:null; };
+const agOther=(C,p)=>{ const r=agPickRole(C); if(!r||r===p.role) return false; toast(`A squadron is all of one type, and you have picked ${ROLEPLS[r].toLowerCase()}. Create the squadron or clear the picks first.`); return true; };
 const AG={sel:new Set(),ssel:new Set(),open:false,by:new Map()};
 const trSq=id=>TR.sq.find(q=>q.id===id);
 const sqPlanes=sq=>TR.planes.filter(p=>p.sq===sq.id);
@@ -7275,7 +7490,7 @@ function trJoinFlight(p){ const R=TR, sh=R.ship, t=R.t, mk=o=>{ const f=Object.a
     // launched after the sortie set off: it flies after the strike to join it
     if(so&&so.state==='out'){ const main=R.flights.find(q=>q.sortie===so.id&&q.mission==='strike'&&q.planes.length); p.task=null;
       if(main) return R.flights.find(q=>q.joinTo===main.id&&Math.hypot(q.x-sh.x,q.y-sh.y)<3)||mk({role:p.role,name:main.name,mission:'join',joinTo:main.id}); }
-    if(so&&so.state==='ranging') return R.flights.find(q=>q.sortie===so.id&&q.mission==='form')||mk({role:'torpedo',name:R.side==='red'?so.sqs.map(id=>(trSq(id)||{}).name).filter(Boolean).join(' and ')||`Sortie ${so.id}`:`Sortie ${so.id}`,mission:'form',sortie:so.id}); }
+    if(so&&so.state==='ranging') return R.flights.find(q=>q.sortie===so.id&&q.mission==='form')||mk({role:'torpedo',name:R.side==='red'?so.sqs.length>1?`Strike ${so.id}`:so.sqs.map(id=>(trSq(id)||{}).name).filter(Boolean).join(' and ')||`Sortie ${so.id}`:`Sortie ${so.id}`,mission:'form',sortie:so.id}); }
   if(p.task==='cap'){ const sq=trSq(p.sq); return R.flights.find(q=>q.capWait===p.sq&&q.mission==='form')||mk({role:'fighter',name:sq?sq.name:'Patrol',mission:'form',capWait:p.sq}); }   // a patrol forms up over the ship, then takes its place in the circle
   return R.flights.find(f=>f.fresh&&f.role===p.role&&f.mission==='form'&&!f.sortie)||mk({role:p.role,name:`${part('role',p.role).name} flight ${R.fid+1}`,mission:'form',fresh:true}); }
 // Formation slots for n aircraft, in units of the spacing: [across (right +), back]. One alone; two side by side; four in two pairs;
@@ -7283,7 +7498,7 @@ function trJoinFlight(p){ const R=TR, sh=R.ship, t=R.t, mk=o=>{ const f=Object.a
 function formSlots(n){ if(n<=1) return [[0,0]]; if(n===2) return [[-.5,0],[.5,0]]; if(n===4) return [[-.5,0],[.5,0],[-.5,1],[.5,1]];
   const o=[[0,0]]; for(let i=1;i<n;i++){ const r=Math.ceil(i/2); o.push([(i%2?-1:1)*r*.85,r*.8]); } return o; }
 // A flight's job, in a word or two, and what it is made of: 8 Fighters, 4 Dive Bombers.
-function flightDoing(f){ const ph=f.phase;
+function flightDoing(f){ const ph=f.phase; if(f.dog) return 'In a dogfight';
   if(f.mission==='form') return f.scWait?'Forming up to scout':f.capWait!=null?'Forming up to patrol':f.sortie!=null?'Forming up for the strike':'Forming up';
   if(f.mission==='cap') return f.intc?'Intercepting':'Patrolling';
   if(f.mission==='scout') return ph==='shadow'?'Shadowing':ph==='area'?'Searching':ph==='back'?'Returning':'Scouting';
@@ -7351,15 +7566,21 @@ function trSorties(){ const R=TR, t=R.t;
 // below to rearm, keeps room forward to land on, and turns the ship into the wind to launch or land, bringing her back to the course
 // she was on (baseHdg) when the deck is quiet again.
 function trDeckOfficer(){ const R=TR, t=R.t, sh=R.ship, cv=R.cv;
-  if(R.circuit.length&&R.aft.length&&R.aftStuck!=null&&t-R.aftStuck<5&&R.ops==='idle'){ const sq=R.sq.find(q=>q.task==='cap'); if(sq) for(const p of R.aft) if(p.role==='fighter'&&!p.task&&p.armed){ p.sq=sq.id; p.task='cap'; } }
+  if(R.circuit.length&&R.aft.length&&R.aftStuck!=null&&t-R.aftStuck<5&&R.ops==='idle'){ const sq=R.sq.find(q=>q.task==='cap'&&sqRole(q)==='fighter'); if(sq&&sqRole(sq)==='fighter') for(const p of R.aft) if(p.role==='fighter'&&!p.task&&p.armed){ p.sq=sq.id; p.task='cap'; } }
   for(const p of R.planes) if(p.task&&p.armed&&!p.order&&!p.respot&&(p.state==='hangar'||p.state==='fwd'||p.state==='aft')){ if(p.task==='cap'||p.task==='scout'||R.sorties.some(so=>'so'+so.id===p.task&&so.state==='ranging')){ if(p.state==='hangar') p.order=true; else p.respot=true; } else p.task=null; }
-  const coming=R.planes.some(p=>p.state==='liftup'||p.state==='deckq'||p.state==='spotting'||(p.order&&p.state==='hangar'&&p.armed)||(p.respot&&(p.state==='fwd'||p.state==='aft')&&p.armed));
-  const full=R.warned.packfull!=null&&t-R.warned.packfull<3, low=R.circuit.some(p=>p.fuel<900);
+  const coming=R.planes.some(p=>p.state==='liftup'||p.state==='deckq'||p.state==='spotting'||(p.order&&p.state==='hangar'&&p.armed)||p.state==='spotaft'||(p.respot&&(p.state==='fwd'||p.state==='aft'&&!R.pack.some(q=>q.spotN!=null))&&p.armed));
+  // if nothing has moved on deck for a couple of minutes (every lift under parked aircraft, or no room), what is ranged goes
+  const key=R.pack.length+'/'+R.fwd.length+'/'+R.aft.length+'/'+R.planes.filter(p=>p.state==='hangar').length; if(R.cur.moveK!==key){ R.cur.moveK=key; R.cur.moveT=t; }
+  const full=t-R.cur.moveT>150&&R.pack.length||R.warned.packfull!=null&&t-R.warned.packfull<3, low=R.circuit.some(p=>p.fuel<900);
   if(R.ops==='idle'){
-    if(R.pack.some(q=>!q.unrange)&&(!coming||full||low)){ R.ops='launch'; R.launchStart=t; R.nextLaunch=t; trLog('Deck officer: launching the range.'); }
-    else if(R.circuit.length&&!R.pack.length&&!R.aft.length&&!coming){ R.ops='recover'; R.nextLand=Math.max(R.nextLand,t); trLog('Deck officer: the deck is open to land aircraft.'); } }
+    if(R.pack.some(q=>!q.unrange)&&(!coming||full||low)&&!(R.cur.foulT!=null&&t-R.cur.foulT<240&&(R.fwd.some(q=>q.below)||R.planes.some(q=>q.state==='liftdown')))){ R.ops='launch'; R.launchStart=t; R.nextLaunch=t; trLog('Deck officer: launching the range.'); }
+    else if(R.circuit.length&&!R.pack.length&&!R.aft.length&&!R.planes.some(p=>['liftup','deckq','spotting','spotaft'].includes(p.state))){ R.ops='recover'; R.nextLand=Math.max(R.nextLand,t); trLog('Deck officer: the deck is open to land aircraft.'); } }
   else if(R.ops==='recover'&&!R.circuit.length&&!R.flights.some(f=>f.mission==='home'&&Math.hypot(f.x-sh.x,f.y-sh.y)<40)){ R.ops='idle'; trLog('Deck officer: recovery complete.'); }
   if(R.ops!=='recover') for(const p of R.fwd) if(!p.armed&&!p.rearm&&!p.below&&p.role!=='fighter'&&trCanBelow(p)) p.below=true;
+  // while there is room below, bombers with nothing to do are struck below, to keep the deck as clear as it can be
+  if(R.ops==='idle'&&!R.pack.length&&(!coming||R.circuit.length)){ let free=trHangarFree(); for(const p of [...R.fwd,...R.aft]) if(p.below&&trCanBelow(p)) free-=p.st.foldSpan*p.d.fusLen*HPACK;
+    for(const p of [...R.fwd,...R.aft]){ if(p.below||p.respot||p.task||p.rearm||p.role==='fighter'||!trCanBelow(p)) continue; const a=p.st.foldSpan*p.d.fusLen*HPACK; if(free<a) break; p.below=true; free-=a; } }
+  for(const p of [...R.fwd,...R.aft]) if(p.respot&&p.below) p.below=false;
   if(R.ops==='recover'&&cv.barrier&&R.circuit.length&&trFwdLayout(cv,[...R.fwd,...R.circuit.slice(0,2)]).fit<R.fwd.length+2){ const q=R.fwd.find(p=>trCanBelow(p)&&!p.below&&!p.armed)||R.fwd.find(p=>trCanBelow(p)&&!p.below); if(q) q.below=true; }
   if(R.ops==='recover'&&!cv.barrier&&R.circuit.length&&R.fwd.length&&!R.fwd.some(p=>p.below)){ const q=R.fwd.find(p=>trCanBelow(p)); if(q) q.below=true; }
   if(R.ops!=='idle'){ if(sh.baseHdg==null){ sh.baseHdg=sh.ordHdg; sh.baseKn=sh.ordKn; } if(Math.abs(angN(sh.ordHdg-R.wind.from))>3) sh.ordHdg=R.wind.from; sh.ordKn=Math.max(sh.ordKn,clamp(28-R.wind.kn,8,Math.floor(R.cs.speed))); }
@@ -7375,15 +7596,15 @@ function agTypes(ps){ const m=new Map(); for(const p of ps){ const k=p.d.name; i
 const agCvs=()=>{ trKeep(); return TR.cvs.filter(C=>C.side!=='red'&&!C.gone); };
 const agSt=C=>{ if(!AG.by.has(C)) AG.by.set(C,{sel:new Set(),ssel:new Set()}); return AG.by.get(C); };
 function agWith(C,fn){ const st=agSt(C), s0=AG.sel, s1=AG.ssel; AG.sel=st.sel; AG.ssel=st.ssel; try{ return withC(C,fn); } finally{ AG.sel=s0; AG.ssel=s1; } }
-function agHTML(){ const R=TR, cols=AGCOL.map(([k,name,f])=>{ const ps=R.planes.filter(p=>f(p.state));
-    return `<div class="agcol${ps.length?'':' empty'}"><h4><span>${name}</span><span class="mono">${ps.length}</span></h4>${agTypes(ps).map(([nm,qs])=>`<button class="agtype" data-agtype="${esc(nm)}" data-agcol="${k}">${esc(nm)} · ${qs.length}</button>
-      <div class="agps">${qs.map(p=>{ const sq=p.sq&&trSq(p.sq); return `<button class="agp${p.armed?'':' off'}" data-agp="${p.id}" aria-pressed="${AG.sel.has(p.id)}" title="${esc(p.d.name)} · ${esc(part('role',p.role).name)}${p.armed?'':' · not armed'}${sq?` · ${esc(sq.name)}`:''}">${planeSVG(ROLECOL[p.role])}${sq?`<span class="n">${sq.id}</span>`:''}</button>`; }).join('')}</div>`).join('')||''}</div>`; }).join('');
+function agHTML(){ const R=TR, pick=(R.planes.find(p=>AG.sel.has(p.id)&&p.state!=='lost')||{}).role, cols=AGCOL.map(([k,name,f])=>{ const ps=R.planes.filter(p=>f(p.state));
+    return `<div class="agcol${ps.length?'':' empty'}"><h4><span>${name}</span><span class="mono">${ps.length}</span></h4>${agTypes(ps).sort((a,b)=>ROLEORD.indexOf(a[1][0].role)-ROLEORD.indexOf(b[1][0].role)).map(([nm,qs])=>`<div class="agrow" style="--rc:${ROLECOL[qs[0].role]}"><button class="agtype" data-agtype="${esc(nm)}" data-agcol="${k}"><span class="agtag">${ROLEPLS[qs[0].role]}</span> ${esc(nm)} · ${qs.length}</button>
+      <div class="agps">${qs.map(p=>{ const sq=p.sq&&trSq(p.sq); return `<button class="agp${p.armed?'':' off'}${sq?' insq':''}${pick&&pick!==p.role?' dim':''}" data-agp="${p.id}" aria-pressed="${AG.sel.has(p.id)}" title="${esc(p.d.name)} · ${esc(part('role',p.role).name)}${p.armed?'':' · not armed'}${sq?` · ${esc(sq.name)}`:''}"><i class="pim ${planeClass(p.d)}"></i>${sq?`<span class="n">${sq.id}</span>`:''}</button>`; }).join('')}</div></div>`).join('')||''}</div>`; }).join('');
   const lost=R.planes.filter(p=>p.state==='lost').length, ns=AG.sel.size, nq=AG.ssel.size, dis=nq?'':' disabled';
-  const sqs=R.sq.length?R.sq.map(sq=>{ const ps=sqPlanes(sq), mix=agTypes(ps).map(([nm,qs])=>`${qs.length} × ${esc(nm)}`).join(', ');
-      return `<label class="agsq"><input type="checkbox" data-agsq="${sq.id}"${AG.ssel.has(sq.id)?' checked':''}><strong>${esc(sq.name)}</strong><span>${mix||'no aircraft left'}</span><span class="st">${esc(agStatus(sq))}</span></label>`; }).join('')
-    :'<p class="muted" style="margin:0;font-size:13px">No squadrons yet. Pick some aircraft above and press Create squadron.</p>';
+  const sqs=R.sq.length?R.sq.slice().sort((a,b)=>ROLEORD.indexOf(sqRole(a))-ROLEORD.indexOf(sqRole(b))||a.id-b.id).map(sq=>{ const ps=sqPlanes(sq), mix=agTypes(ps).map(([nm,qs])=>`${qs.length} × ${esc(nm)}`).join(', '), rl=sqRole(sq);
+      return `<label class="agsq" style="--rc:${ROLECOL[rl]}"><input type="checkbox" data-agsq="${sq.id}"${AG.ssel.has(sq.id)?' checked':''}><span class="agtag">${ROLEPLS[rl]}</span><strong>${esc(sq.name)}</strong>${ps.length?`<i class="pim ${planeClass(ps[0].d)}"></i>`:''}<span>${mix||'no aircraft left'}</span><span class="st">${esc(agStatus(sq))}</span></label>`; }).join('')
+    :'<p class="muted" style="margin:0;font-size:13px">No squadrons yet. Pick some aircraft of one type above and press Create squadron.</p>';
   return `<div class="agcols">${cols}${lost?`<p class="muted" style="margin:0;font-size:12.5px;grid-column:1/-1">${lost} lost.</p>`:''}</div>
-    <div class="trbtns"><button class="btn" data-agact="make"${ns?'':' disabled'}>Create squadron</button><button class="btn ghost" data-agact="clear">Clear picks</button><span class="mono" style="font-size:12.5px">${ns?`${ns} aircraft picked`:''}</span></div>
+    <div class="trbtns"><button class="btn" data-agact="make"${ns?'':' disabled'}>Create squadron</button><button class="btn ghost" data-agact="clear">Clear picks</button><span class="mono" style="font-size:12.5px">${ns?`${ns} ${pick?ROLEPLS[pick].toLowerCase():'aircraft'} picked`:''}</span></div>
     <span class="label">Flight deck</span><div class="trdeckops agdeck">${trDeckHTML()}</div>
     <span class="label">Squadrons</span><div class="agsqs">${sqs}</div>
     <div class="trbtns"><button class="btn ghost" data-agact="cap"${dis}>Protect carriers</button><button class="btn ghost" data-agact="scout"${dis}>Scout</button><button class="btn ghost" data-agact="recall"${dis}>Recall to land</button><button class="btn ghost" data-agact="disband"${dis}>Disband</button><span class="mono" style="font-size:12.5px">${nq?`${nq} squadron${nq>1?'s':''} ticked`:''}</span></div>`; }
@@ -7412,10 +7633,12 @@ $('#agd').addEventListener('click',e=>{ if(e.target.id==='agd'){ agClose(); retu
 function agAct(b,C){ const R=TR;
   if(b.dataset.agp&&AG.swept){ AG.swept=false; return; }   // a sweep has already done it
   if(b.dataset.trops||b.dataset.trfwd||b.dataset.trrange){ trDeckAct(b); return; }
-  if(b.dataset.agp){ const id=+b.dataset.agp; AG.sel.has(id)?AG.sel.delete(id):AG.sel.add(id); agRender(true); return; }
-  if(b.dataset.agtype){ const col=AGCOL.find(c=>c[0]===b.dataset.agcol), ps=R.planes.filter(p=>p.d.name===b.dataset.agtype&&col[2](p.state)), all=ps.every(p=>AG.sel.has(p.id)); for(const p of ps) all?AG.sel.delete(p.id):AG.sel.add(p.id); agRender(true); return; }
+  if(b.dataset.agp){ const id=+b.dataset.agp, p0=R.planes.find(p=>p.id===id); if(p0&&!AG.sel.has(id)&&agOther(C,p0)) return; AG.sel.has(id)?AG.sel.delete(id):AG.sel.add(id); agRender(true); return; }
+  if(b.dataset.agtype){ const col=AGCOL.find(c=>c[0]===b.dataset.agcol), ps=R.planes.filter(p=>p.d.name===b.dataset.agtype&&col[2](p.state)), all=ps.every(p=>AG.sel.has(p.id)); if(!all&&ps.length&&agOther(C,ps[0])) return; for(const p of ps) all?AG.sel.delete(p.id):AG.sel.add(p.id); agRender(true); return; }
   if(b.dataset.agact==='clear'){ AG.sel.clear(); agRender(true); return; }
-  if(b.dataset.agact==='make'){ const ps=R.planes.filter(p=>AG.sel.has(p.id)); if(!ps.length) return; const sq={id:++R.sqid,name:`Squadron ${R.sqid}`};
+  if(b.dataset.agact==='make'){ const ps=R.planes.filter(p=>AG.sel.has(p.id)&&p.state!=='lost'); if(!ps.length) return;
+    if(ps.some(p=>p.role!==ps[0].role)){ toast('A squadron is all of one type: fighters, dive bombers or torpedo bombers.'); return; }
+    const sq={id:++R.sqid,role:ps[0].role,name:`${SQNAME[ps[0].role]} ${R.sqid}`};
     const moved=ps.filter(p=>p.sq).length; for(const p of ps){ p.sq=sq.id; p.task=null; p.order=false; p.respot=false; } R.sq.push(sq); R.sq=R.sq.filter(q=>sqPlanes(q).length);
     AG.sel.clear(); AG.ssel.add(sq.id); trLog(`${sq.name} formed: ${agTypes(ps).map(([nm,qs])=>`${qs.length} × ${nm}`).join(', ')}${moved?` (${moved} taken from other squadrons)`:''}.`); agRender(true); return; }
   const sqs=R.sq.filter(q=>AG.ssel.has(q.id)); if(!sqs.length) return;
@@ -7479,7 +7702,7 @@ function trDeckAct(b){
     trLog(n?`Ranging ${n} × ${b.dataset.trrange} for launch.`:`No ${b.dataset.trrange} is fuelled and armed to range.`); trPanels(true); agRender(true); return; }
 }
 { let sw=null; const at=el=>{ const b=el&&el.closest&&el.closest('.agp'), box=b&&b.closest('[data-agcv]'); return b&&box?{b,C:TR&&TR.cvs[+box.dataset.agcv]}:null; };
-  const put=(q,on)=>{ const st=agSt(q.C), id=+q.b.dataset.agp; on?st.sel.add(id):st.sel.delete(id); q.b.setAttribute('aria-pressed',String(on)); };
+  const put=(q,on)=>{ const st=agSt(q.C), id=+q.b.dataset.agp; if(on){ const r=agPickRole(q.C), p=q.C.planes.find(o=>o.id===id); if(p&&r&&r!==p.role){ if(!sw||!sw.n) agOther(q.C,p); return; } } on?st.sel.add(id):st.sel.delete(id); q.b.setAttribute('aria-pressed',String(on)); };
   $('#agd').addEventListener('pointerdown',e=>{ const q=at(e.target); if(!q||!q.C) return; e.preventDefault(); const on=!agSt(q.C).sel.has(+q.b.dataset.agp); sw={C:q.C,on,n:0}; put(q,on); AG.swept=true; });
   $('#agd').addEventListener('pointerover',e=>{ if(!sw) return; const q=at(e.target); if(!q||q.C!==sw.C) return; put(q,sw.on); sw.n++; });
   document.addEventListener('pointerup',()=>{ if(!sw) return; sw=null; agRender(true); setTimeout(()=>{ AG.swept=false; },0); }); }
@@ -7776,7 +7999,7 @@ function numEdit(o){ if(o.querySelector('input')) return; const d=o.closest('.di
 document.addEventListener('click',e=>{ const o=e.target.closest('.dim output'); if(o) numEdit(o); });
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.matches&&e.target.matches('.dim output')){ e.preventDefault(); numEdit(e.target); } });
 // for testing only: ?debug exposes the inner state to the console
-if(/[?&]debug\b/.test(location.search)) window.FT={packWith,trPackLayout,runOff,capKey,paintGA,aaHaz,tgtAA,AAGUN,get AADUTY(){return AADUTY;},set AADUTY(v){AADUTY=v;},aaSpdK,toughK,rivalStow,trStow,trFwdLayout,cvAircraft,battleRecallCap,battleCvDamage,battleExit,histCV,fleetChecks,battleStart,battleLosses,battleEnd,battleSteer,stowOn,rivalAirRows,fieldCost,advSearch,advStrike,sideEyes,inEyes,grpOf,renderRivals,renderFleet,mergeStatic,tgt3Make,trPanels,agRender,flightOrder,capSpot,formSlots,flightDoing,flightMix,trFull,strafeHit,deckPlanesHit,liftHit,deckSlide,cvPlanImg,TSND,scoutAdd,scoutGo,scoutPanel,trDeckHTML,newCV,autoLayout,cvVolumes,cvFaults,cvSea,CVP,cvPart,deckStart,clsOf,renderCV,cvChanged,CVCACHE,CVFIRE,tgtShaft,SPREAD,BOMBFX,hangarHere,hangarK,advFight,advAA,advAir,trChase,trChaseStep,tgtHit,tgtSecondary,tgtBlow,tgtStep,tgtSpawn,tgtMake,shipCollide,shipAvoid,tfSpawnRed,trMapClick,trFocus,trDrawMap,cvLines,cvStats,cvMesh,S,CV3,TR3,VW3,get TR(){return TR;},trStep,cv3Build,tr3Build,tr3Frame,showTab,THREE,setFold,meshFor,animParts,viewerBuild,compute,PARTS,part,fixDesign,RIVALS,rivalD,get F(){return F;},startSortie,simStep,RGS,tgtSpawn,tgtHit,trMapClick,tfSpawnRed,advStep,withC,trUse,trKeep,cvAll,etfOf,trZoom,trEnter3D,trLeave3D,tr3Dist,trDrawMap,renderTrials,agOpen,AG,trSortieGo};
+if(/[?&]debug\b/.test(location.search)) window.FT={bowFoul,catDy,trAftAll,trDrawMap,planeMaster,planeSprite,planeDraw,chartPose,packWith,trPackLayout,runOff,capKey,paintGA,aaHaz,tgtAA,AAGUN,get AADUTY(){return AADUTY;},set AADUTY(v){AADUTY=v;},aaSpdK,toughK,rivalStow,trStow,trFwdLayout,cvAircraft,battleRecallCap,battleCvDamage,battleExit,histCV,fleetChecks,battleStart,battleLosses,battleEnd,battleSteer,stowOn,rivalAirRows,fieldCost,advSearch,advStrike,sideEyes,inEyes,grpOf,renderRivals,renderFleet,mergeStatic,tgt3Make,trPanels,agRender,flightOrder,capSpot,formSlots,flightDoing,flightMix,trFull,strafeHit,deckPlanesHit,liftHit,deckSlide,cvPlanImg,TSND,scoutAdd,scoutGo,scoutPanel,trDeckHTML,newCV,autoLayout,cvVolumes,cvFaults,cvSea,CVP,cvPart,deckStart,clsOf,renderCV,cvChanged,CVCACHE,CVFIRE,tgtShaft,SPREAD,BOMBFX,hangarHere,hangarK,advFight,advAA,advAir,trChase,trChaseStep,tgtHit,tgtSecondary,tgtBlow,tgtStep,tgtSpawn,tgtMake,shipCollide,shipAvoid,tfSpawnRed,trMapClick,trFocus,trDrawMap,cvLines,cvStats,cvMesh,S,CV3,TR3,VW3,get TR(){return TR;},trStep,cv3Build,tr3Build,tr3Frame,showTab,THREE,setFold,meshFor,animParts,viewerBuild,compute,PARTS,part,fixDesign,RIVALS,rivalD,get F(){return F;},startSortie,simStep,RGS,tgtSpawn,tgtHit,trMapClick,tfSpawnRed,advStep,withC,trUse,trKeep,cvAll,etfOf,trZoom,trEnter3D,trLeave3D,tr3Dist,trDrawMap,renderTrials,agOpen,AG,trSortieGo};
 })();
 </script>
 
