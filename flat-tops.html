@@ -364,6 +364,40 @@ legend{padding:0;margin-bottom:6px}
 .trview.trfs .trfsbar{display:flex}
 .trfsbar .hint{font:500 11px "IBM Plex Mono",monospace;color:rgba(255,255,255,.75);background:rgba(0,0,0,.4);padding:4px 7px;border-radius:4px}
 .trfl .st{font-size:12.5px;color:var(--muted)}
+/* The end of a battle, over the chart or the 3D view: the same colours in either theme, so that black always reads as lost. */
+#trvic{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;background:#CFD4C8;color:#20251A;overflow:auto;--k:1;--ok:#3B8F45;--minor:#E2B521;--mod:#E5791A;--major:#C42B1E;--lost:#0B0C0A}
+#trvic[hidden]{display:none}
+#trvic header{flex:none;display:flex;align-items:center;gap:6px 34px;flex-wrap:wrap;background:#20251A;color:#E9E4CC;padding:10px 20px}
+#trvic header.loss{background:#4A1512}
+#trvic header b{font-family:var(--f-display);font-weight:800;font-size:clamp(34px,5vw,74px);line-height:.95;text-transform:uppercase;letter-spacing:.01em}
+#trvic header div{flex:1 1 300px;font-size:clamp(14px,1.35vw,19px);font-weight:600;line-height:1.3}
+#trvic header small{display:block;font-size:clamp(12px,1vw,14.5px);font-weight:500;opacity:.82;margin-top:3px}
+#trvic .vsides{flex:1 0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:8px 0 4px}
+#trvic .vside{padding:0 20px;display:flex;flex-direction:column;min-width:0}
+#trvic .vside+.vside{border-left:2px solid rgba(32,37,26,.18)}
+#trvic .vhead{display:flex;align-items:baseline;justify-content:space-between;gap:0 14px;flex-wrap:wrap}
+#trvic .vhead b{font-family:var(--f-display);font-weight:800;font-size:clamp(20px,2vw,30px);line-height:1.1;text-transform:uppercase;color:#2A5680}
+#trvic .vside+.vside .vhead b{color:#93291F}
+#trvic .vhead span{font:500 12px var(--f-mono)}
+#trvic .vrow{display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px 10px}
+#trvic .vship{min-width:max-content;max-width:100%;flex:none}
+#trvic .vsea{position:relative;overflow:hidden;border-bottom:1.5px solid rgba(32,60,80,.5)}
+#trvic .vsea i{position:absolute;left:0;bottom:0;display:block}
+#trvic .vship span{display:block;padding-right:2px;font-size:11.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#trvic i{background:currentColor;-webkit-mask:var(--m) 0 0/100% 100% no-repeat;mask:var(--m) 0 0/100% 100% no-repeat}
+#trvic .ok{color:var(--ok)} #trvic .minor{color:var(--minor)} #trvic .mod{color:var(--mod)} #trvic .major{color:var(--major)} #trvic .lost{color:var(--lost)}
+#trvic .vair{margin-top:auto;padding-top:8px;display:grid;grid-template-columns:minmax(70px,max-content) minmax(0,1fr);gap:4px 12px;align-items:start;font-size:12px;line-height:1.25}
+#trvic .vair>span{max-width:130px;overflow-wrap:anywhere}
+#trvic .vpl{display:flex;flex-wrap:wrap;gap:1px 2px;padding-top:2px}
+#trvic .vpl i{flex:none}
+#trvic footer{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px 20px;flex-wrap:wrap;padding:8px 20px 12px;font-size:12.5px}
+#trvic footer .vkey{display:flex;gap:4px 16px;flex-wrap:wrap}
+#trvic footer .vkey span{display:flex;align-items:center;gap:6px}
+#trvic footer .vkey em{width:20px;height:9px;background:currentColor}
+#trvic footer .vkey u{text-decoration:none;color:#20251A}
+#trvic .btn{background:#20251A;color:#F3F1E6;border-color:#20251A}
+#trvic .btn.ghost{background:transparent;color:#20251A}
+#trvic.one .vsides{grid-template-columns:minmax(0,1fr)} #trvic.one .vside+.vside{border-left:0;border-top:2px solid rgba(32,37,26,.18);margin-top:10px;padding-top:8px}
 .trlog{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:13px;max-height:22em;overflow:auto}
 .trlog .mono{color:var(--muted);font-size:12px;margin-right:6px}
 #trstats .v.bad{color:var(--bad)}
@@ -481,9 +515,9 @@ legend{padding:0;margin-bottom:6px}
             <span class="trbtns"><button class="btn ghost" id="trtfbtn" hidden>Enemy task force</button><button class="btn" id="trair">Airgroups</button></span></div>
           <div class="trview"><canvas id="trmap" aria-label="Chart of the trials area, with the ship, the wind, target ships and the flights aloft. Drag to move it, scroll or pinch to zoom, and zoom right in to see that spot in 3D. Click to steer toward a point."></canvas>
             <canvas id="tr3" hidden aria-label="The sea in 3D at the spot you zoomed in on. Drag to turn the view, right-drag or shift-drag to move it, scroll to zoom; zoom out to go back to the chart."></canvas>
-            <div class="trfsbar"><span class="hint">Esc to leave full screen</span><button class="btn" id="trfsair">Airgroups</button></div></div>
+            <div class="trfsbar"><span class="hint">Esc to leave full screen</span><button class="btn" data-trvic hidden>Show the result</button><button class="btn" id="trfsair">Airgroups</button></div></div>
           <div class="trbtns"><button class="btn ghost" id="trzin" aria-label="Zoom in">+</button><span class="mono" id="trzoom" style="display:inline-block;min-width:14ch;text-align:center"></span><button class="btn ghost" id="trzout" aria-label="Zoom out">−</button>
-            <button class="btn ghost" id="trfollow" aria-pressed="true">Follow ship</button><button class="btn ghost" id="trgrid" aria-pressed="false">Squares</button><button class="btn ghost" id="trwind" aria-pressed="false">Wind arrows</button><button class="btn" id="trsel3d" hidden>View in 3D</button><button class="btn ghost" id="trlow" aria-pressed="false" title="About 70 m up, to come in under radar: later detection, for an eighth more fuel and a poorer view." hidden>Fly low</button><button class="btn ghost" id="trselstop" hidden>Stop directing</button><button class="btn ghost" id="trrings" aria-pressed="true">Strike range</button><button class="btn ghost" id="trradar" aria-pressed="true" title="Show or hide the radar rings. Radar goes on working, and its contacts still show, with the rings hidden.">Radar rings</button><button class="btn ghost" id="trallow3d" aria-pressed="true">Allow 3D</button><button class="btn ghost" id="trfull">Full screen</button><button class="btn ghost" id="trsight" aria-pressed="true" hidden>Sight</button><button class="btn ghost" id="trturn" aria-pressed="false" hidden>Turn with her</button><span class="trbtns" id="trchase" hidden><button class="btn ghost" id="trcprev" aria-label="Follow the previous aircraft of this flight">◂ Aircraft</button><span class="mono" id="trcname" style="font-size:12px"></span><button class="btn ghost" id="trcnext" aria-label="Follow the next aircraft of this flight">Aircraft ▸</button><button class="btn ghost" id="trcstop">Stop following</button></span>
+            <button class="btn ghost" id="trfollow" aria-pressed="true">Follow ship</button><button class="btn ghost" id="trgrid" aria-pressed="false">Squares</button><button class="btn ghost" id="trwind" aria-pressed="false">Wind arrows</button><button class="btn" data-trvic hidden>Show the result</button><button class="btn" id="trsel3d" hidden>View in 3D</button><button class="btn ghost" id="trlow" aria-pressed="false" title="About 70 m up, to come in under radar: later detection, for an eighth more fuel and a poorer view." hidden>Fly low</button><button class="btn ghost" id="trselstop" hidden>Stop directing</button><button class="btn ghost" id="trrings" aria-pressed="true">Strike range</button><button class="btn ghost" id="trradar" aria-pressed="true" title="Show or hide the radar rings. Radar goes on working, and its contacts still show, with the rings hidden.">Radar rings</button><button class="btn ghost" id="trallow3d" aria-pressed="true">Allow 3D</button><button class="btn ghost" id="trfull">Full screen</button><button class="btn ghost" id="trsight" aria-pressed="true" hidden>Sight</button><button class="btn ghost" id="trturn" aria-pressed="false" hidden>Turn with her</button><span class="trbtns" id="trchase" hidden><button class="btn ghost" id="trcprev" aria-label="Follow the previous aircraft of this flight">◂ Aircraft</button><span class="mono" id="trcname" style="font-size:12px"></span><button class="btn ghost" id="trcnext" aria-label="Follow the next aircraft of this flight">Aircraft ▸</button><button class="btn ghost" id="trcstop">Stop following</button></span>
             <span class="muted" id="trhint" style="font-size:12.5px">Drag to move the chart. Scroll to zoom: right in, it turns to 3D. Click to steer.</span></div></div>
         <div class="panel" id="trtf" hidden></div>
         <div class="panel" id="trscout" hidden></div>
@@ -4232,6 +4266,9 @@ const DROPS=[
     'A bomb bay comes off at once if the fuselage is made too short for it. Test-flight verdicts match their tables, and kills the enemy never saw coming are counted.',
     'Starting over ends a battle being fought.',
   ]},
+  {at:'2026-12-01T19:36:00+13:00',items:[
+    'A finished battle turns the chart or the 3D view into a victory or defeat screen: every ship in outline and every aircraft of both fleets, green if undamaged, yellow, orange or red for minor, moderate or major damage, and black if lost. Point at a ship or an aircraft type for more. You can look over the battlefield and come back to it.',
+  ]},
 ];
 const dropTime=at=>new Date(at).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 { let n=0; const html=DROPS.map(d=>{ const lines=d.items.map(t=>`<li><span class="num">#${++n}</span><span>${t}</span></li>`).reverse().join(''); return `<section><h4>${dropTime(d.at)}</h4><ul>${lines}</ul></section>`; }).reverse().join('');
@@ -5227,17 +5264,72 @@ function battleEnd(res,why){ const B=TR.battle; if(B.over) return; B.over=true; 
   const r=RIVALS[B.rid], first=!S.beaten.includes(r.id);
   S.plays=S.plays||{}; S.plays[r.id]=(S.plays[r.id]||0)+1; if(res==='win'&&first) S.beaten.push(r.id);
   if(res==='win'&&first&&r.id<RIVALS.length-1) S.selected=r.id+1; save();
-  B.first=first; B.me=battleLosses('blue'); B.them=battleLosses('red');
+  B.first=first; B.vic=victoryData(); B.vicOn=true;
   trLog(`${res==='win'?'Victory':res==='loss'?'Defeat':'Drawn'}: ${why}`,true); renderTrials(); renderRivals(); renderMeta(); }
-// The result, over the chart once the battle is decided.
-function battleShow(){ let el=$('#trresult'); const B=TR&&TR.battle;
-  if(!el){ el=document.createElement('div'); el.id='trresult'; el.className='panel'; el.style.cssText='margin:0 0 12px'; $('#trrun').prepend(el); }
-  if(!B||!B.over||B.shown){ el.hidden=!(B&&B.over&&B.shown===1); if(!B||!B.over) return; }
-  B.shown=1; el.hidden=false; const r=RIVALS[B.rid], me=B.me, them=B.them;
-  const side=(L,who)=>`<li><strong>${who}</strong> lost ${L.cvGone.length} of ${L.cvs} carriers${L.cvGone.length?' ('+L.cvGone.map(T=>esc(T.name)).join(', ')+')':''}, ${L.gone.length-L.cvGone.length} other ships, and ${L.lostP} of ${L.planes} aircraft.</li>`;
-  const next=B.res==='win'&&B.first?(r.id<RIVALS.length-1?` The calendar moves to ${dateText(RIVALS[r.id+1].date)}, and ${RIVALS[r.id+1].title} will take you on next.`:` ${ERA.endText||''}`):'';
-  el.innerHTML=`<h3 style="margin:0 0 6px">${B.res==='win'?'Victory':B.res==='loss'?'Defeat':'A drawn battle'} against ${esc(r.title)}</h3><p style="margin:0 0 8px">${esc(B.why)} After ${f1(B.t/3600)} hours.${next}</p>
-    <ul style="margin:0 0 10px;padding-left:20px">${side(me,'You')}${side(them,esc(r.title))}</ul><span class="trbtns"><button class="btn" id="trend2" data-trback>Look over the battlefield</button></span>`; }
+// How badly a ship still afloat is hurt: 'ok', 'minor', 'mod' or 'major', by the worst of the hits for her size (a torpedo counts as two), the
+// water in her, her list, the speed she has lost, her fires, and a flight deck or lifts she cannot use.
+function shipGrade(T){ if(T.status!=='afloat') return 'lost'; const h=T.hits, n=h.bomb+2*h.torp+(h.col||0)+.5*(h.dud||0), fire=T.comps.filter(c=>c.fire>.25||c.ufire>.25||c.dfire>.2).length;
+  if(!n&&!(h.near&&T.flood>1)&&!fire&&!T.deckHoles) return 'ok';
+  const big=clamp(T.disp/3000,2,T.spec.cv?5:10), C=T.cvC, lifts=C&&C.lifts.length?C.lifts.filter(q=>q.broken).length/C.lifts.length:0;
+  const sev=Math.max(n/big,(T.flood||0)/(T.reserve||1)/.25,Math.abs(T.list)/10,(1-spdF(T))/.4,fire/T.comps.length/.25,T.deckHoles?.45:0,lifts*.8);
+  return sev>=1?'major':sev>=.45?'mod':'minor'; }
+function planeGrade(p){ if(p.state==='lost') return 'lost'; const q=p.sp||p.dmg, hp=q?q.hp/(q.hpMax||p.hpMax||q.hp||1):1;
+  if(q&&(hp<.3||q.eng<.5)) return 'major'; if(p.hurt||(q&&(hp<.55||q.eng<.8||q.wounds>0))) return 'mod';
+  return q&&(hp<.999||q.eng<1||q.ctrl<1||q.holes>0)?'minor':'ok'; }
+// The state of both fleets as the battle ends, kept as it was then.
+function victoryData(){ const R=TR, B=R.battle, ORD=['CV','BB','BC','CA','CL','DD'], GO=['ok','minor','mod','major','lost'], pl=(n,s,p)=>n+' '+(n===1?s:p||s+'s');
+  const side=sd=>{ const ships=R.tgts.filter(T=>T.side===sd), planes=R.cvs.filter(C=>C.side===sd).flatMap(C=>C.planes), ty=new Map();
+    for(const p of planes){ const k=p.d.name; if(!ty.has(k)) ty.set(k,{d:p.d,name:k,role:p.role,n:{ok:0,minor:0,mod:0,major:0,lost:0},all:0}); const q=ty.get(k); q.n[planeGrade(p)]++; q.all++; }
+    return {ships:ships.map((T,i)=>{ const h=T.hits, g=shipGrade(T), hits=[h.bomb&&pl(h.bomb,'bomb'),h.torp&&pl(h.torp,'torpedo','torpedoes'),h.col&&pl(h.col,'collision')].filter(Boolean).join(', ')||(g!=='ok'&&(h.near&&'near miss'||h.dud&&pl(h.dud,'dud')||'fire'))||'';
+        const at=T.status==='sunk'?T.sunkT:T.status==='burnt'?T.burntT:T.blowT, hm=at==null?'':' '+mmss(at).replace(/:\d\d$/,m=>at>=3600?'':m);
+        const end={sunk:'sunk',burnt:'abandoned',blown:'blown up',capsizing:'rolling over',sinking:'sinking'}[T.status];
+        return {T,i,type:T.type,name:T.name,g,txt:g==='lost'?end+(T.status==='sinking'||T.status==='capsizing'?'':hm):hits,tip:T.spec.name+' '+T.name+': '+({ok:'undamaged',minor:'minor damage',mod:'moderate damage',major:'major damage',lost:'lost'}[g])+(hits?', '+hits:'')+(g==='lost'?', '+end+hm:'')+(g!=='lost'&&g!=='ok'&&T.flood>1?', '+fmtK(T.flood)+' t of water in her':'')}; })
+        .sort((x,y)=>ORD.indexOf(x.type)-ORD.indexOf(y.type)||y.T.L-x.T.L||x.i-y.i),
+      lost:ships.filter(T=>T.status!=='afloat'), tons:ships.filter(T=>T.status!=='afloat').reduce((t,T)=>t+T.disp,0), planes:planes.length, lostP:planes.filter(p=>p.state==='lost').length,
+      air:[...ty.values()].sort((x,y)=>['fighter','dive','torpedo'].indexOf(x.role)-['fighter','dive','torpedo'].indexOf(y.role)||y.all-x.all)}; };
+  return {blue:side('blue'),red:side('red'),GO}; }
+// A ship in outline from abeam, bow to the right, drawn from her 3D model: white on clear, kept by class. Her waterline is the bottom edge.
+const SILIMG=new Map();
+function shipSil(T){ const key=T.type+(T.cvm?JSON.stringify(T.cvm):''); if(SILIMG.has(key)) return SILIMG.get(key); let out=null, sc=null, over=null;
+  if(window.THREE) try{ if(!PLANR){ PLANR=new THREE.WebGLRenderer({canvas:document.createElement('canvas'),antialias:true,alpha:true,preserveDrawingBuffer:true}); PLANR.setClearColor(0x000000,0); }
+    sc=new THREE.Scene(); const g=T.cvm?cvMesh(T.cvm,T.csm).grp:WARLOOK[T.type]?bigShipMesh(T):warshipMesh(T); sc.add(g); sc.updateMatrixWorld(true);
+    const bx=new THREE.Box3().setFromObject(g), x0=bx.min.x-1, x1=bx.max.x+1, top=clamp(bx.max.y+1,8,75), ppm=Math.min(5,3000/(x1-x0)), W=Math.round((x1-x0)*ppm), H=Math.round(top*ppm);
+    PLANR.setSize(W,H,false); over=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide}); sc.overrideMaterial=over;
+    const cam=new THREE.OrthographicCamera(x0,x1,top,0,1,500); cam.position.set(0,0,250); cam.lookAt(0,0,0); PLANR.render(sc,cam);
+    out={url:PLANR.domElement.toDataURL(),w:x1-x0,h:top}; }catch(e){ console.error(e); }
+  try{ if(sc) disposeTree(sc); if(over) over.dispose(); }catch(e){}
+  if(!out){ const o=document.createElement('canvas'), w=T.L, h=T.D-T.T+14; o.width=w*3; o.height=h*3; const c=o.getContext('2d'); c.scale(3,3); c.fillStyle='#fff'; c.beginPath(); c.moveTo(3,h); c.lineTo(0,14); c.lineTo(w,12); c.lineTo(w*.96,h); c.fill(); c.fillRect(w*.42,4,w*.14,12); out={url:o.toDataURL(),w,h}; }   // no 3D to be had: a plain hull
+  if(SILIMG.size>60) SILIMG.clear(); SILIMG.set(key,out); return out; }
+function planeSil(d){ const M=planeMaster(d), r=Math.min(1,64/M.w), q=document.createElement('canvas'); let src=M.m, w=M.w, h=M.h; while(r*M.w/w<.5){ const o=document.createElement('canvas'); o.width=Math.ceil(w/2); o.height=Math.ceil(h/2); const g=o.getContext('2d'); g.imageSmoothingQuality='high'; g.drawImage(src,0,0,o.width,o.height); src=o; w=o.width; h=o.height; }
+  q.width=Math.ceil(M.w*r); q.height=Math.ceil(M.h*r); const g=q.getContext('2d'); g.imageSmoothingQuality='high'; g.drawImage(src,0,0,q.width,q.height); return {url:q.toDataURL(),w:M.w/M.k,h:M.h/M.k,span:M.span}; }
+// The result, in place of the chart or the 3D view once the battle is decided: every ship and aircraft of both fleets, coloured by how it came out.
+function battleShow(){ const B=TR&&TR.battle, over=!!(B&&B.over&&B.vic), on=over&&B.vicOn; let el=$('#trvic'); const view=document.querySelector('#trrun .trview'); if(!view) return;
+  for(const b of document.querySelectorAll('button[data-trvic]')) b.hidden=!over||on;
+  if(!on){ if(el) el.hidden=true; return; }
+  if(!el){ el=document.createElement('div'); el.id='trvic'; el.setAttribute('role','region'); el.setAttribute('aria-label','The result of the battle'); view.appendChild(el); new ResizeObserver(()=>victoryFit()).observe(el); }
+  if(el._b!==B){ el._b=B; el.innerHTML=victoryHTML(); el.hidden=false; if(AG.open) agClose();
+    victoryFit(); if(document.fonts&&document.fonts.status==='loading') document.fonts.ready.then(()=>{ el._key=null; victoryFit(); }); el.scrollTop=0; if(!view.classList.contains('trfs')) view.scrollIntoView({block:'center'}); }
+  else if(el.hidden){ el.hidden=false; victoryFit(); } }
+function victoryHTML(){ const B=TR.battle, V=B.vic, r=RIVALS[B.rid], win=B.res==='win', nx=win&&B.first&&r.id<RIVALS.length-1?RIVALS[r.id+1]:null, n=(k,s,p)=>k+' '+(k===1?s:p||s+'s'), WORD={ok:'Undamaged',minor:'Minor damage',mod:'Moderate damage',major:'Major damage',lost:'Lost'};
+  const hrs=Math.floor(B.t/3600), mins=Math.floor(B.t%3600/60), cnt=q=>{ const c={}; for(const T of q.lost) c[T.type]=(c[T.type]||0)+1; const t=Object.entries({CV:'carrier',BB:'battleship',BC:'battlecruiser',CA:'heavy cruiser',CL:'light cruiser',DD:'destroyer'}).filter(([k])=>c[k]).map(([k,w])=>n(c[k],w)); return t.length?t.length>1?t.slice(0,-1).join(', ')+' and '+t[t.length-1]:t[0]:'no ships'; };
+  const ship=(s,fl)=>{ const q=shipSil(s.T), dn=s.g==='lost'&&s.T.status!=='burnt', z=m=>'calc(var(--k)*'+(Math.round(m*10)/10)+'px)';
+    const tf=(dn?'translateY(16%) rotate('+(fl?-2.6:2.6)+'deg) ':s.g==='lost'?'translateY(5%) ':'')+(fl?'scaleX(-1)':'');
+    return '<div class="vship" title="'+esc(s.tip)+'" style="width:'+z(q.w)+'"><div class="vsea" style="height:'+z(q.h+(dn?3:0))+'"><i class="'+s.g+'" style="width:'+z(q.w)+';height:'+z(q.h)+';--m:url('+q.url+');'+(tf?'transform:'+tf+';transform-origin:50% 100%':'')+'"></i></div><span><strong>'+esc(s.name)+'</strong>'+(s.txt?' · '+esc(s.txt):'')+'</span></div>'; };
+  const side=(sd,name)=>{ const q=V[sd], rows=[]; for(const t of ['CV','BB BC CA CL','DD']){ const L=q.ships.filter(s=>t.split(' ').includes(s.type)); if(L.length) rows.push('<div class="vrow">'+L.map(s=>ship(s,sd==='red')).join('')+'</div>'); }
+    const air=q.air.map(a=>{ const p=planeSil(a.d), pw=p.w/12.5*15, ph=p.h/12.5*15, hurt=a.n.minor+a.n.mod+a.n.major, sz='width:calc(var(--k)*'+f1(pw)+'px);height:calc(var(--k)*'+f1(ph)+'px)';
+      return '<span title="'+esc(V.GO.filter(g=>a.n[g]).map(g=>a.n[g]+' '+WORD[g].toLowerCase()).join(', '))+'"><strong>'+esc(a.name)+'</strong><br>'+a.n.lost+' of '+a.all+' lost'+(hurt?'<br>'+hurt+' damaged':'')+'</span><div class="vpl" style="--m:url('+p.url+')">'+V.GO.map(g=>('<i class="'+g+'" style="'+sz+'"></i>').repeat(a.n[g])).join('')+'</div>'; }).join('');
+    return '<section class="vside"><div class="vhead"><b>'+esc(name)+'</b><span>'+q.lost.length+' of '+n(q.ships.length,'ship')+' lost · '+fmtK(q.tons)+' t · '+q.lostP+' of '+q.planes+' aircraft lost</span></div>'+rows.join('')+'<div class="vair">'+air+'</div></section>'; };
+  const next=win&&B.first?(nx?'The calendar moves to '+dateText(nx.date)+'.':ERA.endText||''):'';
+  return '<header class="'+(win?'win':B.res==='loss'?'loss':'draw')+'"><b>'+(win?'Victory':B.res==='loss'?'Defeat':'Drawn')+'</b><div>'+esc(B.why)+' '+esc(next)+'<small>'+dateText(r.date)+' · '+(hrs?n(hrs,'hour')+' ':'')+n(mins,'minute')+' · you lost '+cnt(V.blue)+', '+esc(r.title)+' lost '+cnt(V.red)+'</small></div></header>'+
+    '<div class="vsides">'+side('blue','Your fleet')+side('red',r.title)+'</div>'+
+    '<footer><span class="vkey">'+V.GO.map(g=>'<span class="'+g+'"><em></em><u>'+WORD[g]+'</u></span>').join('')+'</span><span class="trbtns"><button class="btn" id="trvicgo">'+(nx?'On to '+Math.floor(nx.date+1e-6)+': '+esc(nx.title):'Back to the fleet')+'</button><button class="btn ghost" data-trback>Look over the battlefield</button></span></footer>'; }
+// Drawn as big as will fit the view, ships all to one scale; on a screen too small for that it scrolls.
+function victoryFit(){ const el=$('#trvic'); if(!el||el.hidden||!el.clientWidth) return; const w=el.clientWidth, key=w+'x'+el.clientHeight+el.classList.contains('one'); if(el._key===key&&el._kb===el._b) return;
+  el.classList.toggle('one',w<640); const set=k=>el.style.setProperty('--k',k.toFixed(3)), fits=()=>el.scrollHeight<=el.clientHeight+1&&![...el.querySelectorAll('.vship')].some(q=>q.offsetWidth>q.parentNode.clientWidth+1);
+  el.style.overflow='hidden'; let k=2.2; for(;k>=.55;k-=.03){ set(k); if(fits()) break; }
+  if(k<.55&&w<640) set(clamp((w-42)/Math.max(1,...[...el.querySelectorAll('.vship')].map(q=>parseFloat(q.style.width.slice(14))||0)),.5,1));
+  el.style.overflow='';
+  el._key=w+'x'+el.clientHeight+el.classList.contains('one'); el._kb=el._b; }
 // Orders from the ship panel or the chart go to every carrier of yours, so the task force follows them whichever carrier you are looking at.
 function trOrder(h,kn){ if(TR.adv){ const tf=TR.tfs.find(q=>q.side==='blue'); if(tf){ if(h!=null){ tf.ordHdg=(h+360)%360; tf.youHdg=tf.ordHdg; } if(kn!=null) tf.ordKn=kn; } }   // with no carrier left, the escorts steer by this
   for(const C of (TR.adv?cvAll().filter(q=>q.side==='blue'):[TR.cur])){ if(h!=null){ C.ship.ordHdg=(h+360)%360; if(C.ship.baseHdg!=null) C.ship.baseHdg=C.ship.ordHdg; } if(kn!=null){ C.ship.ordKn=kn; if(C.ship.baseKn!=null) C.ship.baseKn=kn; } } }
@@ -5427,7 +5519,7 @@ function dogShow(sp){ const p=sp.bp, D=sp.D, u=vnorm(sp.V); if(p.atk!==p.dfa){ p
 // It leaves the fight: back to what it was doing, with what it has left.
 function dogLeave(sp){ const p=sp.bp, full=sp.guns.length?Math.max(...sp.guns.map(g=>g.rounds/Math.max(1,g.rounds0||g.rounds||1))):1; sp.gone=true; if(p.sp!==sp) return; p.sp=null;
   if(!sp.kin){ p.ammoG=sp.guns.map(g=>g.rounds/Math.max(1,g.rounds0||g.rounds||1)); p.ammoS=sp.noAmmo?0:full*Math.max(1,p.st.fireMax||20); const f=p.fl; p.atk=f&&f.phase==='attack'&&p.atk0&&p.atk0.kind!=='df'?p.atk0:null; p.atk0=null; p.dfa=null; }
-  p.dmg={hp:sp.hp,eng:sp.eng,ctrl:sp.ctrl,wounds:sp.wounds,holes:sp.holes,skill:sp.skill}; if(sp.hp<sp.hpMax*.55||sp.eng<.8||sp.wounds>0||sp.retreat) p.hurt=true; }
+  p.dmg={hp:sp.hp,eng:sp.eng,ctrl:sp.ctrl,wounds:sp.wounds,holes:sp.holes,skill:sp.skill}; p.hpMax=sp.hpMax; if(sp.hp<sp.hpMax*.55||sp.eng<.8||sp.wounds>0||sp.retreat) p.hurt=true; }
 function dogStep(dt){ const R=TR, L=R.dogs; if(!L||!L.length) return; const keep=F;
   for(const D of L){ if(!(dt>0)) break;
     // the kin go their own way, in a straight line over this step
@@ -6652,6 +6744,7 @@ function trPace(raw,work,want,done){ let P=TR.pace; if(!P||P.speed!==TR.speed||r
 function trFrame(now){
   if(!TR||$('#tab-trials').hidden||$('#trrun').hidden){ if(TR) TR.loop=false; TSND.silence(); return; }
   const raw=(now-TR.last)/1000, real=Math.min(.25,raw); TR.last=now;
+  if(!TR.pause&&TR.battle&&TR.battle.vicOn){ TR.battle.vicOn=false; battleShow(); }
   if(!TR.pause){ let left=real*TR.speed; const t0=performance.now(), want=left;
     while(left>0&&!TR.pause&&performance.now()-t0<100){ const dt=Math.min(1,left); trStep(dt); left-=dt; }   // never so long at a stretch that the page freezes
     trPace(raw,(performance.now()-t0)/1000,want,want-Math.max(0,left)); }
@@ -8133,8 +8226,8 @@ $('#tab-trials').addEventListener('click',e=>{
   if(b.dataset.adv){ const ad=ts.adv||(ts.adv={}), i=b.dataset.adv.indexOf(':'), k=b.dataset.adv.slice(0,i), id=b.dataset.adv.slice(i+1), o=k==='cv'?(ad.cvs=ad.cvs||{}):(ad.esc=ad.esc||{}); o[id]=clamp((o[id]||0)+ +b.dataset.d,0,k==='cv'?5:12); save(); renderTrials(); return; }
   if(b.id==='trstart'){ trStart(); return; }
   if(!TR) return;
-  if(b.id==='trend'&&TR&&TR.battle){ TSND.silence(); trFull(false); TR=null; TR3.key=null; AG.open=false; $('#agd').hidden=true; renderTrials(); showTab('fleet'); return; }
-  if(b.dataset.trback!=null){ $('#trresult').hidden=true; return; }
+  if((b.id==='trend'||b.id==='trvicgo')&&TR&&TR.battle){ TSND.silence(); trFull(false); TR=null; TR3.key=null; AG.open=false; $('#agd').hidden=true; renderTrials(); showTab('fleet'); return; }
+  if(b.dataset.trback!=null||b.dataset.trvic!=null){ if(TR.battle&&TR.battle.over){ TR.battle.vicOn=b.dataset.trvic!=null; if(TR.battle.vicOn){ TR.pause=true; renderTrials(); document.querySelector('#trrun .trview').scrollIntoView({block:'nearest'}); } else battleShow(); } return; }
   if(b.id==='trend'){ TSND.silence(); trFull(false); TR=null; TR3.key=null; AG.open=false; $('#agd').hidden=true; renderTrials(); return; }
   if(b.dataset.trspeed!=null){ const v=+b.dataset.trspeed; if(v===0) TR.pause=!TR.pause; else { TR.speed=v; TR.pause=false; } renderTrials(); return; }
   if(b.id==='trzin'||b.id==='trzout'){ const k=b.id==='trzout'?1.8:1/1.8; if(TR.view.d3) tr3Dist(TR3.dist*k); else trZoom(k); return; }
