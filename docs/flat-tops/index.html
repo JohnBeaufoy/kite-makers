@@ -737,23 +737,23 @@ const PARTS2={
     {id:'low',labour:1.15,name:'Low-wing monoplane',note:'One cantilever wing under the fuselage. The modern fighter.',from:1935.0,wings:1,str:1},
   ],
   planform:[
-    {id:'rect',name:'Constant chord',note:'Cheap and simple. Wasteful tips.',from:1935.0,e:.9,roll:1,labour:1,drag:.01},
-    {id:'taper',name:'Straight taper',note:'Narrows towards the tips. Good all round, and only a little dearer than a constant chord.',from:1935.0,e:.95,roll:1.05,labour:1.1,drag:0},
-    {id:'ellip',name:'Elliptical',note:'Least induced drag and a gentle stall. Expensive, and heavy to roll.',from:1936.2,e:1,roll:.85,labour:1.35,drag:0},
-    {id:'gull',name:'Inverted gull wing',note:'Bent down from the root to a knee, then up, as on the Corsair. The wheels hang from the knee on short, light legs: the deeper the knee, the lighter they are. Heavy and expensive. Monoplanes only.',from:1940.0,e:.95,roll:1,labour:1.3,drag:0,mono:true},
+    {id:'rect',name:'Constant chord',note:'Cheap and simple, and it stalls at the root first, so it drops gently on to a deck. But the tips waste lift, it rolls slowly, and a monoplane needs a spar that makes the wing 8% heavier.',from:1935.0,e:.9,roll:.95,labour:1,drag:.01,wt:1.08,tame:.86,spin:-.05},
+    {id:'taper',name:'Straight taper',note:'Narrows towards the tips: a light spar and the quickest roll, for a little more work. The tips can stall first and drop a wing.',from:1935.0,e:.95,roll:1.07,labour:1.15,drag:0,wt:1,tame:1,spin:0},
+    {id:'ellip',name:'Elliptical',note:'Wastes the least lift, so it turns, climbs and lands best, and it warns before it stalls. Every rib is different, so it takes far longer to build, and it is heavy to roll.',from:1936.2,e:1,roll:.93,labour:1.6,drag:0,wt:1.03,tame:.93,spin:-.1},
+    {id:'gull',name:'Inverted gull wing',note:'Bent down from the root to a knee, then up, as on the Corsair. The wheels hang from the knee on short, light legs: the deeper the knee, the lighter they are. It meets the fuselage square, so the join drags less. The bent spar is 10% heavier and expensive, and it bounces and drops a wing on landing. Monoplanes only.',from:1940.0,e:.95,roll:1,labour:1.5,drag:-.012,wt:1.1,tame:1.12,spin:.04,mono:true},
   ],
   airfoil:[
-    {id:'std',name:'Conventional section',note:'NACA-type section. Forgiving at the stall.',from:1935.0,cl:1.45,cd:.006,depth:.13},
-    {id:'lam',name:'Laminar-flow section',note:'Keeps the airflow smooth further back. Fast, but stalls sharply. Needs a metal skin.',from:1941.0,cl:1.4,cd:.0046,depth:.11,needsSkin:true},
+    {id:'std',name:'Conventional section',note:'NACA-type section. Forgiving at the stall.',from:1935.0,cl:1.45,cd:.006,depth:.13,tame:1,spin:0},
+    {id:'lam',name:'Laminar-flow section',note:'Keeps the airflow smooth further back. Fast, but it gives less lift, stalls sharply and makes deck landings riskier. Needs a metal skin.',from:1941.0,cl:1.36,cd:.0046,depth:.11,needsSkin:true,tame:1.2,spin:.12},
   ],
   gear:[
     {id:'fixed',name:'Fixed, spatted',note:'Light, cheap and draggy.',from:1935.0,mass:120,drag:.035,cost:150},
     {id:'retract',name:'Retractable',note:'Folds into the wing. Heavier and dearer, far cleaner.',from:1935.5,mass:190,drag:0,cost:600},
   ],
   canopy:[
-    {id:'open',name:'Open cockpit',note:'A windscreen and nothing more. Very draggy, and cold. The pilot sees all round, until it is too fast to put his head out into the wind (about 400 km/h).',from:1935.0,mass:5,drag:.045,cost:20,view:.03},
+    {id:'open',name:'Open cockpit',note:'A windscreen and nothing more. Very draggy, and cold. The pilot sees all round, until it is too fast to put his head out into the wind (about 400 km/h), and the deck well as he lands.',from:1935.0,mass:5,drag:.045,cost:20,view:.03,land:.93},
     {id:'hood',name:'Sliding hood',note:'Enclosed and faired into the rear fuselage. Fast, but hard to see behind.',from:1936.0,mass:25,drag:0,cost:200,view:0},
-    {id:'bubble',name:'Bubble canopy',note:'Blown Perspex over a cut-down rear fuselage. The pilot sees attacks coming.',from:1943.5,mass:30,drag:.004,cost:350,view:.06},
+    {id:'bubble',name:'Bubble canopy',note:'Blown Perspex over a cut-down rear fuselage. The pilot sees attacks coming, and the deck better. With less fuselage behind him it swings more.',from:1943.5,mass:30,drag:.004,cost:350,view:.06,land:.95,side:.96},
   ],
   frame:[
     {id:'tube',cost:300,name:'Steel tube and fabric',note:'Hurricane method. Cheap and easy to repair, but draggy and it burns.',from:1935.0,kgm:38,wkg:20,hp:380,fire:.022,drag:.032,serv:.98},
@@ -796,7 +796,7 @@ const PARTS2={
   ],
   fuelPos:[
     {id:'fus',name:'Main tank ahead of the pilot',note:'Between engine and cockpit, near the centre of gravity. A fire there reaches the pilot.',from:1935.0,fire:1.2},
-    {id:'wing',name:'Wing-root tanks',note:'Fuel in the wing roots, away from the pilot.',from:1935.5,fire:1},
+    {id:'wing',name:'Wing-root tanks',note:'Fuel in the wing roots, away from the pilot: less chance of a fatal fire, but the weight out in the wings slows the roll.',from:1935.5,fire:1},
     {id:'rear',name:'Tank behind the pilot',note:'Room for more fuel, but a full tank moves the centre of gravity back.',from:1940.0,fire:1.05},
   ],
   paint:[
@@ -882,15 +882,15 @@ Object.assign(PARTS2,{
     {id:'torpedo',name:'Torpedo bomber',note:'Drops a torpedo low and slow, or a heavy bomb from level flight. A torpedo below the waterline sinks ships.',from:1935.0},
   ],
   crew:[
-    {id:'c1',n:1,name:'Pilot only',note:'Lightest. No one to navigate over open sea or watch the tail.',from:1935.0,mass:0,drag:0,cost:0},
-    {id:'c2',n:2,name:'Pilot and radio-gunner',note:'The second seat works the radio and the rear gun. +125 kg',from:1935.0,mass:125,drag:.006,cost:300},
-    {id:'c3',n:3,name:'Pilot, observer and gunner',note:'An observer navigates and aims level-bombing runs. +250 kg',from:1935.0,mass:250,drag:.01,cost:600},
+    {id:'c1',n:1,name:'Pilot only',note:'Lightest. No one to navigate, search the sea or watch the tail: a scout sees 12% less far, and a torpedo or level bomb is aimed by the man flying.',from:1935.0,mass:0,drag:0,cost:0},
+    {id:'c2',n:2,name:'Pilot and radio-gunner',note:'The second seat works the radio and the rear gun, and watches the tail. +125 kg',from:1935.0,mass:125,drag:.006,cost:300},
+    {id:'c3',n:3,name:'Pilot, observer and gunner',note:'An observer searches with binoculars, so a scout sees 10% further, works out a ship’s course and speed for a torpedo, and aims level bombs with a bombsight. +250 kg',from:1935.0,mass:250,drag:.01,cost:600},
   ],
   rear:[
     {id:'none',name:'No rear gun',note:'Nothing to stop a fighter sitting on the tail.',from:1935.0,mass:0,drag:0,price:0,n:0},
     {id:'r1',name:'One 7.7 mm flexible MG',note:'A rifle-calibre gun on a ring mounting. +35 kg',from:1935.0,mass:35,drag:.003,price:80,g:'b303',n:1},
     {id:'r2',name:'Twin 7.7 mm flexible MGs',note:'Two rifle-calibre guns on one mounting. +60 kg',from:1940.0,mass:60,drag:.005,price:150,g:'b303',n:2},
-    {id:'t50',name:'Power turret, one 12.7 mm MG',note:'An electrically driven turret with a heavy machine gun. TBF-style. +140 kg',from:1942.0,mass:140,drag:.008,price:600,g:'b50',n:1},
+    {id:'t50',name:'Power turret, one 12.7 mm MG',note:'An electrically driven turret with a heavy machine gun. The gunner sits out of the wind and aims steadily. TBF-style. +140 kg',from:1942.0,mass:140,drag:.008,price:600,g:'b50',n:1},
   ],
   load:[
     {id:'none',name:'No bomb or torpedo',note:'A fighter carries only its guns.',from:1935.0,roles:['fighter'],mass:0,drag:0,kind:''},
@@ -915,9 +915,9 @@ Object.assign(PARTS2,{
   ],
   flaps:[
     {id:'none',name:'No flaps',note:'Lands and takes off fast.',from:1935.0,cl:0,mass:0,cost:0},
-    {id:'split',name:'Split flaps',note:'A plate that hinges down from under the wing. Simple and effective.',from:1935.0,cl:.45,mass:15,cost:100},
-    {id:'slotted',name:'Slotted flaps',note:'Air through a slot keeps the flow on the flap. More lift.',from:1938.0,cl:.6,mass:30,cost:250},
-    {id:'fowler',name:'Fowler flaps',note:'Slide back and down on tracks, adding area as well as lift. Slowest landings.',from:1941.5,cl:.8,mass:50,cost:450},
+    {id:'split',name:'Split flaps',note:'A plate that hinges down from under the wing. Simple and effective.',from:1935.0,cl:.52,mass:15,cost:100},
+    {id:'slotted',name:'Slotted flaps',note:'Air through a slot keeps the flow on the flap. More lift, and lowered a little they tighten a turn slightly.',from:1938.0,cl:.72,turn:1.015,mass:30,cost:250},
+    {id:'fowler',name:'Fowler flaps',note:'Slide back and down on tracks, adding area as well as lift. Slowest landings, and a combat setting that tightens a turn.',from:1941.5,cl:.95,turn:1.04,mass:50,cost:450},
   ],
   brakes:[
     {id:'none',name:'No dive brakes',note:'Fine for fighters. A bomber without them can only glide-bomb in a shallow dive.',from:1935.0,mass:0,drag:0,cost:0},
@@ -1017,11 +1017,12 @@ function compute2(d){
     add('oil',E.hp*.04,engLen*.6); }
   // a long, narrow cantilever wing bends more, and a thin section has less depth of spar: both weigh more for the same area
   const wingK=bi?1:clamp(Math.pow(AR/5.8,.6)*Math.pow(.13/A.depth,.6),.7,1.8);
-  add('wings',area*F.wkg*(bi?.65:1)*wingK,d.wingPos+d.chord*.4);
+  const planK=bi?1:P.wt;   // a constant-chord cantilever wing carries its lift further out and has a shallower root
+  add('wings',area*F.wkg*(bi?.65:1)*wingK*planK,d.wingPos+d.chord*.4);
   if(bi) add('struts and wires',d.span*d.gap*2.2,d.wingPos+d.chord*.4);
   add('fuselage',d.fusLen*F.kgm,d.fusLen*.45);
   add('tail',d.tailArea*17,d.fusLen-.5);
-  const gearM=U.mass*(jet?1:Math.pow(prop/3.2,1.5))*(P.id==='gull'?1-.5*kneeOf(d):1), wingM=area*F.wkg*(bi?.65:1)*wingK;
+  const gearM=U.mass*(jet?1:Math.pow(prop/3.2,1.5))*(P.id==='gull'?1-.5*kneeOf(d):1), wingM=area*F.wkg*(bi?.65:1)*wingK*planK;
   add('undercarriage',gearM,d.wingPos+.3);
   add('canopy',C.mass,cockpit);
   add('pilot',95,cockpit);
@@ -1076,14 +1077,14 @@ function compute2(d){
   // has to hold the swing of the engine, so a big engine in a short airframe yaws about (the Bearcat's fault); and with the centre of
   // gravity too near the neutral point it never settles. Scaled so that the war's ordinary naval fighter is about 1. It counts in every
   // shot and every bomb aimed, and in every deck landing.
-  const swing=jet?18:d.tailArea*tailArm/Math.max(.3,E.hp/1000), gV=clamp(Math.pow(Math.max(.02,Vh)/.23,.35),.6,1.07), gT=clamp(Math.pow(Math.max(.5,swing)/15,.4),.55,1.07),
+  const swing=jet?18:(C.side||1)*d.tailArea*tailArm/Math.max(.3,E.hp/1000), gV=clamp(Math.pow(Math.max(.02,Vh)/.23,.35),.6,1.07), gT=clamp(Math.pow(Math.max(.5,swing)/15,.4),.55,1.07),
     gS=clamp(sm<.07?1-2.4*(.07-sm):sm>.2?1-.5*(sm-.2):1,.5,1), steady=gV*gT*gS;
   // A little less stability lets it be hauled round faster; too small a tail cannot hold the nose up in the tightest turns.
   const smF=clamp(1+(.1-sm)*.7,.85,1.1), tailF=clamp(Math.pow(Math.max(.02,Vh)/.22,.2),.75,1.03);
   // Heavy wing loading hurts more at these speeds, power helps sustain the turn, and fast machines can fight in the vertical, which narrows the gap.
-  const turn=19*Math.pow(2700/stall*Math.pow(138/stall,.4)*smF*tailF*Math.pow(effHp/mass/.33,.6)/18,.6);
+  const turn=19*(Fl.turn||1)*Math.pow(2700/stall*Math.pow(138/stall,.4)*smF*tailF*Math.pow(effHp/mass/.33,.6)/18,.6);
   const wingGunM=G.banks.reduce((s,b)=>s+(b.at==='wing'?b.n*(GUN[b.g].gm+(GUN[b.g].k==='cannon'?Math.min(d.ammoC,GUN[b.g].max||1e9):d.ammo)*GUN[b.g].rkg):0),0);
-  const roll=P.roll*Math.pow(11/d.span,1.2)*(bi?.9:1)*(radial?1.05:1)*(1-.12*Math.min(1,wingGunM/500));   // heavy guns out in the wings are slow to start and stop
+  const roll=P.roll*Math.pow(11/d.span,1.2)*(bi?.9:1)*(radial?1.05:1)*(1-.12*Math.min(1,wingGunM/500))*(d.fuelPos==='wing'?.97:1);   // heavy guns out in the wings are slow to start and stop
   const torque=jet?0:.02+E.hp/1e5;
   // strength grows with the amount of structure: a big airframe takes more hits than a small one built the same way
   const durability=Math.round(F.hp*L.str*Math.pow((area/(bi?1.4:1)*20+d.fusLen*36)/764,.3));
@@ -1118,13 +1119,13 @@ function compute2(d){
   const vuln=.3*clamp(fireP/.02,.5,1.8)*(arm.fuel?.5:1)+.18*(arm.pilot?.6:1)+.22*(radial?.85:jet?1.1:1.2)*(arm.engine?.65:1)+.3*Math.pow(520/Math.max(150,durability),.8);
   // How well it keeps going with carrier maintenance: engine, and an airframe that stands salt air and hard landings
   const serv=clamp(E.rel*(F.serv??1)*(jet?.95:1),.3,.99);
-  return {nmax:({lite:5.6,rugged:7})[F.id],speedLow,steady,swing,vuln,serv,banks,fireMax,noseLen:cockpit,mass,area,AR,eff,cg,np,ac,sm,Vh,D0,speed,stall,climb,turn,roll,torque,durability,endurance,fireRate,fireTime,
+  return {tame:P.tame*A.tame,spin:P.spin+A.spin,landK:P.tame*A.tame*(C.land||1),nmax:({lite:5.6,rugged:7})[F.id],speedLow,steady,swing,vuln,serv,banks,fireMax,noseLen:cockpit,mass,area,AR,eff,cg,np,ac,sm,Vh,D0,speed,stall,climb,turn,roll,torque,durability,endurance,fireRate,fireTime,
     effHp,cost,costParts:{engine:E.price,airframe:costFrame,guns:G.price,armour:costArmour,naval:costNaval},
-    pwr:effHp/mass,bleed:Math.sqrt(D0/.32)*Math.sqrt(6/(AR*eff)),rel:E.rel,fireP,rotary:radial,view:C.view,jet,
+    pwr:effHp/mass,bleed:Math.sqrt(D0/.32)*Math.sqrt(6/(AR*eff)),rel:E.rel,fireP,rotary:radial,view:C.view,canopy:d.canopy,jet,
     items,engLen,fuelX,cockpit,gunX,
     prop,height,foldSpan,foldHeight,run25,run0,vlof,acc,approach,landMass,massTO,dropL:Dp.L,cruise,range,radius,loadX,load:Ld.mass,loadKind:Ld.kind,crewN:Cr.n,foldTime:Fo.time,glide:R.id==='dive'&&Br.id==='none'};
 }
-const RANGE2={speed:[350,720],climb:[300,1300],turn:[10,24],roll:[0,1.4],stall:[100,220],tough:[250,600],stab:[-.1,.4],fire:[0,8],fireTime:[0,40],endur:[0,300],radius:[0,900],load:[0,1000],rel:[.5,1],cost:[10000,24000],steady:[.5,1.15],prot:[.6,1.9],serv:[.5,1]};
+const RANGE2={speed:[350,720],climb:[300,1300],turn:[10,24],roll:[0,1.4],stall:[100,220],tough:[250,600],stab:[-.1,.4],fire:[0,8],fireTime:[0,40],endur:[0,300],radius:[0,900],load:[0,1000],rel:[.5,1],cost:[10000,24000],steady:[.5,1.15],tame:[.7,1.25],prot:[.6,1.9],serv:[.5,1]};
 const ROWS2=ROWS1.map(r=>Object.assign({},r,{
   speed:{why:(s,d)=>`${f0(s.effHp)} hp at fighting height (the supercharger decides how much survives the climb) against a drag factor of ${f2(s.D0)}. Speed rises with the cube root of power over drag. Fixed gear, an open cockpit, a radial's broad nose, fabric covering and wing cannon all add drag. That is at its best height, ${(RATED[d.engine]||4000).toLocaleString()} m; at 2,500 m, where carrier aircraft mostly fight, it does ${f0(s.speedLow)} km/h, and that is what counts in a dogfight.`},
   climb:{why:(s,d)=>`${f0(s.effHp)} hp for ${f0(s.mass)} kg is ${s.pwr.toFixed(3)} hp/kg. Every kilogram of fuel, armour and ammunition slows the climb.`},
@@ -1270,6 +1271,8 @@ ROWS2.splice(ROWS2.findIndex(r=>r.k==='stab')+1,0,{k:'steady',label:'Steadiness'
   why:(s,d)=>`Tail volume ${f2(s.Vh)} (the naval fighters of the war were about 0.25) and a tail arm that ${s.swing>=15?'holds':s.swing>=10?'only just holds':'does not hold'} the swing of the engine. ${s.sm<.07?`With a static margin of only ${f0(s.sm*100)}% it never settles. `:''}A steady machine hits more with guns, bombs and torpedoes and lands on with fewer accidents. A longer fuselage or a bigger tail helps; a bigger wing or a stronger engine needs more of them.`});
 ROWS2.splice(ROWS2.findIndex(r=>r.k==='tough')+1,0,{k:'prot',label:'Survival',unit:'%',hint:'against gunfire',get:s=>1/s.vuln,fmt:v=>f0(v*100),
   why:(s,d)=>`Aircraft are lost to fire, through the pilot, through the engine and by breaking up, and each can be guarded against: self-sealing tanks and tanks away from the pilot, armour, an air-cooled engine, and a strong airframe. An unprotected aircraft of ordinary strength is about 100%.`});
+ROWS2.splice(ROWS2.findIndex(r=>r.k==='steady')+1,0,{k:'tame',label:'Landing manners',unit:'%',hint:'at the stall, over the deck',get:s=>1/s.landK,fmt:v=>f0(v*100),
+  why:(s,d)=>`How kindly it behaves as it slows to the stall over the deck: a ${part('planform',d.planform).name.toLowerCase()} wing with a ${part('airfoil',d.airfoil).name.toLowerCase()}, and what the pilot can see from the cockpit. It has ${f0(s.landK*100)}% of the usual wave-offs and crashes, on top of what its landing speed, steadiness and long nose cost it.${s.spin>.05?' It can flick into a spin in a hard turn.':s.spin<-.05?' It warns the pilot before it spins.':''}`});
 { const c=ROWS2.find(r=>r.k==='rel'); if(c){ c.label='Serviceability'; c.get=s=>s.serv; c.why=(s,d)=>`${part('engine',d.engine).name} (${f0(s.rel*100)}% reliable) in a ${part('frame',d.frame).name.toLowerCase()} airframe. Unreliable aircraft take longer to make ready again, turn back with engine trouble, and now and then are lost over the sea.`; } }
 const DESIGN2={paint:'silver',layout:'low',planform:'rect',airfoil:'std',gear:'fixed',canopy:'open',frame:'tube',engine:'mer9',arm:'mg4',span:11.6,chord:2.05,gap:1.2,dihedral:5,
   wingPos:2.25,fusLen:8.4,tailArea:3.2,cockpitPos:3.9,fuelPos:'fus',fuelL:360,ammo:500,ammoC:100,armour:{pilot:false,engine:false,fuel:false},doctrine:'turn',name:'Fighter Mk I',
@@ -1390,7 +1393,7 @@ const CVP={
   fore:[{id:'open',name:'Open bow',note:'The flight deck stands on posts over an open forecastle. Light, but heavy seas break into the space under it and spray sweeps the deck.',from:1920},
     {id:'closed',name:'Enclosed bow',note:'The bow plated up to the flight deck, as in Illustrious and the later carriers. Heavier forward, but much drier in a head sea.',from:1920}],
   iside:[{id:'stbd',name:'Island to starboard',note:'The usual side. Pilots circle to port to land, clear of the island.',from:1920},
-    {id:'port',name:'Island to port',note:'As in Akagi and Hiryu. The island sits in the landing circuit, so landings are slower and a little riskier.',from:1920}],
+    {id:'port',name:'Island to port',note:'As in Akagi and Hiryu. The island sits in the landing circuit, so landings are a quarter slower, with half as many accidents again, as both ships found.',from:1920}],
   funnel:[{id:'island',name:'Funnel in the island',note:'Uptakes led into the island. In light winds smoke and hot gas trail over the after deck and make landings harder.',from:1920,w:0},
     {id:'down',name:'Downturned side funnels',note:'Big funnels curving down over the starboard side keep smoke off the deck. Japanese practice. Heavy.',from:1920,w:1},
     {id:'stacks',name:'Small side stacks',note:'A row of small stacks along the starboard side, as in the Independence class. Lighter, but smoke drifts over the deck in a beam wind.',from:1920,w:.5}],
@@ -1685,7 +1688,7 @@ function cvMotion(cv,cs,sea,o){
   // the flight deck's lurch sideways at the roll's quickest, and how often the sea comes over the bow
   const lurch=2*Math.sqrt(mr)*wr*wr*(cs.hFD-cs.KG), fb=cv.fore==='closed'?cs.hFD-T:cv.D-T+3, wet=Math.exp(-fb*fb/(2*mb));
   // what that does to the work on deck: each factor is how much longer the job takes
-  const land=(1+.35*(stern/1.5)**2+.25*(roll/4)**2)*(cv.iside==='port'?1.08:1)*(cvPart('funnel',cv.funnel).id==='island'&&sea.wind<12?1.06:1);
+  const land=(1+.35*(stern/1.5)**2+.25*(roll/4)**2)*(cv.iside==='port'&&cv.island!=='none'?1.25:1)*({island:sea.wind<17?1.1:1.04,stacks:1.04}[cvPart('funnel',cv.funnel).id]||1);
   const launch=1+.2*(pitch/2)**2+.15*(roll/5)**2+wet*4;
   const handle=1+.3*(roll/6)**2+.2*(lurch/1.2)**2;
   const stop=roll>12?'She is rolling too far to land or move aircraft.':stern>4?'The stern is rising and falling too far to land.':wet>.25?'Green seas are coming over the bow.':'';
@@ -2506,7 +2509,7 @@ const CVROWS=[['Standard displacement',c=>c.std,' t','down',fmtK],['Top speed',c
   ['Hangar deck above the sea',c=>c.fbHangar,' m','up',f1],['Hangar floor',c=>c.hArea2,' m²','up',fmtK],['Aircraft, fighter-sized',c=>c.nominal,'','up',f0],['Aviation fuel',c=>c.avgasM3,' m³','up',fmtK],
   ['Crew',c=>c.crew,'','down',fmtK],['Anti-aircraft fire',c=>c.aa,'','up',f1],['Design faults',c=>c.errs.length,'','down',f0]];
 const CVEFF={fore:{closed:[1,'Drier forward: more flying in a head sea.'],open:[0,'Seas break in under the flight deck: less flying in a head sea.']},
-  iside:{port:[0,'The island is in the landing circuit: landings are slower and a little riskier.'],stbd:[1,'The island is clear of the landing circuit.']},
+  iside:{port:[0,'The island is in the landing circuit: landings are a quarter slower, and accidents half as common again.'],stbd:[1,'The island is clear of the landing circuit.']},
   hside:{open:[null,'Engines can be warmed up below and fumes blow away, but splinters and seas come in.'],closed:[0,'Petrol fumes collect inside: a hangar fire spreads further.'],box:[1,'An armoured hangar, very hard to burn out.']},
   funnel:{island:[0,'Smoke trails over the after deck in light winds.'],down:[1,'Smoke is kept off the deck.'],stacks:[null,'Smoke drifts over the deck in a beam wind.']},
   radar:{none:[0,'No radar: raids are seen late.'],r1:[1,'Sees a big raid about 125 km out, and sends fighters roughly toward it.'],r2:[1,'Sees a big high raid up to 170 km out, and steers the fighters above it.']},
@@ -2617,6 +2620,7 @@ function partChange(btn){ const d0=S.design, d1=JSON.parse(JSON.stringify(d0));
   for(const row of ROWS){ const v0=row.get(a), v1=row.get(b); if(row.fmt(v0)===row.fmt(v1)) continue; const dv=v1-v0;
     const good=row.k==='stab'?Math.abs(v1-.115)<Math.abs(v0-.115):row.better==='down'?dv<0:dv>0;
     rows.push(`<div class="r"><span>${row.label}</span><span class="${good?'up':'down'}">${dv>0?'+':'−'}${(row.dfmt||row.fmt)(Math.abs(dv))} ${row.unit}</span></div>`); }
+  for(const [lab,k,u,fm] of [['Landing speed','approach','km/h',f0],['Take-off run','run25','m',f0],['Width folded','foldSpan','m',f1]]) if(fm(a[k])!==fm(b[k])) rows.push(`<div class="r"><span>${lab}</span><span class="${b[k]<a[k]?'up':'down'}">${b[k]>a[k]?'+':'−'}${fm(Math.abs(b[k]-a[k]))} ${u}</span></div>`);
   const say=(good,t)=>notes.push(`<p class="${good==null?'n':good?'up':'down'}">${t}</p>`);
   if(b.view!==a.view) say(b.view>a.view,b.view>a.view?'Better view from the cockpit: the pilot sees attackers sooner.':'Worse view from the cockpit: the pilot sees attackers later.');
   if(Math.abs(b.fireP-a.fireP)>1e-4) say(b.fireP<a.fireP,b.fireP<a.fireP?'Less likely to catch fire when hit.':'More likely to catch fire when hit.');
@@ -2627,7 +2631,8 @@ function partChange(btn){ const d0=S.design, d1=JSON.parse(JSON.stringify(d0));
   if(rw(R1)!==rw(R0)) say(rw(R1)>rw(R0),rw(R1)>rw(R0)?(R0.n?'A stronger rear gun against fighters attacking from behind.':'A rear gun to fight off fighters attacking from behind.'):(R1.n?'A weaker rear gun.':'No rear gun: nothing to stop a fighter sitting on the tail.'));
   if(b.glide!==a.glide&&d1.role==='dive') say(!b.glide,b.glide?'Without dive brakes it has to glide in: its bombs land wider of the target.':'Dives steeply under control: its bombs land closer to the target.');
   if(fuelCap(d1)!==fuelCap(d0)) say(fuelCap(d1)>fuelCap(d0),`Room for ${Math.abs(fuelCap(d1)-fuelCap(d0))} L ${fuelCap(d1)>fuelCap(d0)?'more':'less'} fuel.`);
-  if(btn.dataset.cat==='flaps') say(null,'Flaps change the take-off run and the landing speed: see Carrier fit.');
+  if(Math.abs(b.spin-a.spin)>.03) say(b.spin<a.spin,b.spin<a.spin?'Gentler at the stall: less likely to spin in a hard turn.':'Sharper at the stall: more likely to spin in a hard turn.');
+  if(b.crewN!==a.crewN&&d1.role!=='fighter') say(b.crewN>a.crewN,b.crewN>a.crewN?'Searches further and aims torpedoes and level bombs better.':'Searches less far and aims torpedoes and level bombs worse.');
   if(btn.dataset.cat==='fold') say(null,'Folding changes the space it takes in the hangar and whether it fits the lifts: see Carrier fit.');
   return {rows,notes}; }
 function showPartTip(btn){ const r=partChange(btn), name=btn.querySelector('.n')?.textContent||'';
@@ -2698,10 +2703,10 @@ function makePlane(d,side,skill,name){
   st.sheetSpeed=st.speed; st.speed=st.speedLow||st.speed;   // dogfights are flown low, so on the speed it has there
   const agile=clamp(1+(.05-st.sm)*1.4,1,1.25);
   // These pilots turn more than real ones did, who mostly fought at high speed and in the vertical, so in a dogfight the gap between one
-  // wing and another is narrowed to about a third of what the sheet says.
-  const flyTurn=18.5*Math.pow(st.turn/agile/18.5,.3), flyStall=148*Math.pow(st.stall/148,.3);
+  // wing and another is narrowed to about two fifths of what the sheet says.
+  const flyTurn=18.5*Math.pow(st.turn/agile/18.5,.4), flyStall=148*Math.pow(st.stall/148,.4);
   return {side,name,design:d,st,tactic:'balanced',misReach:st.misRange||0,skill:Math.min(.95,skill+(d.canopy==='open'&&st.speed>400?0:st.view||0)),fit:fitFlight(Object.assign({},st,{turn:flyTurn,stall:flyStall}),!!(ERA.jet||st.jet),nmax),
-    vmax:st.speed/3.6,vs:flyStall/3.6,nmax,agile,rollRate:ERA.rollBase*st.roll,torque:st.torque,spinny:Math.max(0,(st.sm<.05?clamp(.2+(.05-st.sm)*3,.2,.5):0)+(d.airfoil==='lam'?.08:0)-(d.planform==='ellip'?.1:0)),   // chance of a spin each time it reaches the stall, before the pilot's skill
+    vmax:st.speed/3.6,vs:flyStall/3.6,nmax,agile,rollRate:ERA.rollBase*st.roll,torque:st.torque,spinny:Math.max(0,(st.sm<.05?clamp(.2+(.05-st.sm)*3,.2,.5):0)+(st.spin||0)),   // chance of a spin each time it reaches the stall, before the pilot's skill
     hp:st.durability,hpMax:st.durability,armour:Object.assign({},d.armour||{}),fireP:st.fireP,rel:st.rel,
     selfHit:G.selfHit||0,leadV:bk.reduce((a,g,i,all)=>a+g.vel/all.length,0),aimMul:st.sightAim||1,
     guns:bk.map((g,i,a)=>Object.assign(g,{inMag:g.mag||1e9,cool:Math.random()*.1,jam:0,reload:0,lat:a.length>1?-1+2*i/(a.length-1):0})),
@@ -2717,7 +2722,7 @@ function rearGunFor(d){ if(!PARTS.rear||!PARTS.crew) return null; const Rg=part(
     stream:Math.max(1,Math.round(Rg.n*g.rpm*.9/(ERA.streamDiv||1200)))}; }
 // He takes the nearest enemy his mounting can bear on: a ring mounting covers the cone astern and above, a turret the whole upper
 // hemisphere except straight ahead. He leads the target by its speed relative to his own aircraft, and shoots worse in hard manoeuvres.
-const RGS={ring:15,turret:19};   // gunner's aiming error against a fixed gun's: a swinging gun on a bucking aircraft, aimed by eye
+const RGS={ring:15,turret:13};   // gunner's aiming error against a fixed gun's: a swinging gun on a bucking aircraft, aimed by eye
 function rearGunner(p,u,dt){ const G=p.rg; G.cool=Math.max(-dt,G.cool-dt); if(G.jam>0){ G.jam-=dt; return; } if(G.rounds<=0){ G.tgt=null; return; }
   const reach=ERA.gunR*(G.turret?1.15:.95); let best=null, bd=1e9;
   for(const q of F.planes){ if(q.side===p.side||!q.alive||q.gone) continue; const rel=vsub(q.pos,p.pos), dd=vlen(rel); if(dd>reach||dd<12) continue;
@@ -2868,7 +2873,9 @@ function hit(t,shooter,b){
 // in and when to leave, gets the steadier shots, and is seldom long in anybody else's sights (hitChance: the share of the rounds that reach
 // an aircraft that tell; a gunner swinging a gun on a bucking bomber makes few of them do so). The same in test flights and battles.
 const hitChance=b=>b.rear?.35:clamp(.75*Math.pow(fightEdge(b.owner.st,b.target.st),1.7)*Math.pow(clamp(b.owner.st.steady||1,.4,1.15),1.6),.06,1);
-const fightEdge=(a,b)=>b&&b.speed?clamp(Math.pow(a.speed/b.speed,2.6)*Math.pow(Math.max(1,a.climb)/Math.max(1,b.climb),.3),.4,2.4):1;
+// (it also helps to roll quickly, and to see all round: a bubble canopy, or an open cockpit where it is slow enough to lean out of)
+const seeRound=s=>s.canopy==='open'&&s.speed>400?0:s.view||0;
+const fightEdge=(a,b)=>b&&b.speed?clamp(Math.pow(a.speed/b.speed,2.6)*Math.pow(Math.max(1,a.climb)/Math.max(1,b.climb),.3)*Math.pow((a.roll||1)/(b.roll||1),.25)*(1+seeRound(a))/(1+seeRound(b)),.4,2.4):1;
 function updatePlane(p,foe,dt){
   if(p.gone) return;
   if(!p.alive){
@@ -2977,12 +2984,14 @@ function spot(p){
   const u=vnorm(p.V);
   for(const q of F.planes){ if(q.side===p.side||!q.alive||q.gone) continue;
     const rel=vsub(q.pos,p.pos), d=vlen(rel), dir=vmul(rel,1/d), last=p.seen.get(q);
-    if(last!=null&&F.t-last<8&&d<ERA.vis*1.3){ p.seen.set(q,F.t); continue; }   // once seen, a pilot keeps track
+    const off=angleBetween(u,dir), tail=off>2.4, vw=p.design.canopy==='open'&&p.v>111?0:p.st.view||0, crew=p.st.crewN>1?.3:0;
+    // Once seen, a pilot keeps track of it, except of one that has got behind him, where a faired hood hides it: he has to keep looking round.
+    if(last!=null&&F.t-last<8&&d<ERA.vis*1.3){ if(!tail||Math.random()<.15+7*vw+crew) p.seen.set(q,F.t); continue; }
     let pr=Math.pow(clamp(1-d/ERA.vis,0,1),1.4)*(.45+.6*p.skill);
-    const off=angleBetween(u,dir); pr*=off>2.4?.12+(p.design.canopy==='open'&&p.v>111?0:p.st.view)*8:off>1?.7:1;   // from an open cockpit he cannot lean out to look behind him above about 400 km/h
+    pr*=tail?.12+(p.design.canopy==='open'&&p.v>111?0:p.st.view)*8+(p.st.crewN>1?.25+.1*Math.min(1,p.st.crewN-2):0):off>1?.7:1;   // from an open cockpit he cannot lean out to look behind him above about 400 km/h
     if(angleBetween(dir,SUN)<.2) pr*=.08;   // out of the sun
     if(p.radar&&d<p.radar&&off<1) pr=1;
-    if(d<ERA.gunR*.6) pr=Math.max(pr,.9);
+    if(d<ERA.gunR*.6) pr=Math.max(pr,tail?.15+7*vw+crew:.9);
     if(Math.random()<pr) p.seen.set(q,F.t); else if(last!=null&&F.t-last>8) p.seen.delete(q); }
 }
 const knows=(p,q)=>{ const t=p.seen.get(q); if(t!=null&&F.t-t<8) return true; if(ERA.id==='ww1') return false;
@@ -4286,6 +4295,15 @@ const DROPS=[
   {at:'2026-12-01T19:46:00+13:00',items:[
     'A carrier lost in battle is gone for good, with her name. The Carriers tab lists the ships you have lost; lay down another to replace one. Carriers that come home damaged are still repaired for the next battle.',
   ]},
+  {at:'2026-12-01T21:31:00+13:00',items:[
+    'Wing shapes matter more. A constant-chord wing rolls slowly and is heavier on a monoplane, but lands gently. A taper rolls quickest. An ellipse turns and climbs best but costs far more. An inverted gull drags less, but its wing is heavier and it bounces on landing. A laminar section is faster, but stalls sharply.',
+    'A new figure, Landing manners: how kindly an aircraft stalls over the deck, from its wing, its section and the view from its cockpit. It sets how often it is waved off or crashes, on top of its speed and steadiness.',
+    'Flaps give more lift, and slotted and Fowler flaps tighten turns. Wing-root tanks slow the roll a little. A bubble canopy swings the nose a little more, and shows the pilot more of the deck.',
+    'Crew now do something. A pilot alone searches less far and aims torpedoes and level bombs worse; an observer searches further and aims them better; a second man watches the tail. A power turret is steadier than a hand-held gun.',
+    'In a fight, rolling quickly and seeing all round now count, a pilot can lose sight of a fighter behind him, and differences in turning show more.',
+    'An island to port slows landings by a quarter and makes accidents half as common again, as Akagi and Hiryu found. Funnel smoke bothers landings more, unless the funnels are turned down over the side.',
+    'Pointing at a part also shows what it does to the landing speed, take-off run and folded width.',
+  ]},
 ];
 const dropTime=at=>new Date(at).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 { let n=0; const html=DROPS.map(d=>{ const lines=d.items.map(t=>`<li><span class="num">#${++n}</span><span>${t}</span></li>`).reverse().join(''); return `<section><h4>${dropTime(d.at)}</h4><ul>${lines}</ul></section>`; }).reverse().join('');
@@ -4845,7 +4863,7 @@ function trRunNeed(p,W){ const cv=TR.cv, cs=TR.cs; if(cv.cats>0&&!TR.ship.catsOu
 const trHangarFree=()=>TR.cs.hArea2*(TR.cur&&TR.cur.cram?1.12:1)-TR.planes.filter(p=>p.state==='hangar'||p.state==='liftdown').reduce((s,p)=>s+p.st.foldSpan*p.d.fusLen*HPACK,0);
 // How likely one is to make a mess of a deck landing, against the war's ordinary naval aircraft (1): faster over the deck, unsteady, or
 // with a long nose between the pilot and the deck. eng: its speed over the deck, m/s.
-const landRisk=(p,eng)=>clamp(Math.pow(Math.max(6,eng)*3.6/75,1.2)/clamp(p.st.steady||1,.5,1.15)*Math.pow((p.st.noseLen||4)/4,1.2),.5,3);
+const landRisk=(p,eng)=>clamp(Math.pow(Math.max(6,eng)*3.6/75,1.2)/clamp(p.st.steady||1,.5,1.15)*Math.pow((p.st.noseLen||4)/4,1.2)*(p.st.landK||1),.45,3);
 const goRound=p=>p.woT!=null&&TR.t-p.woT<TRK.go?1:0;
 function trRearmTime(p){ return TRK.rearm[p.role]*((p.state==='fwd'||p.state==='aft')&&p.role!=='fighter'||p.state==='fwd'&&!trCanBelow(p)?1.5:1)*((TR.cs.faults&&TR.cs.faults.rearmK)||1)*(1+1.2*Math.max(0,.92-(p.st.serv??.92)))*(p.hurt?3:1); }   // a troublesome engine keeps it on the hangar floor longer
 // A ship turning at about two of her lengths' radius and gathering or losing way slowly, toward the course and speed she has been
@@ -5121,7 +5139,7 @@ function trStepCV(dt){
     else if(R.auto&&p.st.approach/3.6-W.head>cs.wire.v/3.6&&p.st.landMass<=cs.wire.kg&&sh.kn<Math.min(sh.ordKn,topKn)-.7&&t-(R.cur.workT??=t)<900) trWarn('workup','Landing held: she is working up to speed to give the wind over the deck that is needed.',600);
     else { R.cur.workT=null; const eng=p.st.approach/3.6-W.head, wire=cs.wire;
       if(eng>wire.v/3.6||p.st.landMass>wire.kg){ R.stats.waveoffs++; p.woT=t; p.wod=W.head; p.eng=eng; trWarn('eng'+p.id,`${p.d.name} waved off: it would catch the wire at ${f0(eng*3.6)} km/h, more than the gear takes. More wind over the deck helps.`,120); R.nextLand=t+TRK.land*m.land; R.circuit.push(R.circuit.shift()); }
-      else { const lk=((cs.faults&&cs.faults.landK)||1)*landRisk(p,eng), pw=(.03+.04*(m.stern/1.5)**2+.02*(m.roll/4)**2)*lk, pc=(.006+.012*(m.stern/1.5)**2+(eng>wire.v/3.6*.9?.03:0))*lk;
+      else { const lk=((cs.faults&&cs.faults.landK)||1)*(cv.iside==='port'&&cv.island!=='none'?1.5:1)*landRisk(p,eng), pw=(.03+.04*(m.stern/1.5)**2+.02*(m.roll/4)**2)*lk, pc=(.006+.012*(m.stern/1.5)**2+(eng>wire.v/3.6*.9?.03:0))*lk;
         if(Math.random()<pw){ R.stats.waveoffs++; p.woT=t; p.wod=W.head; p.eng=eng; R.circuit.push(R.circuit.shift()); trLog(`${p.d.name} waved off and goes round again.`); }
         else { R.circuit.shift(); R.stats.landed++; p.landT=p.tdT=t; p.wod=W.head; p.eng=eng; p.armed=false; trClear('packR','nobar','fwdfull','xwindR','stopR');
           if(cv.barrier&&Math.random()<pc){ p.state='lost'; p.lostKind='barrier'; p.lostT=t; R.stats.crashes++; R.stats.lost++; trLog(`${p.d.name} missed the wires and went into the barrier: written off.`); }
@@ -5652,7 +5670,9 @@ const wxVisF=()=>{ const w=trWx(); return clamp(w.vis/30,.12,1)*(1-.3*w.cloud); 
 function shipEye(T){ const w=trWx(), big=T.type!=='DD', vis=Math.min(w.vis,big?26:20), rad=shipRad(T); return Math.max(vis,rad); }
 const shipLook=T=>Math.min(trWx().vis,T.type!=='DD'?26:20);
 function shipRad(T){ return (T.cvC?radarOf(T.cvC):!T.cvm&&battleDate()>=1942.5&&radarWork(T))?(T.type!=='DD'?30:22):0; }
-const airEye=f=>{ const w=trWx(); return Math.min(f.mission==='scout'?45:40,w.vis*1.2)*(1-.3*w.cloud)*(flLow(f)?.7:1); };
+// How well a flight searches: a pilot alone flies, navigates and looks; an observer does nothing else (the best-crewed aircraft counts).
+const crewEye=f=>{ let n=0; for(const p of f.planes) if(p.state==='air'&&p.st.crewN>n) n=p.st.crewN; return n===1?.88:n>2?1.1:1; };
+const airEye=f=>{ const w=trWx(); return Math.min(f.mission==='scout'?45:40,w.vis*1.2)*(1-.3*w.cloud)*(flLow(f)?.7:1)*crewEye(f); };
 // A flight's aircraft, in one place, or (searching) spread out in line abreast across its track, a squadron to each place.
 function flightSpread(f){ const live=f.planes.filter(p=>p.state==='air'); if(f.phase!=='search') return [{x:f.x,y:f.y,ps:live}];
   const g=new Map(); for(const p of live){ const k=p.sq!=null?'s'+p.sq:'r'+p.role; if(!g.has(k)) g.set(k,[]); g.get(k).push(p); }
@@ -5880,7 +5900,7 @@ function atkPlane(p,a,f,dt){ const R=TR, t=R.t, st=p.st, cru=st.cruise/3.6, vmax
     if(a.ph==='approach'){ if(atkFly(p,a.sx,a.sy,Math.min(vmax,cru*1.15),hd*2,18,dt)<500) a.ph='run'; return; }
     if(a.ph==='run'){ const Lp=T&&T.status==='afloat'?leadPt(T,p.ax,p.ay,tp.kn*KN):{x:a.tx,y:a.ty}, d=atkFly(p,Lp.x,Lp.y,vr,hd,12,dt,4), lb=bearing(Lp.x-p.ax,Lp.y-p.ay), off=Math.abs(angN(lb-p.ahdg));
       if(d<=tp.rd&&off<8&&(p.alt<=tp.dropH*1.05||d<=tp.rd*.55)){ // drop: the pilot aims at her middle; how good his aim is, and whether the torpedo runs true
-        const over=vr>lim*1.05||p.alt>tp.dropH*1.1, sk=Math.min(.95,(st.view||0)+.6), err=gauss()*2.4*(1.7-sk)/1.1/clamp(st.steady||1,.5,1.15)+(over?gauss()*2:0);
+        const over=vr>lim*1.05||p.alt>tp.dropH*1.1, sk=Math.min(.95,(st.view||0)+.6), err=gauss()*2.4*(st.crewN===1?1.12:st.crewN>2?.92:1)*(1.7-sk)/1.1/clamp(st.steady||1,.5,1.15)+(over?gauss()*2:0);
         let fail=null, r=Math.random(); const fl=Object.assign({},tp.fail); if(over) fl.sank=(fl.sank||0)+.3;
         for(const [k,q] of Object.entries(fl)){ if(r<q){ fail=k; break; } r-=q; }
         const [hx,hy]=hdgV(p.ahdg), ex=p.ax+hx*.12, ey=p.ay+hy*.12;
@@ -5906,7 +5926,7 @@ function atkPlane(p,a,f,dt){ const R=TR, t=R.t, st=p.st, cru=st.cruise/3.6, vmax
     if(a.ph==='approach'){ if(atkFly(p,a.sx,a.sy,cru,h,clb,dt)<800) a.ph='run'; return; }
     if(a.ph==='run'){ const tf=Math.sqrt(2*h/9.81), dr=v*tf, [hx,hy]=hdgV(bearing(a.tx-a.sx,a.ty-a.sy)), px=-hy, py=hx, lv=shipLead(T,tf), aimx=a.tx+px*a.lat+lv[0], aimy=a.ty+py*a.lat+lv[1];
       const d=atkFly(p,aimx,aimy,v,h,clb,dt,3);
-      if(d<=dr){ const sk=Math.min(.95,(st.view||0)+.6), sg=95*(1.7-sk)/1.1/clamp(st.steady||1,.5,1.15), Ld=part('load',p.d.load), [ux,uy]=hdgV(p.ahdg), fx=p.ax+ux*dr/1000, fy=p.ay+uy*dr/1000;
+      if(d<=dr){ const sk=Math.min(.95,(st.view||0)+.6), sg=95*(st.crewN===1?1.25:st.crewN>2?.85:1)*(1.7-sk)/1.1/clamp(st.steady||1,.5,1.15), Ld=part('load',p.d.load), [ux,uy]=hdgV(p.ahdg), fx=p.ax+ux*dr/1000, fy=p.ay+uy*dr/1000;
         R.bombs.push({rx:p.ax,ry:p.ay,ralt:p.alt,x:fx+(ux*gauss()*sg*1.4+uy*gauss()*sg)/1000,y:fy+(uy*gauss()*sg*1.4-ux*gauss()*sg)/1000,t0:t,t1:t+tf,hdg:p.ahdg,dive:false,kg:Ld.mass,ap:(BOMBK[Ld.id]||.8)>=1,pen:bombPen(Ld.id,Ld.mass,Math.hypot(v,9.81*tf)),tgt:a.tgt,by:name,done:false});
         p.dropped=true; p.armed=false; f.stats.bombs++; a.ph='escape'; a.te=t; }
       return; }
