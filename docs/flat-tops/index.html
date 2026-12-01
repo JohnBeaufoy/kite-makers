@@ -4174,6 +4174,17 @@ const DROPS=[
     'The dogfight tactic of running out straight and climbing, which lost nearly every fight for whoever had the faster aircraft, is gone. Speed and climb now give a pilot the better chances, and turning counts for less than it did.',
     'A squadron is all of one type: fighters, dive bombers or torpedo bombers. In the Airgroups screen each is marked and coloured by its type, so the wrong one is not sent. The enemy’s are made up the same way.',
   ]},
+  {at:'2026-12-01T14:00:00+13:00',items:[
+    'A magazine that has been flooded, by her crew or by the sea, no longer explodes when it is hit.',
+    'Magazines and aviation fuel on the lower decks count when she is hit. Bombs that get through reach them before the hold, and they lie right under a burning hangar.',
+    'Saddle tanks for aviation fuel are safer, as they say: well under half as likely to explode as plain tanks.',
+    'The less aviation fuel is left, the less likely the tanks are to explode, and empty ones cannot.',
+    'Explosions in the hangar no longer keep the aviation fuel tanks below from exploding.',
+    'Aircraft parked on deck can explode, one setting off the next. It does not hole the deck, but it wrecks aircraft all round, burns on deck until it is put out, and stops flying meanwhile. A fire on deck is now separate from one in the hangar, though on a wooden deck it can burn through. Bombers armed or being rearmed are the most dangerous.',
+    'Explosions inside a ship look like it: the deck torn open with its plates peeled up and buckled, soot, fire in the hole, and her sides blown out or blackened; petrol tears both sides open. On the flight deck they leave scorching and burnt aircraft. Each kind has its own fireball, flying debris and sound.',
+    'Bombs that hit the upperworks of battleships, cruisers and destroyers leave them torn and blackened, and fires there burn where they were hit.',
+    'Clouds no longer show through smoke.',
+  ]},
 ];
 const dropTime=at=>new Date(at).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 { let n=0; const html=DROPS.map(d=>{ const lines=d.items.map(t=>`<li><span class="num">#${++n}</span><span>${t}</span></li>`).reverse().join(''); return `<section><h4>${dropTime(d.at)}</h4><ul>${lines}</ul></section>`; }).reverse().join('');
@@ -4763,6 +4774,7 @@ function cvHold(T){ const t=TR.t; if(T.status==='burnt') return 'Consumed by fir
   if(T.deckHoles>0){ T.deckFixT=T.deckFixT??t+1500; if(t>=T.deckFixT){ T.deckHoles--; T.deckFixT=T.deckHoles>0?t+1500:null; if(!T.deckHoles) tgtNote(T,'The holes in her flight deck are patched: she can fly again.'); }
     if(T.deckHoles>0) return `Bomb holes in the flight deck are being patched, ${mmss(T.deckFixT-t)} to go.`; }
   if(T.comps.some(c=>c.ufire>.25)) return 'Fire in the hangar.';
+  if((T.deckQ&&T.deckQ.length)||T.comps.some(c=>c.dfire>.2)) return 'Fire on the flight deck.';
   if((T.elec??1)<.5) return 'No electrical power for the lifts and catapults.';
   if(Math.abs(T.list)>5) return `She is listing ${f0(Math.abs(T.list))}°.`;
   return null; }
@@ -6006,7 +6018,7 @@ function tgtMake(type,x,y,hdg,o={}){ const R=TR, id=++R.tid, side=o.side||'tgt',
     if(!s.hold){ for(const [f] of s.tur) kinds[at(f)]='mag'; for(let i=1;i<n-1;i++) if(kinds[i]==='fuel'&&(i<at(s.tur[0][0])||i>at(s.tur[s.tur.length-1][0]))) kinds[i]='void'; }
     prot=s.belt?[at(s.tur[0][0]-.03),at(s.tur[s.tur.length-1][0]+.03)]:[1,0]; }
   const vol=cvVolumes({L:s.L,B:s.B,D:s.D,Cb:s.Cb,n:s.n,tps:s.tps,hold:kinds.map(k=>VITAL.has(k)?'boiler':'void')}), len=s.L/s.n;
-  const comps=kinds.map((k,i)=>({i,x0:i*len,x1:(i+1)*len,kind:k,cap:(vol.hold[i]+vol.low[i])*.85*1.025,fp:0,fs:0,hp:0,hs:0,fire:0,ufire:0,prot:i>=prot[0]&&i<=prot[1],hitT:-1e9,mflood:false}));
+  const comps=kinds.map((k,i)=>({i,x0:i*len,x1:(i+1)*len,kind:k,cap:(vol.hold[i]+vol.low[i])*.85*1.025,fp:0,fs:0,hp:0,hs:0,fire:0,ufire:0,prot:i>=prot[0]&&i<=prot[1],hitT:-1e9,mflood:false,lo:type==='CV'&&['mag','avgas'].includes((cv.low||[])[i])?cv.low[i]:null}));   // lo: a magazine or aviation fuel on the lower decks over it
   return {id,type,spec:s,name:nm,x,y,hdg,L:s.L,B:s.B,T:s.T,D:s.D,disp:s.disp,GM:s.GM,comps,belt:s.belt,deck:s.deck,fd:s.fd||0,tps:s.tps,reserve:s.reserve*s.disp,split:s.split,cap:s.cap,
     list:0,trim:0,sink:0,flood:0,gm:s.GM,status:'afloat',hits:{bomb:0,torp:0,near:0,dud:0},cf:0,cfT:null,log:[],born:R.t,ph:Math.random()*6,goneF:0,
     side,dc:side!=='tgt',kn:0,ordHdg:hdg,ordKn:0,maxKn:side==='tgt'?0:type==='CV'?cs.speed:TGTKN[type],aa:side==='tgt'?null:tgtAA(type,cv),cvm:type==='CV'?cv:null,csm:type==='CV'?cs:null}; }
@@ -6018,18 +6030,55 @@ function tgtWhere(T,c,side){ const f=(c.x0+c.x1)/2/T.L; return `${f<.3?'forward'
 function tgtNote(T,s){ T.log.unshift({t:TR.t,s}); if(T.log.length>12) T.log.pop(); trLog(`${T.name}: ${s}`); }
 // Where along her a compartment is, on the chart (km).
 function tgtPt(T,c){ const [hx,hy]=hdgV(T.hdg), u=T.L/2-(c.x0+c.x1)/2; return {x:T.x+hx*u/1000,y:T.y+hy*u/1000}; }
-// A secondary explosion: petrol vapour from the aviation fuel tanks, or bombs, torpedoes and fuelled aircraft in a burning hangar,
-// or ready-use ammunition. It does not sink her outright as a magazine does, but it tears holes, spreads fire and wrecks the hangar.
-function tgtSecondary(T,c,kind,why){ const R=TR, t=R.t, p=tgtPt(T,c), big=kind==='avgas';
-  R.fx.push({kind:'sec',x:p.x,y:p.y,t,size:big?2.2:1.3}); c.secN=(c.secN||0)+1;
-  dmgSet(c,1); tgtMark(T,{k:'bomb',x:(c.x0+c.x1)/2,v:0,s:big?11:7,cv:!!T.spec.cv});
-  if(big){ c.fire=1; c.ufire=Math.max(c.ufire,.8); c.hp+=12; c.hs+=12; c.hitT=t; for(const j of [-2,-1,1,2]){ const q=T.comps[c.i+j]; if(q){ q.fire=Math.max(q.fire,Math.abs(j)>1?.3:.6); q.ufire=Math.max(q.ufire,.4); q.hitT=t; } } if(T.spec.cv) T.deckHoles=(T.deckHoles||0)+2; }
+// How much of her aviation fuel a carrier has left (a target carrier at anchor has full tanks), and how readily the tanks explode: none
+// once they are empty, less as they empty, and much less in saddle tanks, where sea water takes the place of the petrol as it is used, so
+// there is no room for vapour to gather.
+function avgasF(T){ const C=T.cvC; if(!C) return 1; const cap=C.cs.avgasM3*1000; return cap>0?clamp((TR.cur===C?TR.avgas:C.avgas)/cap,0,1):0; }
+const avSaddle=T=>(T.cvm||{}).avgas==='saddle';
+function avRisk(T){ const f=avgasF(T); return f<.01?0:avSaddle(T)?.4*(.3+.7*f):.5+.5*f; }
+// A magazine that has been flooded, by her crew or by the sea, cannot go up.
+const magLive=c=>!c.mflood&&(c.fp+c.fs)/c.cap<.6;
+// The point on the chart (km) u metres forward of her middle and v metres to starboard.
+function shipPt(T,u,v){ const [hx,hy]=hdgV(T.hdg); return {x:T.x+(hx*u+hy*v)/1000,y:T.y+(hy*u-hx*v)/1000}; }
+// A secondary explosion below decks: petrol vapour from the aviation fuel tanks, or bombs, torpedoes and fuelled aircraft in a burning
+// hangar, or ready-use ammunition (o.sub 'stores'). It does not sink her outright as a magazine does, but it tears holes, spreads fire and
+// wrecks the hangar. o.lo: the tanks are on the lower decks, so it opens the decks above them but not her side below the waterline.
+function tgtSecondary(T,c,kind,why,o={}){ const R=TR, t=R.t, big=kind==='avgas', sub=big?'avgas':o.sub||'hangar', cvd=T.spec.cv?(T.cvm||TR.cv):null;
+  const x=c.x0+(c.x1-c.x0)*(.15+.7*Math.random()), v=(Math.random()-.5)*(cvd?cvd.deckW:T.B)*.5, p=shipPt(T,T.L/2-x,v);
+  R.fx.push({kind:'sec',sub,x:p.x,y:p.y,t,size:big?2.2:1.3,tid:T.id,u:T.L/2-x,v}); if(big) c.avN=(c.avN||0)+1;
+  dmgSet(c,1); c.secMk=(c.secMk||0)+1; if(c.secMk<=(big?5:3)) tgtMark(T,{k:'sec',sub,x,v,s:big?13:sub==='stores'?6.5:8,lo:!!o.lo,c});
+  if(big){ c.fire=1; c.ufire=Math.max(c.ufire,o.lo?1:.8); if(!o.lo){ const A=12*(.4+.6*avgasF(T)); c.hp+=A; c.hs+=A; } c.hitT=t; for(const j of [-2,-1,1,2]){ const q=T.comps[c.i+j]; if(q){ q.fire=Math.max(q.fire,Math.abs(j)>1?.3:.6); q.ufire=Math.max(q.ufire,.4); q.hitT=t; } } if(T.spec.cv) T.deckHoles=(T.deckHoles||0)+2; }
   else { c.ufire=Math.min(1,c.ufire+.3); for(const j of [-1,1]){ const q=T.comps[c.i+j]; if(q) q.ufire=Math.max(q.ufire,T.spec.cv?({open:.55,closed:.6,box:.2}[(T.cvm||TR.cv).hside]??.55):.4); } if(T.spec.cv) T.deckHoles=(T.deckHoles||0)+1;
     // the aircraft in the hangar there are wrecked: most of them, so a hangar burns itself out once what is in it has gone off
     const H=hangarHere(T,c), C=T.cvC; if(C&&!C.gone&&H.ps.length){ const hp=H.ps.slice(); for(let k=0,n=Math.max(1,Math.ceil(hp.length*(.4+.4*Math.random())));k<n&&hp.length;k++){ const q=hp.splice(Math.floor(Math.random()*hp.length),1)[0]; q.state='lost'; q.lostKind='fire'; q.rearm=0; C.stats.lost++; } }
     else if(T.hload&&H.k>=0) T.hload[H.k]=Math.max(0,T.hload[H.k]-Math.ceil(T.hload[H.k]*(.4+.4*Math.random()))); }
   c.secT=t;
   tgtNote(T,why); }
+// Explosions on the flight deck: the bombs, torpedoes and petrol of aircraft parked there. In the open air the blast goes up and out: it
+// does not go through the deck or down into the ship, but it sweeps the deck, wrecks the aircraft round it and may set those off in turn,
+// one after another. What is left is a fire on the deck, scorching and wreckage. A wooden deck can burn through to the hangar.
+const DECKX={p:.3,through:.15,fire:.008};
+const deckRisk=p=>p.hurt?.1:planeRisk(p);   // one hit and drained for repairs has little left in it
+function deckFire(T,x,k){ const c=tgtComp(T,x); c.dfire=Math.max(c.dfire||0,Math.min(1,k)); }
+function deckCook(T,q,delay){ const rk=deckRisk(q.p); if(Math.random()<DECKX.p*rk) (T.deckQ||(T.deckQ=[])).push({t:TR.t+delay*(.15+Math.random()),x:q.x,y:q.y,big:rk>=1}); }
+function deckBlast(T,q){ const C=T.cvC, R0=TR; if(!C||C.gone) return; let lost=0, hurt=0; const t=R0.t;
+  withC(C,()=>{ const R=TR, cv=R.cv, ds=deckStart(cv), kill=q.big?7:3.5, harm=q.big?15:8, p=shipPt(T,T.L/2-(q.x+ds),-q.y);
+    R.fx.push({kind:'sec',sub:'deck',x:p.x,y:p.y,t,size:q.big?1.1:.7,tid:T.id,u:T.L/2-(q.x+ds),v:-q.y});
+    tgtMark(T,{k:'dsec',x:q.x+ds,v:-q.y,s:q.big?7:4.5}); deckFire(T,q.x+ds,(tgtComp(T,q.x+ds).dfire||0)+.2);
+    for(const o of deckPlaneSpots()){ const d=Math.hypot(o.x-q.x,o.y-q.y)-o.r;
+      if(d<kill){ deckCook(T,o,18); deckPlaneLose(o.p,'fire'); lost++; }
+      else if(d<harm&&Math.random()<.7*(1-d/harm)){ const a=o.p; if(!a.hurt){ a.hurt=true; hurt++; } a.armed=false; a.rearm=Math.max(a.rearm||0,t+1800+Math.random()*2400); } } });
+  if(q.big) tgtAAHit(T,{kg:60},'near'); if(T.dc) T.crewLoss=Math.min(.6,(T.crewLoss||0)+(q.big?.006:.002));
+  const K=T.deckCk||(T.deckCk={n:0,lost:0,hurt:0}); if(!K.n) tgtNote(T,'Aircraft parked on her flight deck are exploding.'); K.n++; K.lost+=lost; K.hurt+=hurt;
+  const c=tgtComp(T,q.x+deckStart(C.cv)); if(T.fd<25&&q.big&&Math.random()<DECKX.through&&c.ufire<.35){ c.ufire=.35; tgtNote(T,'The fire on deck has burnt through into the hangar.'); } }
+// Each second: aircraft that have caught fire go off, and the fires on deck set light to others near them until they are put out.
+function deckBurn(T,dt){ const C=T.cvC, t=TR.t; if(!C||C.gone) return;
+  if(T.deckQ&&T.deckQ.length){ const now=T.deckQ.filter(q=>q.t<=t); if(now.length){ T.deckQ=T.deckQ.filter(q=>q.t>t); for(const q of now) deckBlast(T,q); } }
+  else if(T.deckCk&&T.deckCk.n&&!T.comps.some(c=>c.dfire>.25)){ const K=T.deckCk; T.deckCk=null; if(K.n>1||K.lost) tgtNote(T,`${K.n} explosion${K.n>1?'s':''} among the aircraft on deck${K.lost?`: ${K.lost} more wrecked`:''}${K.hurt?`${K.lost?',':':'} ${K.hurt} damaged`:''}.`); }
+  let any=false; for(const c of T.comps) if(c.dfire>0){ any=any||c.dfire>.25; c.dfire=Math.max(0,c.dfire-(.0014+(T.dc?.0022*(.4+.6*(T.elec??1))*(1-(T.crewLoss||0)):0))*dt); }
+  if(!any||t<(T.dckT||0)) return; T.dckT=t+5; let lost=0;
+  withC(C,()=>{ const ds=deckStart(C.cv); for(const q of deckPlaneSpots()){ const c=tgtComp(T,q.x+ds); if(!(c.dfire>.25)||deckRisk(q.p)<.3||Math.random()>DECKX.fire*c.dfire*5) continue; deckCook(T,q,12); deckPlaneLose(q.p,'fire'); deckFire(T,q.x+ds,c.dfire+.12); lost++; } });
+  if(lost){ const K=T.deckCk||(T.deckCk={n:0,lost:0,hurt:0}); K.lost+=lost; trLog(`${lost} aircraft on ${T.name}'s deck burnt.`,true); } }
 // What is in a carrier's hangar over a compartment, and how much of it will burn or go off. Aircraft are shared out along the hangar.
 // One being refuelled and rearmed counts most, with fuel hoses out and bombs and torpedoes on trolleys beside it, as the Japanese
 // carriers were caught at Midway; one fuelled and armed counts 1 (a fighter, with only its guns, .6); one landed and not yet refuelled .08.
@@ -6050,8 +6099,9 @@ function tgtAAHit(T,w,where){ const A=T.aa; if(!A) return ''; if(!T.aa0) T.aa0={
   const dh=Math.min(A.h,T.aa0.h*fh), dl=Math.min(A.l,T.aa0.l*fl); A.h=Math.max(0,A.h-dh); A.l=Math.max(0,A.l-dl);
   const n=Math.round(dh+dl); return n>=1?` ${where==='near'?'Splinters put':'It wrecked'} ${n===1?'an anti-aircraft gun':`${n} anti-aircraft guns`} out of action.`:''; }
 // A mark for the 3D ship: k bomb (a hole in the deck, v metres to starboard of the centreline), torp or col (a hole in her side at
-// the waterline, on side v), s its size in metres; x from the bow.
-function tgtMark(T,m){ (T.marks||(T.marks=[])).push(Object.assign({t:TR.t},m)); if(T.marks.length>40) T.marks.shift(); }
+// the waterline, on side v), sec (an explosion from inside: sub says what went off), dsec (one on the flight deck), up (a bomb on the
+// upperworks), s its size in metres; x from the bow.
+function tgtMark(T,m){ (T.marks||(T.marks=[])).push(Object.assign({t:TR.t},m)); if(T.marks.length>70) T.marks.shift(); }
 // A bomb on a carrier's flight deck: the lifts, the catapults and the aircraft on deck. onTop: it burst on the deck (an armoured deck
 // kept it out), rather than going through and bursting in the hangar below.
 // Lifts. Each lift takes damage by the size of the bomb and where it burst: on the platform itself (worst when the bomb goes through it
@@ -6081,15 +6131,15 @@ function deckPlanesHit(T,w,how){ const C=T.cvC; if(!C||C.gone) return 0; let los
     const kill=how==='top'?7.5*sz:how==='through'?3.5*sz:how==='near'?0:0, harm=how==='top'?16*sz:how==='through'?7*sz:how==='near'?9*sz:0;
     const onDeck=deckPlaneSpots(); const gone=[];
     for(const q of onDeck){ const d=Math.hypot(q.x-bx,q.y-by)-q.r; if(how==='near'&&Math.abs(q.y)<cv.deckW/2-6) continue;
-      if(d<kill||(d<kill*1.5&&Math.random()<.5)){ gone.push(q.p); if(q.p.armed) fire++; }
+      if(d<kill||(d<kill*1.5&&Math.random()<.5)){ gone.push(q.p); if(deckRisk(q.p)>=.3) fire++; }
       else if(d<harm&&Math.random()<(how==='near'?.35:.8)*(1-d/harm)){ const p=q.p; if(!p.hurt){ p.hurt=true; hurt++; } p.armed=false; p.rearm=Math.max(p.rearm||0,t+1800+Math.random()*2400); } }
     // burning wrecks set fire to fuelled aircraft beside them
-    for(let k=0;k<gone.length;k++){ const a=onDeck.find(q=>q.p===gone[k]); if(!a||!a.p.armed) continue;
-      for(const q of onDeck) if(!gone.includes(q.p)&&q.p.armed&&Math.hypot(q.x-a.x,q.y-a.y)<(q.r+a.r)*.55+1.5&&Math.random()<.2) gone.push(q.p); }
-    for(const p of gone){ deckPlaneLose(p,'bomb'); lost++; }
+    for(let k=0;k<gone.length;k++){ const a=onDeck.find(q=>q.p===gone[k]); if(!a||deckRisk(a.p)<.3) continue;
+      for(const q of onDeck) if(!gone.includes(q.p)&&deckRisk(q.p)>=.3&&Math.hypot(q.x-a.x,q.y-a.y)<(q.r+a.r)*.55+1.5&&Math.random()<.2) gone.push(q.p); }
+    for(const p of gone){ const a=onDeck.find(q=>q.p===p); if(a) deckCook(T,a,25); deckPlaneLose(p,'bomb'); lost++; }
     if(lost) trLog(`${lost} aircraft on ${R.name}'s deck wrecked by the ${how==='near'?'near miss':'bomb'}${hurt?`, ${hurt} more damaged`:''}.`,true); else if(hurt) trLog(`${hurt} aircraft on ${R.name}'s deck damaged by splinters.`,true); });
   if(lost||hurt) tgtNote(T,`${lost?`${lost} aircraft on deck wrecked`:''}${lost&&hurt?', ':''}${hurt?`${hurt} damaged`:''}${fire?': burning petrol spreads across the deck':''}.`);
-  if(fire){ const c=tgtComp(T,w.x); c.ufire=Math.max(c.ufire,Math.min(1,.3+.12*fire)); }
+  if(fire) deckFire(T,w.x,.3+.12*fire);   // on the deck, not in the hangar
   return lost; }
 // Where each aircraft on the deck is: deck metres from the forward end of the flight deck, across it starboard negative, and its size.
 function deckPlaneSpots(){ const R=TR, cv=R.cv, out=[], port=cv.iside==='port';
@@ -6111,8 +6161,8 @@ function deckSlide(T,dt){ const C=T.cvC; if(!C||C.gone) return; const a=Math.abs
 function liftRepair(T){ const C=T.cvC; if(!C||T.status!=='afloat') return; const t=TR.t;
   C.lifts.forEach((L,i)=>{ if(L.broken&&!L.wrecked&&L.fixAt&&t>=L.fixAt&&T.dc!==false){ L.broken=false; L.fixAt=null; L.dmg=Math.min(L.dmg,LIFTK.out*.5); tgtNote(T,`Lift ${i+1} repaired and working again.`); } }); }
 // A magazine going up breaks her in two at the magazine, and both halves go down.
-function tgtBlow(T,why,c){ T.status='blown'; T.sinkT=0; T.blowT=TR.t; T.blowSide=Math.random()<.5?-1:1; T.blowX=c?(c.x0+c.x1)/2:T.L*.3; tgtNote(T,`${why}. She blew up and broke in two.`); const p=c?tgtPt(T,c):T, mf=T.blowX/T.L;
-  TR.fx.push({kind:'boom',x:p.x,y:p.y,t:TR.t,size:T.L*.6,tid:T.id,L:T.L,B:T.B,D:T.D,low:!c||c.kind==='mag'||c.kind==='avgas',tur:!T.spec.cv&&(T.spec.tur||[]).some(([f])=>Math.abs(f-mf)<.08)}); }
+function tgtBlow(T,why,c,hi){ T.status='blown'; T.sinkT=0; T.blowT=TR.t; T.blowSide=Math.random()<.5?-1:1; T.blowX=c?(c.x0+c.x1)/2:T.L*.3; tgtNote(T,`${why}. She blew up and broke in two.`); const p=c?tgtPt(T,c):T, mf=T.blowX/T.L;
+  TR.fx.push({kind:'boom',x:p.x,y:p.y,t:TR.t,size:T.L*.6,tid:T.id,L:T.L,B:T.B,D:T.D,low:!hi&&(!c||c.kind==='mag'||c.kind==='avgas'),tur:!T.spec.cv&&(T.spec.tur||[]).some(([f])=>Math.abs(f-mf)<.08)}); }
 // Consumed by fire, ship abandoned: she is left to burn, dead in the water, blackened. Every space in her soon burns, and a fire goes out only
 // when the sea reaches it. Water keeps coming in through her holes, and she settles slowly besides, going down in a few hours; if her
 // holes fill her first, she goes down at the usual speed.
@@ -6139,24 +6189,26 @@ function tgtHit(T,w){ if(T.status==='sunk') return;
     const fa=(c.x0+c.x1)/2/T.L; if(ex>0&&fa>.78){ if(!T.rudder&&Math.random()<.35){ T.rudder=(Math.random()<.5?-1:1)*(12+Math.random()*18); T.rudderT=t; tgtNote(T,`The torpedo aft has jammed her rudder ${f0(Math.abs(T.rudder))}° to ${T.rudder>0?'starboard':'port'}: she is circling.`); }
       const P=tgtPower(T); if(P.left>0&&Math.random()<.45){ T.shaftsLost=(T.shaftsLost||0)+1; tgtNote(T,`A propeller shaft is wrecked: ${P.left-1} of ${P.n} left.`); tgtShaft(T,c,sd); } }
     if(ex>0&&(c.kind==='boiler'||c.kind==='engine')&&Math.random()<.3) c.fire=Math.max(c.fire,.3);
-    if(ex>0&&c.kind==='avgas'){ c.fire=Math.max(c.fire,.5); c.ufire=Math.max(c.ufire,.3); const p=tgtPt(T,c); TR.fx.push({kind:'sec',x:p.x,y:p.y,t,size:1.2}); }
-    if(ex>0&&c.kind==='mag'&&Math.random()<.12){ tgtBlow(T,`A torpedo ${where} set off the magazine`,c); return; }
+    if(ex>0&&c.kind==='avgas'&&avRisk(T)>0){ c.fire=Math.max(c.fire,avSaddle(T)?.3:.5); c.ufire=Math.max(c.ufire,avSaddle(T)?.15:.3); const p=shipPt(T,T.L/2-w.x,w.side*T.B*.4); TR.fx.push({kind:'sec',sub:'flash',x:p.x,y:p.y,t,size:1.2,tid:T.id,u:T.L/2-w.x,v:w.side*T.B*.4}); }
+    if(ex>0&&c.kind==='mag'&&magLive(c)&&Math.random()<.12){ tgtBlow(T,`A torpedo ${where} set off the magazine`,c); return; }
     s=ex>0?`Torpedo hit ${where}: about ${f0(A)} m² of her side torn open.`:`Torpedo hit ${where}: the torpedo protection held, with some flooding behind it.`; }
   else if(w.kind==='near'){ T.hits.near++; if(T.spec.cv&&w.d<12) deckPlanesHit(T,w,'near'); const A=w.kg/450*(w.d<5?1.1:.45)*(c.prot?Math.max(.25,1-(T.belt||0)/120):1); c[sd]+=A; if(c.kind==='boiler'||c.kind==='engine') dmgSet(c,(c.dmg||0)+.18*A); s=`Near miss ${where}${A>.3?': the blast sprung her plating':''}.`+(w.d<10?tgtAAHit(T,w,'near'):''); }
-  else { T.hits.bomb++; let below=false;
-    if(T.spec.cv){ const gun=tgtAAHit(T,w,Math.abs(w.v??0)>((T.cvm||TR.cv).deckW||T.B)*.35?'top':'deck'); if(w.pen<T.fd){ c.ufire=Math.max(c.ufire,.2); s=`Bomb burst on the armoured flight deck ${where}.`+gun; liftHit(T,w,true); deckPlanesHit(T,w,'top'); }
+  else { T.hits.bomb++; let below=false, up=false;   // up: it burst on the upperworks
+    if(T.spec.cv){ const gun=tgtAAHit(T,w,Math.abs(w.v??0)>((T.cvm||TR.cv).deckW||T.B)*.35?'top':'deck'); if(w.pen<T.fd){ deckFire(T,w.x,.2); s=`Bomb burst on the armoured flight deck ${where}.`+gun; liftHit(T,w,true); deckPlanesHit(T,w,'top'); }
       else { T.deckHoles=(T.deckHoles||0)+1; c.ufire=Math.max(c.ufire,.5+Math.random()*.35); const left=w.pen-T.fd; liftHit(T,w,false); deckPlanesHit(T,w,(w.ap??w.pen>=100)?'through':'top');
         if(left>(c.prot?T.deck:12)) below=true; else { s=`Bomb through the flight deck ${where}: it burst in the hangar and set it alight.`+gun;
           const H=hangarHere(T,c); if(H.w>.5&&Math.random()<Math.min(.85,.25*H.w*hangarK(T))) w.chain=H; } } }
-    else if(Math.random()<.3){ c.ufire=Math.max(c.ufire,BOMBFX.top+Math.random()*.3); tgtUpper(T,c,w,1); s=`Bomb hit the upperworks ${where}.`+tgtAAHit(T,w,'top'); }
+    else if(Math.random()<.3){ up=true; c.ufire=Math.max(c.ufire,BOMBFX.top+Math.random()*.3); tgtUpper(T,c,w,1); s=`Bomb hit the upperworks ${where}.`+tgtAAHit(T,w,'top'); }
     else { const arm=(c.prot?T.deck:Math.min(T.deck,16))*Math.max(BOMBFX.armMin,1-BOMBFX.armHit*(c.deckHit||0)); if(w.pen<arm){ c.deckHit=(c.deckHit||0)+w.kg/454; c.ufire=Math.max(c.ufire,BOMBFX.deck+Math.random()*.15); tgtUpper(T,c,w,.7);
         s=`Bomb burst on the ${arm>40?'armoured ':''}deck ${where} without getting through${c.deckHit>1.5?', tearing the deck up further':''}.`+tgtAAHit(T,w,'deck'); } else below=true; }
-    tgtMark(T,{k:'bomb',x:w.x,v:w.v??0,s:2.2+w.kg/160,cv:!!T.spec.cv,scorch:!(below||T.spec.cv&&w.pen>=T.fd)});   // a hole only where it went through; where it burst on top, a scorch
+    if(up) tgtMark(T,{k:'up',x:w.x,v:w.v??0,s:2.2+w.kg/160,c}); else tgtMark(T,{k:'bomb',x:w.x,v:w.v??0,s:2.2+w.kg/160,cv:!!T.spec.cv,scorch:!(below||T.spec.cv&&w.pen>=T.fd)});   // a hole only where it went through; where it burst on top, a scorch
     if(below){ const big=Math.sqrt(w.kg/450); c.fire=Math.max(c.fire,Math.min(1,(.35+Math.random()*.35)*big)); const thin=clamp((20-T.B)/10,0,1); if(Math.random()<.35+.6*thin){ const A=w.kg/700*(1+5*thin); c[sd]+=A; if(thin>.3) for(const j of [-1,1]){ const q=T.comps[c.i+j]; if(q){ q[sd]+=A*.5*thin; q.hitT=TR.t; } } }
       dmgSet(c,Math.min(1,(.5+Math.random()*.5)*big)); for(const j of [-1,1]){ const q=T.comps[c.i+j]; if(q){ dmgSet(q,Math.min(.7,.15*big*big)); if(w.kg>=700) q.fire=Math.max(q.fire,.3); } } if(T.dc) T.crewLoss=Math.min(.5,(T.crewLoss||0)+.04*Math.sqrt(w.kg/250));
-      if(c.kind==='mag'&&Math.random()<(w.pen>130?.35:.12)*Math.sqrt(w.kg/450)){ tgtBlow(T,`A bomb went down ${where} and set off the magazine`,c); return; }
-      if(c.kind==='avgas'&&Math.random()<.35){ tgtSecondary(T,c,'avgas',`A bomb burst among the aviation fuel tanks ${where}: a great explosion of petrol vapour.`); return; }
-      if((c.kind==='mag'||c.kind==='avgas')&&Math.random()<.5){ tgtSecondary(T,c,'ammo',`A bomb burst ${where}: ammunition and stores are going off.`); return; }
+      // what it burst among: the hold, or, where a magazine or tanks are on the lower decks above, more often those, which it reaches first
+      const lo=c.lo&&Math.random()<.6?c.lo:null, kind=lo||c.kind, at=lo?tgtWhere(T,{x0:c.x0,x1:c.x1,kind:lo},w.side)+' on the lower decks':where, live=lo?!c.loFl:magLive(c);
+      if(kind==='mag'&&live&&Math.random()<(w.pen>130?.35:.12)*Math.sqrt(w.kg/450)){ tgtBlow(T,`A bomb went down ${at} and set off the magazine`,c,!!lo); return; }
+      if(kind==='avgas'&&Math.random()<.35*avRisk(T)){ tgtSecondary(T,c,'avgas',`A bomb burst among the aviation fuel tanks ${at}: a great explosion of petrol vapour.`,{lo:!!lo}); return; }
+      if((kind==='mag'&&live&&Math.random()<.5)||(kind==='avgas'&&Math.random()<.5*avRisk(T))){ tgtSecondary(T,c,'ammo',kind==='mag'?`A bomb burst ${at}: ammunition and stores are going off.`:`A bomb burst ${at}: petrol and stores are going off.`,{sub:'stores'}); return; }
       s=`Bomb pierced the deck ${where} and burst below.`; } }
   tgtNote(T,s); radarHit(T,w);
   const ch=w.chain; w.chain=null; if(ch) tgtSecondary(T,c,'ammo',ch.rearm?'The bomb burst among aircraft being refuelled and rearmed: their bombs and torpedoes are going off.':'The bomb burst among fuelled and armed aircraft: they are exploding.'); }
@@ -6189,9 +6241,15 @@ function tgtSpread(T,dt){ const g=9.81, C=T.comps, n=C.length, dcK=T.dc?Math.max
 // A carrier's hangar fire: what burns in an empty hangar (paint, stores, the deck's wood), and how readily fire runs along it.
 const CVFIRE={base:1.3,spread0:.2,spreadW:.4};
 const SPREAD={base:.000004,dmg:.00005,open:.05,wash:.35,pocket:.3,dead:.4,deep:.75,cfMax:.75,coam:.5,tpsLeak:250,cfRate:2.5,bm:1,tpsK:45,shaft:1.5,tpsLo:.55,tpsVar:.6};
+// Fire by a magazine: a manned ship floods it (or turns on its sprinklers, on the lower decks) before it goes up, if there is time; one
+// nobody is left to flood may explode once it has been hot long enough. True if it did.
+function magFire(T,c,hot,dt,lo){ const t=TR.t, kT=lo?'lfT':'mfT', kH=lo?'lheat':'heat'; c[kT]=c[kT]??t;
+  if(T.dc&&t-c[kT]>45){ const k=lo?.05:.12; if(lo) c.loFl=true; else c.mflood=true; c.fp=Math.max(c.fp,c.cap*k); c.fs=Math.max(c.fs,c.cap*k); tgtNote(T,'Fire next to a magazine: it has been flooded.'); return false; }
+  if(hot>.85&&(T.status!=='burnt'||T.magGo)){ c[kH]=(c[kH]||0)+hot*dt; if(c[kH]>480&&Math.random()<.0008*dt*hot){ tgtBlow(T,'Fire reached a magazine',c,lo); return true; } }
+  return false; }
 function tgtStep(T,dt){ const t=TR.t;
   if(T.status==='sunk') return;
-  if(T.cvC&&T.status==='afloat'){ deckSlide(T,dt); liftRepair(T); }
+  if(T.cvC&&T.status==='afloat'){ deckSlide(T,dt); liftRepair(T); deckBurn(T,dt); }
   if(T.status!=='afloat'&&T.status!=='burnt'){ T.sinkT+=dt; const dur=T.status==='blown'?100:T.status==='capsizing'?200:T.flood>T.reserve*1.6?240:480; T.goneF=Math.min(1,T.sinkT/dur);
     if(T.goneF>=1){ T.status='sunk'; T.sunkT=t; tgtNote(T,`${T.spec.name} ${T.name} has gone down, ${mmss(t-T.born)} after ${T.side==='tgt'?'she was anchored':T.side==='blue'?'she put to sea':'she was placed'}.`); } return; }
   const g=9.81; let W=0, Ms=0, Mt=0, fsm=0, burning=0, leaks=0;
@@ -6223,14 +6281,15 @@ function tgtStep(T,dt){ const t=TR.t;
     if(Hc&&Hc.k>=0&&c.ufire>.7) for(const j of [-1,1]){ const q=T.comps[c.i+j]; if(q&&hSpan.includes(q)) q.ufire=Math.min(1,q.ufire+.002*hRun*clamp(CVFIRE.spread0+CVFIRE.spreadW*Hc.w,CVFIRE.spread0,1)*(c.ufire-.7)/.3*dt); }   // it runs along a hangar full of fuelled aircraft, and creeps along an empty one
     // a fire up on deck or in the upperworks burns what is there, not the fuel tanks below it (a carrier's is her hangar);
     // a target ship is a stripped hulk: away from her fuel tanks (and a hangar with aircraft in it), a fire burns what is left but does not become an inferno
-    for(const k of ['fire','ufire']){ if(c[k]<=0) continue; const fuel=k==='ufire'?(T.spec.cv?(CVFIRE.base+.5*(Hc?Hc.w:0))*(hRun<.5?.45:1):1):c.kind==='avgas'?3:c.kind==='fuel'?1.6:1, top=T.side!=='tgt'||fuel>=1.5?1:k==='ufire'&&T.spec.cv?.65:.8;
+    for(const k of ['fire','ufire']){ if(c[k]<=0) continue; const fuel=k==='ufire'?(T.spec.cv?(CVFIRE.base+.5*(Hc?Hc.w:0))*(hRun<.5?.45:1):1):c.kind==='avgas'||c.lo==='avgas'?1.3+1.7*Math.min(1,avgasF(T)*4):c.kind==='fuel'?1.6:1, top=T.side!=='tgt'||fuel>=1.5?1:k==='ufire'&&T.spec.cv?.65:.8;
       c[k]=clamp(Math.min(Math.max(c[k],top),c[k]+.0013*fuel*dt)-dcRate-(k==='fire'&&wet>.5?.05*dt:0),0,1); if(c[k]>top) c[k]=Math.max(top,c[k]-.002*dt); c['b'+k]=(c['b'+k]||0)+c[k]*dt; if(c['b'+k]>1100*fuel) c[k]=Math.max(0,c[k]-.004*dt);   // and once what will burn is gone, it dies down
       if(c[k]>.7&&Math.random()<.0006*dt*(T.side==='tgt'?.5:1)){ const q=T.comps[c.i+(Math.random()<.5?-1:1)]; if(q&&q[k]<.2){ q[k]=.25; } }
       if(k==='ufire'&&c.ufire>.8&&Math.random()<.001*dt) c.fire=Math.max(c.fire,.3); }
     const hot=Math.max(c.fire,T.comps[c.i-1]?T.comps[c.i-1].fire:0,T.comps[c.i+1]?T.comps[c.i+1].fire:0);
-    if(c.kind==='mag'&&!c.mflood&&hot>.45){ c.mfT=c.mfT??t; if(T.dc&&t-c.mfT>45){ c.mflood=true; c.fp=Math.max(c.fp,c.cap*.12); c.fs=Math.max(c.fs,c.cap*.12); tgtNote(T,'Fire next to a magazine: it has been flooded.'); }
-      else if(hot>.85&&(T.status!=='burnt'||T.magGo)){ c.heat=(c.heat||0)+hot*dt; if(c.heat>480&&Math.random()<.0008*dt*hot){ tgtBlow(T,'Fire reached a magazine',c); return; } } }
-    if(c.kind==='avgas'&&c.fire>.6&&(c.secN||0)<2&&Math.random()<.002*dt*({dc0:1,dc1:.6,dc2:.4}[(T.cvm||{}).dc]??1)) tgtSecondary(T,c,'avgas','Petrol vapour from the aviation fuel tanks exploded, tearing open the decks around them.');
+    if(c.kind==='mag'&&magLive(c)&&hot>.45&&magFire(T,c,hot,dt,false)) return;
+    if(c.lo==='mag'&&!c.loFl){ const h2=Math.max(hot,.9*c.ufire); if(h2>.45&&magFire(T,c,h2,dt,true)) return; }   // on the lower decks, right under a burning hangar
+    { const av=c.kind==='avgas'?c.fire:0, al=c.lo==='avgas'?Math.max(c.fire,.8*c.ufire):0, a=Math.max(av,al);
+      if(a>.6&&(c.avN||0)<2&&Math.random()<.002*dt*({dc0:1,dc1:.6,dc2:.4}[(T.cvm||{}).dc]??1)*avRisk(T)) tgtSecondary(T,c,'avgas','Petrol vapour from the aviation fuel tanks exploded, tearing open the decks around them.',{lo:al>av}); }
     // a carrier's burning hangar: armed and fuelled aircraft, bombs and torpedoes going off one after another, each blast spreading the
     // fire along the hangar, for as long as there is anything left there to go off
     if(T.spec.cv&&c.ufire>.45&&t-(c.secT??-1e9)>20){ const H=hangarHere(T,c);
@@ -6246,7 +6305,7 @@ function tgtStep(T,dt){ const t=TR.t;
   // makes her stable: so a ship with many big holes loses her stability and rolls over, however well she is floating
   let lostW=0; const capT=T.comps.reduce((s,c)=>s+c.cap,0); for(const c of T.comps) for(const [k,hk] of [['fp','hp'],['fs','hs']]) if(c[hk]>=2&&c[k]>=c.cap/2*.8) lostW+=c.cap/capT/2;
   T.lostW=lostW;
-  const Dp=T.disp+W, gm=T.GM-fsm/Dp-SPREAD.bm*lostW*T.B*T.B/(12*T.T)*.9; T.flood=W; T.gm=gm; T.sink=W/(T.L*T.B*.72*1.025); T.fires=T.comps.filter(c=>c.fire>.05||c.ufire>.05).length;
+  const Dp=T.disp+W, gm=T.GM-fsm/Dp-SPREAD.bm*lostW*T.B*T.B/(12*T.T)*.9; T.flood=W; T.gm=gm; T.sink=W/(T.L*T.B*.72*1.025); T.fires=T.comps.filter(c=>c.fire>.05||c.ufire>.05||c.dfire>.05).length;
   T.list=Math.atan2(Ms,Dp*Math.max(.05,gm))*180/Math.PI; T.trim=Math.atan2(Mt,Dp*1.1*T.L)*180/Math.PI;
   const burn=T.comps.reduce((s,c)=>s+Math.max(c.fire,c.ufire),0)/T.comps.length; T.burn=burn;
   if(T.status==='afloat'&&T.dc){ const past=1.6*burn+SPREAD.dead*(1-(T.pf??1))+1.2*W/T.reserve+.8*Math.abs(T.list)/T.cap+.6*(T.crewLoss||0),
@@ -6546,7 +6605,7 @@ const TSND={seen:new WeakSet(),
       this.set(n,.1*att(p.d,p.air?110:45)*Math.min(1,r*1.1)); });
     // what happened since the last frame
     let n=0; for(const f of R.fx){ if(this.seen.has(f)) continue; this.seen.add(f); if(R.t-f.t>2||n>=8) continue; const d=dist(f.x,f.y,f.alt||0);
-      const S2={flak:f.heavy?[.5,500,.35,320]:[.22,220,.07,1700],hit:[.9,700,1.3,260],col:[.8,500,1,300],sec:[.9,700,1.4,240],boom:[1.3,1400,2.8,170],splash:[.35,320,.7,900],near:[.55,450,.9,700],tsplash:[.4,160,.55,1300],crash:[.6,320,1,480]}[f.kind];
+      const S2={flak:f.heavy?[.5,500,.35,320]:[.22,220,.07,1700],hit:[.9,700,1.3,260],col:[.8,500,1,300],sec:{avgas:[1.25,1200,2.3,180],hangar:[1.05,900,1.8,210],stores:[1.05,900,1.7,220],deck:[.8,700,1.1,330]}[f.sub]||[.7,600,1,300],boom:[1.3,1400,2.8,170],splash:[.35,320,.7,900],near:[.55,450,.9,700],tsplash:[.4,160,.55,1300],crash:[.6,320,1,480]}[f.kind];
       if(!S2) continue; const v=S2[0]*att(d,S2[1]); if(v<.004) continue; SND.burst(Math.min(1,v),S2[2],S2[3]); n++; }
     let g=0; for(const q of (R.trc||[])){ if(this.seen.has(q)) continue; this.seen.add(q); if(R.t-q.t>1||g>=6||Math.random()<.4) continue; const v=.2*att(dist(q.x0,q.y0,q.a0),220); if(v<.004) continue; SND.burst(v,.05,2100); g++; } } };
 const TR3={follow:false}; let LOWMAT=null; const lowMat0=()=>LOWMAT||(LOWMAT=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.7,metalness:.15}));
@@ -6908,7 +6967,7 @@ function cloudLayer(wx){ const g=new THREE.PlaneGeometry(90000,90000,1,1); g.rot
         float a=smoothstep(th-.06,th+.14,n)*smoothstep(.0,.02,uCov); float d=length(vW-uCam); a*=1.0-smoothstep(uFar*.45,uFar,d);
         if(a<.01) discard; float lit=clamp((n-th)*3.0,0.0,1.0); vec3 c=mix(vec3(.66,.69,.72),vec3(.98,.98,.97),lit*.8+.2)*(1.0-uDark);
         c=mix(c,uHz,smoothstep(uFar*.2,uFar,d)); gl_FragColor=vec4(c,a*.95); }`});
-  const o=new THREE.Mesh(g,m); o.position.y=wx.base; o.renderOrder=5; o.frustumCulled=false; return o; }
+  const o=new THREE.Mesh(g,m); o.position.y=wx.base; o.renderOrder=-5; o.frustumCulled=false; return o; }   // drawn before smoke, fire and spray, which are all nearer than the sky (see tr3Frame)
 // Rain: streaks falling past the camera in a box that moves with it, slanted by the wind.
 function rainFall(wx){ const n=Math.round(2500+4500*wx.heavy), P=new Float32Array(n*6), E=new Float32Array(n*2);
   for(let i=0;i<n;i++){ const x=Math.random(), y=Math.random(), z=Math.random(); P.set([x,y,z,x,y,z],i*6); E.set([0,1],i*2); }
@@ -6919,7 +6978,8 @@ function rainFall(wx){ const n=Math.round(2500+4500*wx.heavy), P=new Float32Arra
     fragmentShader:'uniform float uOp; void main(){ gl_FragColor=vec4(.78,.8,.83,uOp); }'});
   const o=new THREE.LineSegments(g,m); o.frustumCulled=false; o.renderOrder=6; return o; }
 function tr3Build(){
-  const R=TR, cv=R.cv, cs=R.cs, L=cv.L; if(TR3.scene) disposeTree(TR3.scene); TR3.tg=null; TR3.bp=null; TR3.booms=[]; for(const f of (TR&&TR.fx)||[]) if(f.st) f.st=null;
+  const R=TR, cv=R.cv, cs=R.cs, L=cv.L; if(TR3.scene) disposeTree(TR3.scene); TR3.tg=null; TR3.bp=null; TR3.booms=[]; TR3.secM=null; TR3.dmgM=null;   // (disposeTree has freed what was in the old scene)
+   for(const f of (TR&&TR.fx)||[]) if(f.st) f.st=null;
   const wx=trWx(), C3=s=>new THREE.Color(s);
   wx.hz=C3('#cddbe4').lerp(C3('#aab2b8'),wx.cloud*.65).lerp(C3('#8b9398'),wx.rain?.4+.3*wx.heavy:0); wx.zen=C3('#2c69b3').lerp(C3('#8e979d'),wx.cloud*.8).lerp(C3('#697177'),wx.rain?.6:0);
   const sc=new THREE.Scene(), sky=wx.hz; sc.background=sky; sc.fog=new THREE.Fog(sky,wx.rain?120:2500,Math.min(16000,wx.vis*1000*.75+1500)); sc.environment=envFor(TR3.r);
@@ -7145,7 +7205,7 @@ function tr3Frame(){
   { const P=[], wp=new THREE.Vector3(); for(const rec of TR3.planes.values()){ if(!rec.o.visible||!(rec.rpmNow>.05)) continue; rec.o.getWorldPosition(wp); P.push({d:wp.distanceTo(cam.position),rpm:rec.rpmNow,jet:rec.jet,air:rec.air}); }
     try{ TSND.frame(cam.position,FE,FN,P); }catch(e){ console.error(e); } }
   { const [wx2,wy2]=hdgV(R.wind.from+180), ws=R.wind.kn*KN; if(TR3.sky) TR3.sky.position.copy(cam.position);
-    if(TR3.cloud){ const u=TR3.cloud.material.uniforms; TR3.cloud.position.x=cam.position.x; TR3.cloud.position.z=cam.position.z; u.uOrg.value.set(FE,-FN); u.uDrift.value.set(wx2*ws*.6*t,-wy2*ws*.6*t); u.uCam.value.copy(cam.position); }
+    if(TR3.cloud){ const u=TR3.cloud.material.uniforms; TR3.cloud.renderOrder=cam.position.y<TR3.wx.base?-5:5; /* from above the clouds, what is under them is drawn first instead */ TR3.cloud.position.x=cam.position.x; TR3.cloud.position.z=cam.position.z; u.uOrg.value.set(FE,-FN); u.uDrift.value.set(wx2*ws*.6*t,-wy2*ws*.6*t); u.uCam.value.copy(cam.position); }
     if(TR3.rain){ const u=TR3.rain.material.uniforms; u.uCam.value.copy(cam.position); u.uT.value=performance.now()/1000%1000; u.uW.value.set(wx2*ws*.5,-wy2*ws*.5); } }
   TR3.r.render(TR3.scene,cam); TR3.fails=0;
 }
@@ -7305,24 +7365,32 @@ function bigShipMesh(T){ const s=T.spec, lk=WARLOOK[T.type], ln=warLines(s,T.typ
 // Charring that spreads along her. Every lit surface of the ship is darkened by how far along her it is from a centre (a magazine's
 // break, or her worst fire): fully black within a radius that can grow, fading out over a length beyond it. The darkening is the same
 // as a burnt-out ship's always was. Done in the shader, so it can creep along her a little every frame.
+// Besides that, soot round each place she has been blown open or burnt: up to NBURN patches, each a centre and a radius in her own metres,
+// ragged at the edge, darkening whatever surface is there: decks, sides, bulkheads and all.
+const NBURN=28;
 function charPatch(m){ if(m.userData.charU&&m.userData.charU.uChar&&m.userData.charU.uChar.value.isVector4) return m.userData.charU;
-  const U={uRefInv:{value:new THREE.Matrix4()},uChar:{value:new THREE.Vector4(0,0,1,0)}}; m.userData.charU=U; const prev=m.onBeforeCompile;
+  const U={uRefInv:{value:new THREE.Matrix4()},uChar:{value:new THREE.Vector4(0,0,1,0)},uBurnN:{value:0},uBurn:{value:Array.from({length:NBURN},()=>new THREE.Vector4())}}; m.userData.charU=U; const prev=m.onBeforeCompile;
   m.onBeforeCompile=(sh,rd)=>{ if(prev) prev(sh,rd); Object.assign(sh.uniforms,U);
-    sh.vertexShader='uniform mat4 uRefInv;\nvarying float vShipX;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvShipX=(uRefInv*modelMatrix*vec4(transformed,1.0)).x;');
-    sh.fragmentShader='uniform vec4 uChar;\nvarying float vShipX;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{ float cd=abs(vShipX-uChar.x), ck=uChar.w*(1.0-smoothstep(uChar.y,uChar.y+uChar.z,cd)); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.21,.2,.19),ck); }'); };
-  m.customProgramCacheKey=()=>'char'+(prev?'+':''); m.needsUpdate=true; return U; }
+    sh.vertexShader='uniform mat4 uRefInv;\nvarying vec3 vShipP;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvShipP=(uRefInv*modelMatrix*vec4(transformed,1.0)).xyz;');
+    sh.fragmentShader='uniform vec4 uChar;\nuniform int uBurnN;\nuniform vec4 uBurn['+NBURN+'];\nvarying vec3 vShipP;\nfloat bnH(vec3 p){ return fract(sin(dot(p,vec3(12.99,78.23,37.72)))*43758.55); }\nfloat bnN(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(mix(bnH(i),bnH(i+vec3(1,0,0)),f.x),mix(bnH(i+vec3(0,1,0)),bnH(i+vec3(1,1,0)),f.x),f.y),mix(mix(bnH(i+vec3(0,0,1)),bnH(i+vec3(1,0,1)),f.x),mix(bnH(i+vec3(0,1,1)),bnH(i+vec3(1,1,1)),f.x),f.y),f.z); }\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{ float cd=abs(vShipP.x-uChar.x), ck=uChar.w*(1.0-smoothstep(uChar.y,uChar.y+uChar.z,cd)); if(uBurnN>0){ float nz=bnN(vShipP*.45)*.65+bnN(vShipP*1.3)*.35, bk=0.0; for(int i=0;i<'+NBURN+';i++){ if(i>=uBurnN) break; vec4 b=uBurn[i]; float d=distance(vShipP,b.xyz)/b.w; bk=max(bk,1.0-smoothstep(.35,1.0,d*(.65+.7*nz))); } ck=max(ck,bk*.96); } diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.21,.2,.19),ck); }'); };
+  m.customProgramCacheKey=()=>'char2'+(prev?'+':''); m.needsUpdate=true; return U; }
 function charPrep(g){ if(g.userData.charM) return g.userData.charM; const ms=[];
   g.traverse(o=>{ if(!(o.isMesh&&o.material)||o.userData.dmg) return; for(const m of [].concat(o.material)) if(m.isMeshStandardMaterial&&!ms.includes(m)) ms.push(m); });
   for(const m of ms) charPatch(m); g.userData.charM=ms; return ms; }
 const CHINV=new THREE.Matrix4();
-function charSet(g,cx,rad,fade,amt){ g.updateMatrixWorld(true); CHINV.copy(g.matrixWorld).invert(); for(const m of charPrep(g)){ const U=m.userData.charU; U.uRefInv.value.copy(CHINV); U.uChar.value.set(cx,rad,fade,amt); } }
+function charSet(g,cx,rad,fade,amt,burn){ g.updateMatrixWorld(true); CHINV.copy(g.matrixWorld).invert(); for(const m of charPrep(g)){ const U=m.userData.charU; U.uRefInv.value.copy(CHINV); U.uChar.value.set(cx,rad,fade,amt);
+    if(burn&&U.bVer!==burn.ver){ U.bVer=burn.ver; U.uBurnN.value=burn.length; burn.forEach((b,i)=>U.uBurn.value[i].copy(b)); } } }
+// A patch of soot on ship grp at x, y, z (her own metres), radius r. One close to another widens it; when there are too many the smallest gives way.
+function burnAdd(grp,x,y,z,r){ const L=grp.userData.burn||(grp.userData.burn=Object.assign([],{ver:0})), q=L.find(b=>Math.hypot(b.x-x,b.y-y,b.z-z)<Math.max(b.w,r)*.45); L.ver++;
+  if(q){ q.w=Math.min(Math.max(q.w,r)*1.12,Math.max(16,r)); return; }
+  if(L.length>=NBURN) L.splice(L.reduce((k,b,i)=>b.w<L[k].w?i:k,0),1); L.push(new THREE.Vector4(x,y,z,r)); }
 // How black she is now. Consumed by fire: from her worst fire outward, the whole ship over about five minutes. Blown up: heavily at
 // the break at once, fading over a quarter of her length either side, then creeping outward for as long as she floats.
 function charFrame(T,r,t){ let P=null;
   if(T.burntT!=null){ const b=t-T.burntT; P=[T.charX??0,T.L*1.2*clamp(b/300,0,1),T.L*.18,clamp(b/20,0,1)]; }
   if(T.blowT!=null){ const ab=t-T.blowT, Q=[T.L/2-(T.blowX??T.L*.3),T.L*.04+T.L*clamp((ab-3)/75,0,1),T.L*.25,clamp(ab/.6,0,1)]; if(!P||P[1]<Q[1]) P=Q; }
-  if(!P) return;
-  if(r.halves) for(const h of r.halves){ const body=h.children[0]; if(body) charSet(body,...P); } else charSet(r.inner,...P); }
+  const B=r.inner.userData.burn; if(!P&&!(B&&B.length)) return; if(!P) P=[0,-1e4,1,0];
+  if(r.halves) for(const h of r.halves){ const body=h.children[0]; if(body) charSet(body,...P,B); } else charSet(r.inner,...P,B); }
 // Burnt out: every surface of her blackened, once.
 const charMat=m=>{ if(!m||!m.color) return m; m=m.clone(); m.color.multiplyScalar(.22); if(m.vertexColors||m.map) m.color.setRGB(.2,.19,.18); return m; };   // a deck texture is darkened as a whole
 function tgt3Char(g){ if(g.userData.charred) return; g.userData.charred=true;
@@ -7369,6 +7437,11 @@ function dmgMats(){ if(TR3.dmgM) return TR3.dmgM; const o=document.createElement
 function tgt3Marks(T,grp){ if(!T.marks||!T.marks.length) return; const done=grp.userData.marks||(grp.userData.marks=new Set()), M=dmgMats();
   const yDeck=T.spec.cv?((T.csm||TR.cs).hFD-T.T):T.D-T.T, halfDeck=T.spec.cv?(T.cvm||TR.cv).deckW/2:T.B/2;
   for(const m of T.marks){ if(done.has(m)) continue; done.add(m); const x=T.L/2-m.x, seed=Math.floor(m.t*7+m.x*13)%233280+1;
+    if(m.k==='up'||m.k==='sec'&&!T.spec.cv){ markUp(T,grp,m,x,seed); continue; }
+    if(m.k==='dsec'){ markDeck(T,grp,m,x,seed); continue; }
+    if(m.k==='sec'){ const cv=T.cvm||TR.cv, cs=T.csm||TR.cs, ln=grp.userData.ln||(grp.userData.ln=cvLines(cv,cs));
+      const lay=(geo,sd,sx,sy,oy,off)=>{ const P=geo.attributes.position; for(let i=0;i<P.count;i++){ const X=x+P.getX(i)*sx, bx=clamp(T.L/2-X,0,T.L), Y=Math.min(oy+P.getY(i)*sy,Math.min(ln.top(bx),cs.hFD)-cs.T); P.setXYZ(i,X,Y,sd*(ln.b(bx,Y+cs.T)+off)); } P.needsUpdate=true; geo.computeVertexNormals(); geo.computeBoundingSphere(); return geo; };
+      markSec(T,grp,m,x,seed,lay); continue; }
     if(m.k==='bomb'){ const z=clamp(m.v,-halfDeck+m.s*.6,halfDeck-m.s*.6), y=(WARLOOK[T.type]&&!T.spec.cv?warLines(T.spec,T.type).deckY(m.x/T.L):yDeck)+.06;
       for(const [geo,mat,dy] of (m.scorch?[[new THREE.CircleGeometry(m.s*1.3,20),M.soot,.02]]:[[new THREE.CircleGeometry(m.s*1.6,20),M.soot,.02],[jagGeo(m.s*.75,seed+3),M.rim,.04],[jagGeo(m.s*.5,seed),M.hole,.06]])){ const o=new THREE.Mesh(geo,grp.userData.charred?charMat(mat):mat); o.rotation.x=-Math.PI/2; o.position.set(x,y+dy,z); grp.add(o); } }
     else if(m.k==='strafe'){   // a line of bullet holes along the path the aircraft actually flew over her
@@ -7383,6 +7456,85 @@ function tgt3Marks(T,grp){ if(!T.marks||!T.marks.length) return; const done=grp.
           if(Y<=ty) z=half(X,Y)+off; else { z=Math.max(0,half(X,ty)-(Y-ty))+off*.5; Y=ty+off; } P.setXYZ(i,X,Y,sd*z); } P.needsUpdate=true; geo.computeBoundingSphere(); return geo; };
       for(const [geo,mat,sx,sy,dy,dz] of [[new THREE.PlaneGeometry(m.s*2.4,m.s*2.4,18,18),M.soot,1.5,1.3,1.8,.06],[jagGeo(m.s*.7,seed+5),M.rim,1.5,.9,.45,.1],[jagGeo(m.s*.5,seed),M.hole,1.5,.85,.35,.14]]){
         const o=new THREE.Mesh(lay(geo,sx,sy,dy,dz),grp.userData.charred?charMat(mat):mat); grp.add(o); } } } }
+// The mark an explosion leaves is nothing like a bomb's neat hole. From inside, it heaves the deck up and tears it open: a long rent, the
+// plates round it peeled back and standing up, seams buckled for metres beyond, soot over everything, fire showing in the hole while it
+// burns, and her sides blown out where the blast found its way. On the flight deck it leaves a scorched patch and the wrecks of aircraft.
+const mRnd=seed=>{ let q=(Math.floor(Math.abs(seed)*1000)%233280)+11; for(let i=0;i<4;i++) q=(q*9301+49297)%233280; return ()=>(q=(q*9301+49297)%233280)/233280; };
+function secMats(){ if(TR3.secM) return TR3.secM; const o=document.createElement('canvas'), N=128; o.width=o.height=N; const g=o.getContext('2d'), rnd=mRnd(5.3);
+  for(let i=0;i<90;i++){ const a=rnd()*TAU, r=Math.pow(rnd(),.8)*N*.3, x=N/2+Math.cos(a)*r, y=N/2+Math.sin(a)*r, w=N*(.05+rnd()*.12), gr=g.createRadialGradient(x,y,0,x,y,w); gr.addColorStop(0,'rgba(14,11,9,.4)'); gr.addColorStop(1,'rgba(14,11,9,0)'); g.fillStyle=gr; g.fillRect(0,0,N,N); }
+  for(let i=0;i<26;i++){ const a=rnd()*TAU, r0=N*.2, r1=N*(.34+rnd()*.14); g.strokeStyle='rgba(14,11,9,.28)'; g.lineWidth=1.5+rnd()*4; g.beginPath(); g.moveTo(N/2+Math.cos(a)*r0,N/2+Math.sin(a)*r0); g.lineTo(N/2+Math.cos(a)*r1,N/2+Math.sin(a)*r1); g.stroke(); }   // streaks thrown outward
+  const po={polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2};
+  return TR3.secM={soot:new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(o),transparent:true,depthWrite:false,side:THREE.DoubleSide,...po}),plate:new THREE.MeshStandardMaterial({color:0x3b332b,roughness:.85,metalness:.35,side:THREE.DoubleSide,flatShading:true}),
+    wreck:new THREE.MeshStandardMaterial({color:0x1d1b19,roughness:.95,side:THREE.DoubleSide,flatShading:true}),glow:new THREE.MeshBasicMaterial({color:0xd8480c,transparent:true,opacity:.6,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,...po,polygonOffsetFactor:-3})}; }
+const triGeo=P=>{ const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.computeVertexNormals(); return g; };
+// Plates peeled up round a rent a by b (half-axes, along and across), standing up to h high.
+function peelGeo(a,b,n,h,rnd){ const P=[], at=(t,k,y)=>[Math.cos(t)*a*k,y,Math.sin(t)*b*k];
+  for(let i=0;i<n;i++){ const t=(i+rnd()*.5)/n*TAU, dt=TAU/n*(.3+.35*rnd()), H=h*(.35+.65*rnd()), k=.88+.2*rnd(), tw=(rnd()-.5)*dt;
+    const p0=at(t-dt/2,k,0), p1=at(t+dt/2,k,0), q0=at(t-dt*.42+tw,k+.1*H/Math.max(a,b),H*.65), q1=at(t+dt*.36+tw,k+.14*H/Math.max(a,b),H*.6), e=at(t+tw*1.6,k+(.45+.4*rnd())*H/Math.min(a,b)*.6,H*(.75+.35*rnd()));
+    P.push(...p0,...p1,...q0, ...p1,...q1,...q0, ...q0,...q1,...e); }
+  return triGeo(P); }
+// Buckled seams: long low tents of plating running out from the rent.
+function ridgeGeo(a,b,n,h,rnd){ const P=[]; for(let i=0;i<n;i++){ const t=(i+rnd()*.7)/n*TAU, c=Math.cos(t), z=Math.sin(t), r0=.95, r1=1.5+rnd()*.9, w=.35+rnd()*.5, H=h*(.4+.6*rnd()), nx=-z, nz=c;
+    const A=[c*a*r0,H,z*b*r0], E=[c*a*r1,.02,z*b*r1], L0=[A[0]+nx*w,.02,A[2]+nz*w], R0=[A[0]-nx*w,.02,A[2]-nz*w]; P.push(...A,...L0,...E, ...A,...E,...R0); }
+  return triGeo(P); }
+// Twisted wreckage: bent girders and torn sheet thrown about within r.
+function wreckGeo(r,n,len,h,rnd){ const P=[]; for(let i=0;i<n;i++){ const a=rnd()*TAU, q=Math.sqrt(rnd())*r, x=Math.cos(a)*q, z=Math.sin(a)*q, d=rnd()*TAU, l=len*(.35+.65*rnd()), w=.12+rnd()*(rnd()<.35?1.1:.25), y1=h*rnd(), ym=y1*.5+h*.25*rnd(), c=Math.cos(d), s2=Math.sin(d), bx=(rnd()-.5)*l*.4;
+    const p=(u,k,y)=>[x+c*u-s2*(k+bx*(u>0?u/l:0)),y,z+s2*u+c*(k+bx*(u>0?u/l:0))]; P.push(...p(-l/2,-w,.05),...p(-l/2,w,.05),...p(0,w,ym), ...p(-l/2,-w,.05),...p(0,w,ym),...p(0,-w,ym), ...p(0,-w,ym),...p(0,w,ym),...p(l/2,0,y1+.05)); }
+  return triGeo(P); }
+// A burnt-out aircraft on deck: half a wing, the tail and what is left of the fuselage, each lying askew.
+function burntPlaneGeo(s,rnd){ const P=[], quad=(a,b,c,d)=>P.push(...a,...b,...c,...a,...c,...d), th=rnd()*TAU, c=Math.cos(th), z=Math.sin(th), w=(x,y,q)=>[c*x-z*q,y,z*x+c*q], k=s*.8;
+  for(const sd of [-1,1]){ quad(w(-k*.8,.1,0),w(k*.6,.15,0),w(k*.5,.75,sd*.35),w(-k*.8,.5,sd*.25)); }   // the fuselage, broken-backed
+  const sd=rnd()<.5?-1:1; quad(w(k*.1,.25,sd*.4),w(k*.4,.25,sd*.4),w(k*.3,.9*rnd()+.1,sd*k*.75),w(0,.15,sd*k*.7)); quad(w(-k*.75,.3,-.1),w(-k*.5,.3,-.1),w(-k*.7,1.3,.1),w(-k*.9,1.1,.1));
+  return triGeo(P); }
+// The triangles of a ship's model in her own metres, for finding what stands where (one set for every ship of a type).
+const SHIPTRI=new Map();
+function shipTris(T,grp){ if(SHIPTRI.has(T.type)) return SHIPTRI.get(T.type); grp.updateMatrixWorld(true); const inv=new THREE.Matrix4().copy(grp.matrixWorld).invert(), A=[], M4=new THREE.Matrix4(), v=new THREE.Vector3();
+  grp.traverse(o=>{ if(!o.isMesh||o.userData.dmg||o.isInstancedMesh||!o.geometry.attributes.position) return; M4.multiplyMatrices(inv,o.matrixWorld); const p=o.geometry.attributes.position, ix=o.geometry.index, n=ix?ix.count:p.count; for(let i=0;i<n;i++){ v.fromBufferAttribute(p,ix?ix.getX(i):i).applyMatrix4(M4); A.push(v.x,v.y,v.z); } });
+  const F=new Float32Array(A); SHIPTRI.set(T.type,F); return F; }
+// How high the highest thing stands at x, z.
+function topAt(F,x,z){ let best=-1e9; for(let i=0;i<F.length;i+=9){ const x0=F[i], z0=F[i+2], x1=F[i+3], z1=F[i+5], x2=F[i+6], z2=F[i+8]; if((x0<x&&x1<x&&x2<x)||(x0>x&&x1>x&&x2>x)||(z0<z&&z1<z&&z2<z)||(z0>z&&z1>z&&z2>z)) continue;
+    const d=(z1-z2)*(x0-x2)+(x2-x1)*(z0-z2); if(Math.abs(d)<1e-6) continue; const a=((z1-z2)*(x-x2)+(x2-x1)*(z-z2))/d, b=((z2-z0)*(x-x2)+(x0-x2)*(z-z2))/d; if(a<0||b<0||a+b>1) continue; const y=a*F[i+1]+b*F[i+4]+(1-a-b)*F[i+7]; if(y>best) best=y; }
+  return best; }
+const dmgAdd=(grp,geo,mat,x,y,z,ry)=>{ const o=new THREE.Mesh(geo,mat); o.position.set(x,y,z); if(ry) o.rotation.y=ry; o.userData.dmg=true; o.castShadow=false; o.receiveShadow=false; grp.add(o); return o; };
+// A ragged patch of soot lying on a flat deck, 2a by 2b, kept within the deck's edges at z ±hd.
+function sootPatch(grp,mat,x,y,z,a,b,hd,ry){ const g=new THREE.PlaneGeometry(a*2,b*2,10,10); g.rotateX(-Math.PI/2); g.rotateY(ry||0); const p=g.attributes.position; for(let i=0;i<p.count;i++) p.setZ(i,clamp(p.getZ(i)+z,-hd,hd)-z); return dmgAdd(grp,g,mat,x,y,z); }
+// The same ragged hole in rings, to lie close on a curved side.
+function jagFine(r,seed){ const n=20, K=6, P=[0,0,0], I=[]; let q=seed||1; const rnd=()=>(q=(q*9301+49297)%233280)/233280, R=Array.from({length:n},()=>r*(.62+.38*rnd()));
+  for(let k=1;k<=K;k++) for(let i=0;i<n;i++){ const a=i/n*TAU; P.push(Math.cos(a)*R[i]*k/K,Math.sin(a)*R[i]*k/K,0); }
+  for(let i=0;i<n;i++){ const j=(i+1)%n; I.push(0,1+i,1+j); for(let k=0;k<K-1;k++){ const a=1+k*n+i, b=1+k*n+j; I.push(a,a+n,b+n,a,b+n,b); } }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setIndex(I); return g; }
+const flatHole=(a,b,seed)=>{ const g=jagGeo(1,seed); g.rotateX(-Math.PI/2); g.scale(a,1,b); return g; };
+function glowAdd(T,grp,m,a,b,x,y,z,ry,seed){ const c=m.c||tgtComp(T,m.x), o=dmgAdd(grp,flatHole(a,b,seed),secMats().glow.clone(),x,y,z,ry); o.material.opacity=0; (grp.userData.glows||(grp.userData.glows=[])).push({o,c}); }
+// The fire inside shows in the holes as long as it burns.
+function glowFrame(grp,t){ const L=grp.userData.glows; if(!L) return; for(const q of L){ const k=clamp((Math.max(q.c.fire,q.c.ufire)-.15)*1.6,0,1); q.o.visible=k>.02; if(q.o.visible) q.o.material.opacity=k*(.4+.2*Math.sin(t*7+q.o.position.x)+.15*Math.sin(t*19+q.o.position.z)); } }
+function markSec(T,grp,m,x,seed,lay){ const M=secMats(), D=dmgMats(), rnd=mRnd(m.t*3.1+m.x*7.7+m.v), cv=T.cvm||TR.cv, cs=T.csm||TR.cs, big=m.sub==='avgas', y=cs.hFD-cs.T+.06, hd=cv.deckW/2, steel=T.fd>0, s=m.s*(steel&&!big?.75:1);
+  let z=clamp(m.v,-hd+s*.6,hd-s*.6); const B=islBand(cv), xd=m.x-deckStart(cv); if(B&&xd>B.x0-s&&xd<B.x1+s&&z*B.side>B.inner-s*.75) z=B.side*(B.inner-s*.75);   // clear of the island
+  const a=s*(big?1.05:.95), b=s*(big?.6:.45), ry=(rnd()-.5)*(big?.4:.9);
+  sootPatch(grp,M.soot,x,y+.02,z,s*2.5,s*1.7,hd-.1,ry);
+  dmgAdd(grp,ridgeGeo(a,b,big?12:8,s*.11,rnd),M.plate,x,y,z,ry); dmgAdd(grp,flatHole(a,b,seed),D.hole,x,y+.06,z,ry); glowAdd(T,grp,m,a*.8,b*.8,x,y+.09,z,ry,seed+9);
+  dmgAdd(grp,peelGeo(a,b,big?20:13,s*(big?.42:.36),rnd),M.plate,x,y+.02,z,ry); dmgAdd(grp,wreckGeo(s*1.5,big?16:8,s*.35,s*.12,rnd),M.wreck,x,y+.05,z);
+  burnAdd(grp,x,y,z,s*1.5);
+  // her sides: an explosion in an enclosed hangar blows the plating out on the side it is nearer, and through an open one it blackens the
+  // sides as it vents (an armoured box holds it in); petrol tears both sides open from the waterline up
+  const hy=cv.D+(cs.hFD-cv.D)*.5-cs.T;
+  if(m.sub==='hangar'&&cv.hside!=='box') for(const sd of [z>=0?1:-1,rnd()<.45?(z>=0?-1:1):0]){ if(!sd) continue; burnAdd(grp,x,hy,sd*cv.B/2,s*1.25);
+      if(cv.hside==='closed') for(const [geo,mat,sx,sy,dz] of [[jagFine(s*.5,seed+5+sd),D.rim,1.25,.6,.1],[jagFine(s*.42,seed+sd),D.hole,1.2,.55,.2]]) dmgAdd(grp,lay(geo,sd,sx,sy,hy,dz),mat,0,0,0); }
+  if(big) for(const sd of [-1,1]){ burnAdd(grp,x,hy-1,sd*cv.B/2,s*1.1); const oy=m.lo?hy-1.5:1.2, k=m.lo?.75:1;
+      for(const [geo,mat,sx,sy,dz] of [[jagFine(s*.6*k,seed+5+sd),D.rim,1.2,.95,.1],[jagFine(s*.5*k,seed+sd),D.hole,1.2,.9,.22]]) dmgAdd(grp,lay(geo,sd,sx,sy,oy,dz),mat,0,0,0); } }
+// An explosion among aircraft on the flight deck: scorching and their wrecks, no hole.
+function markDeck(T,grp,m,x,seed){ const M=secMats(), rnd=mRnd(m.t*5.3+m.x*3.1+m.v), cv=T.cvm||TR.cv, cs=T.csm||TR.cs, y=cs.hFD-cs.T+.06, hd=cv.deckW/2, z=clamp(m.v,-hd+2,hd-2);
+  sootPatch(grp,M.soot,x,y+.02,z,m.s*1.9,m.s*1.6,hd-.1,rnd()*TAU); sootPatch(grp,M.soot,x,y+.03,z,m.s*1.1,m.s,hd-.1,rnd()*TAU); burnAdd(grp,x,y,z,m.s*1.2);
+  if(rnd()<.75) dmgAdd(grp,burntPlaneGeo(m.s*.75,rnd),M.wreck,x,y+.05,z); const g=wreckGeo(m.s*.8,7,1.6,.5,rnd), p=g.attributes.position; for(let i=0;i<p.count;i++) p.setZ(i,clamp(p.getZ(i)+z,-hd+.2,hd-.2)-z); dmgAdd(grp,g,M.wreck,x,y+.04,z); }
+// A bomb on the upperworks (or an explosion under the deck of a ship that is not a carrier): what stands there is torn open and burnt. It
+// looks for the structure nearest to where it fell.
+function markUp(T,grp,m,x,seed){ const M=secMats(), D=dmgMats(), rnd=mRnd(m.t*2.7+m.x*5.9+m.v), F=shipTris(T,grp), dk=X=>WARLOOK[T.type]?warLines(T.spec,T.type).deckY(clamp((T.L/2-X)/T.L,0,1)):T.D-T.T;
+  let P=null, best=1e9; if(m.k==='up') for(const dx of [0,4,-4,9,-9,15,-15,22,-22,30,-30]) for(const k of [1,.65,.35,0]){ const X=clamp(x+dx,-T.L*.46,T.L*.46), Z=m.v*k, d=Math.abs(dx)+Math.abs(m.v)*(1-k)*.8; if(d>=best) continue; const h=topAt(F,X,Z); if(h>dk(X)+1.6&&h<dk(X)+T.D*2.2){ best=d; P=[X,h,Z]; } }
+  if(!P){ const hw=hullHalf(T,x), Z=clamp(m.v,-hw*.7,hw*.7); P=[x,Math.max(topAt(F,x,Z),dk(x)),Z]; }
+  const [X,h,Z]=P, s=m.s*(m.k==='sec'?.8:1), ry=rnd()*TAU, up=h>dk(X)+1.6; m.y=h; const br=Math.min(s*1.9,T.B*.5); burnAdd(grp,X,h-.6,Z,br); burnAdd(grp,X,(h+dk(X))/2,Z,br*.8);
+  if(m.c) m.c.fsy=Math.max(0,h-(T.D-T.T));
+  const a=s*(up?.42:.7), b=s*(up?.32:.45); dmgAdd(grp,flatHole(a,b,seed),D.hole,X,h+.06,Z,ry); glowAdd(T,grp,m,a*.8,b*.8,X,h+.09,Z,ry,seed+9);
+  dmgAdd(grp,peelGeo(a,b,11,s*.4,rnd),M.plate,X,h+.02,Z,ry); dmgAdd(grp,wreckGeo(a*1.5,12,s*.75,s*.5,rnd),M.wreck,X,h,Z);
+  if(up) for(let k=0;k<2;k++){ const o=dmgAdd(grp,wreckGeo(s*.5,6,s*.7,s*.2,rnd),M.wreck,X+(rnd()-.5)*s*2,0,Z+(rnd()-.5)*s*2); const yy=Math.max(dk(o.position.x),topAt(F,o.position.x,o.position.z)); if(yy>h+1.5) grp.remove(o); else o.position.y=yy+.03; } }   // torn off, lying on whatever is below
 // A pool of sprites, handed out each frame and hidden when not used.
 function sprPool(n,mk){ const a=[]; for(let i=0;i<n;i++){ const s=mk(); s.visible=false; TR3.scene.add(s); a.push(s); } a.k=0; return a; }
 const sprTake=a=>{ const s=a[a.k++]; if(s) s.visible=true; return s; };
@@ -7493,6 +7645,28 @@ function tgt3CutFrame(T,r,t){ const a=t-(T.blowT??t); if(!r.cuts) return; const 
   for(const m of r.cuts){ const c=m.material.color; if(u<.5) c.setRGB(1*fl,(.48-.6*u)*fl,(.16-.2*u)*fl); else c.setRGB(.7*(1-(u-.5)*1.6)+.08,.08,.05); }
   if(a<75) for(const h of r.halves){ for(const [yy,zz] of [[.3,-.3],[.6,0],[.95,.3],[.95,-.25],[.3,.32]]){ const p=new THREE.Vector3(1.5,(T.D-T.T)*yy,zz*T.B+Math.sin(t*2+yy*9)*.06*T.B); h.localToWorld(p); if(p.y<0) continue; const s=sprTake(TR3.fir); if(!s) continue; s.position.copy(p); const q=(10+T.B*.8)*(1-u*.55)*(.8+.4*Math.random()); s.scale.set(q,q*1.5,1); s.material.opacity=.8; }
     if(!r.cutSm||t>r.cutSm){ r.cutSm=t+.7; const p=new THREE.Vector3(0,T.D-T.T,0); h.localToWorld(p); TR3.smokes.push({x:p.x+TR3.FE,y:p.y,z:p.z-TR3.FN,t0:t,k:1.2}); } } }
+// A secondary explosion: a flash, a ball of burning petrol or bursting bombs rolling up through orange and dull red into black smoke,
+// burning pieces and plating flung out, and sparks. It stays with the ship while it burns and drifts off as smoke. Petrol vapour makes the
+// biggest, with jets out of both sides; one on the flight deck is lower and wider; in the hangar it bursts up through the deck.
+const SECFX={avgas:{S:34,n:9,f:26,I:5},hangar:{S:20,n:6,f:16,I:3},stores:{S:18,n:5,f:18,I:3},deck:{S:13,n:5,f:12,I:2},flash:{S:12,n:3,f:0,I:1.5}};
+function secFx(fx,a,FE,FN,wx,wy,ws,W){ if(a>60) return; const Q=SECFX[fx.sub]||SECFX.hangar, S=Q.S*(fx.sub==='deck'?fx.size:1), T=fx.tid!=null?TR.tgts.find(q=>q.id===fx.tid):null, sd=fx.sd||(fx.sd=mRnd(fx.t*9.1+fx.x*331+fx.y*97)()), rk=k=>{ const v=Math.sin((sd+1)*12.9898*(k+1)+k*78.233)*43758.5453; return v-Math.floor(v); };
+  const own=T&&a<8&&T.status!=='sunk'&&T.status!=='blown'?shipPt(T,fx.u,fx.v):fx.last||fx; if(T&&a<8) fx.last={x:own.x,y:own.y};
+  const x=own.x*1000-FE, z=-(own.y*1000-FN), dk=T?(T.spec.cv?(T.csm||TR.cs).hFD-T.T:T.D-T.T+2):6, y=W(x,z)+dk-(T&&T.sink||0)-(fx.sub==='flash'?dk*.6:0);
+  const put=(dx,dy,dz,r,g,b,w,h,op,add)=>{ if(!(op>.01)) return; const s=sprTake(TR3.fxs); if(!s) return; s.material.color.setRGB(r,g,b); s.material.blending=add?THREE.AdditiveBlending:THREE.NormalBlending; s.position.set(x+dx,y+dy,z+dz); s.scale.set(w,h,1); s.material.opacity=Math.min(1,op); };
+  if(a<.35) put(0,S*.25,0,1,.96,.82,S*(1+a*3),S*(1+a*3),1-a/.35,true);
+  if(a<1.6){ const I=Q.I*Math.exp(-a/.35); if(!TR3.secFl||TR3.secFl.I<I) TR3.secFl={I,x,y:y+S*.4,z}; }
+  // the fireball: opaque flame, not light added to the sea behind it, so it stays orange against a bright sky
+  if(a<4.5) for(let i=0;i<Q.n;i++){ const d=rk(i)*.45, q=a-d; if(q<0) continue; const an=rk(i+20)*TAU, R=S*(.2+.35*rk(i+40))*Math.min(1,q*2.2), flat=fx.sub==='deck'?1.4:1, w=S*(.4+.35*rk(i+60))*(.4+.8*Math.min(1,q/.6)+q*.12), up=S*(.12+.4*rk(i+80))*Math.min(1,q*1.6)+q*S*.16;
+      const u=clamp(q/2.2,0,1), hot=u<.2?[1,.86,.45]:u<.55?[1,.52-.5*(u-.2),.12]:[.62-.9*(u-.55),.16,.06];
+      if(u<.95) put(Math.cos(an)*R*flat,up,Math.sin(an)*R*flat,Math.max(.12,hot[0]),Math.max(.06,hot[1]),Math.max(.04,hot[2]),w,w,.95*(1-Math.max(0,u-.6)/.4),false);
+      if(q>.5) put(Math.cos(an)*R*flat,up+w*.3,Math.sin(an)*R*flat,.11,.105,.1,w*1.15,w*1.15,.8*Math.min(1,(q-.5)/.8)*Math.max(0,1-(q-2)/2.5),false); }
+  // petrol blows out through her sides as well
+  if(fx.sub==='avgas'&&T&&a<2.4){ const th=(T.hdg)*DEG, px=Math.cos(th), pz=Math.sin(th); for(const g of [-1,1]) for(let k=0;k<5;k++){ const q=clamp(a-.05*k,0,2.4), r=T.B*.42+S*(.02+.1*k)*Math.min(1,q*2)-g*fx.v, u=q/2.4, w=S*(.42-.05*k)*(.6+u*.8); put(g*px*r,-dk*.45+q*3+k*.6,g*pz*r,u<.35?1:.3,u<.35?.55:.12,u<.35?.15:.06,w,w*.85,.9*(1-u),false); } }
+  // what is flung out: burning fragments and dark plating, on arcs
+  if(a<6) for(let i=0;i<Q.f;i++){ const an=rk(i+100)*TAU, el=(30+rk(i+130)*52)*DEG, v=(12+rk(i+160)*26)*Math.sqrt(S/20), h=Math.cos(el)*v*a, up=Math.sin(el)*v*a-4.9*a*a; if(up<-dk) continue; const lit=i%3!==0, w=lit?(1.1+1.4*rk(i+190))*(1-a/7):.9+1.3*rk(i+190);
+      put(Math.cos(an)*h,up,Math.sin(an)*h,lit?1:.08,lit?.62:.075,lit?.2:.07,w,w,lit?.95:1,lit&&a<3); if(lit&&a>.2&&a<2.5){ const b=a-.18; put(Math.cos(an)*Math.cos(el)*v*b,Math.sin(el)*v*b-4.9*b*b,Math.sin(an)*Math.cos(el)*v*b,.2,.18,.17,w*2.2,w*2.2,.35,false); } }
+  // the smoke it leaves, rolling up and off downwind
+  if(a>1&&fx.sub!=='flash') for(let k=0;k<3;k++){ const q=a-k*1.1-1; if(q<0) continue; const w=S*(.6+.2*k)+q*(1.6+S*.05), o=.72*Math.min(1,q/1.2)*(1-a/60); put(wx*ws*q*.8,S*.5+Math.min(q,18)*(2.2+k*.5)+Math.max(0,q-18)*.8,-wy*ws*q*.8,.15,.145,.14,w,w*.9,o,false); } }
 // How each half goes: the half the magazine was in goes in seconds; the other settles by the broken end, may run on a little if she
 // was under way, and goes after a minute or more; a break amidships folds her into a V, bow and stern rising together.
 function boomPlan(T){ const mf=(T.blowX??T.L*.3)/T.L, lb=T.blowX??T.L*.3, ls=T.L-lb, fast={dur:16,settle:28,pitch:62,hold:0}, slow={dur:95,settle:10,pitch:72,hold:.4}, mid={dur:65,settle:18,pitch:58,hold:.2};
@@ -7503,7 +7677,7 @@ function tgt3Frame(FE,FN,t,dt,jump){ const R=TR, W=(x,z)=>waveH(FE+x,z-FN,t);
     TR3.fsp=sprPool(1400,()=>new THREE.Sprite(new THREE.SpriteMaterial({map:stx,color:0x3b3e41,transparent:true,depthWrite:false,fog:true}))); TR3.fsm=[];   // funnel smoke from every ship near the view
     TR3.flm=sprPool(260,()=>new THREE.Sprite(new THREE.SpriteMaterial({map:stx,color:0xffd27a,transparent:true,depthWrite:false,fog:false})));   // the bright hearts of the flames
     TR3.fir=sprPool(260,()=>new THREE.Sprite(new THREE.SpriteMaterial({map:stx,color:0xff8a2a,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:true})));
-    TR3.fxs=sprPool(260,()=>new THREE.Sprite(new THREE.SpriteMaterial({map:stx,color:0xffffff,transparent:true,depthWrite:false,fog:true})));
+    TR3.fxs=sprPool(700,()=>new THREE.Sprite(new THREE.SpriteMaterial({map:stx,color:0xffffff,transparent:true,depthWrite:false,fog:true})));
     const bm=new THREE.MeshStandardMaterial({color:0x2a2d2f,roughness:.6}), bg=new THREE.CylinderGeometry(.22,.22,1.8,8); bg.rotateZ(Math.PI/2);
     TR3.bmb=sprPool(30,()=>new THREE.Mesh(bg,bm));
     TR3.twake=torpWakeMesh(); TR3.scene.add(TR3.twake); TR3.smokes=[];
@@ -7521,7 +7695,7 @@ function tgt3Frame(FE,FN,t,dt,jump){ const R=TR, W=(x,z)=>waveH(FE+x,z-FN,t);
     if(T===R.ship){ TR3.ship.visible=T.status!=='sunk'&&T.status!=='blown'; }
     if(T.status==='sunk'||Math.hypot(x,z)>20000){ if(r) r.outer.visible=false; continue; }
     const cur=T===R.ship&&T.status!=='blown'; if(cur){ if(r) r.outer.visible=false; r={inner:TR3.ship}; } else if(!r){ r=tgt3Make(T); TR3.tg.set(T.id,r); }
-    if(T.status==='blown'&&!cur&&!r.halves) tgt3Break(T,r); if(!r.halves) tgt3Marks(T,r.inner);
+    if(!r.halves) tgt3Marks(T,r.inner); if(T.status==='blown'&&!cur&&!r.halves) tgt3Break(T,r);   // her damage first, so that it goes down with the halves
     let list=T.list, trim=T.trim, sink=T.sink; const f=T.goneF||0;
     if(T.status==='sinking'){ trim+=(T.trim>=0?1:-1)*30*f*f; sink+=T.D*3.4*f*f; }
     if(T.status==='capsizing'){ list+=(T.list>=0?1:-1)*(170-Math.abs(T.list))*ease3(f*1.3); sink+=T.D*2.6*Math.max(0,f-.55)/.45; }
@@ -7535,13 +7709,17 @@ function tgt3Frame(FE,FN,t,dt,jump){ const R=TR, W=(x,z)=>waveH(FE+x,z-FN,t);
     r.inner.rotation.set((list+A*Math.sin(t*2*Math.PI/Tr+T.ph))*DEG,0,trim*DEG+(T.status==='sinking'||T.status==='capsizing'?0:mo.pitch));
     r.inner.position.y=-sink+(T.status==='afloat'?mo.heave:W(x,z)*.35); }
     // smoke and flame from every fire, the flames low on her and the smoke carried off downwind
-    r.inner.updateMatrixWorld(true); charFrame(T,r,t); if(r.halves){ for(const h of r.halves) h.userData.plane.copy(h.userData.local).applyMatrix4(h.matrixWorld); tgt3CutFrame(T,r,t); }
+    r.inner.updateMatrixWorld(true); charFrame(T,r,t); glowFrame(r.inner,t); if(r.halves){ for(const h of r.halves) h.userData.plane.copy(h.userData.local).applyMatrix4(h.matrixWorld); tgt3CutFrame(T,r,t); }
     // each burning compartment: a cluster of flames across her, licking up and flickering, white-yellow at the heart and orange
     // round it, and a thick black column of smoke
+    if(T.spec.cv&&T.status==='afloat') for(const c of T.comps){ const k=c.dfire||0; if(k<.05) continue; const len=c.x1-c.x0, dy=(T.csm||TR.cs).hFD-T.T, wB=((T.cvm||TR.cv).deckW||T.B)*.6, sd=c.dsd||(c.dsd=Array.from({length:8},Math.random));   // burning petrol and aircraft on the flight deck
+      for(let j=0;j<4;j++){ const pl=new THREE.Vector3(T.L/2-(c.x0+len*sd[j]),dy,(sd[j+4]-.5)*wB); r.inner.localToWorld(pl); const q=(3.5+k*8)*FXBIG*(.75+.25*Math.sin(t*9+j*2.1+c.x0));
+        const fs=sprTake(TR3.fir); if(fs){ fs.position.set(pl.x,pl.y+q*.4,pl.z); fs.scale.set(q,q*1.5,1); fs.material.opacity=.85; } const hs=sprTake(TR3.flm); if(hs){ hs.position.set(pl.x,pl.y+q*.2,pl.z); hs.scale.set(q*.45,q*.75,1); hs.material.opacity=.9; } }
+      const lp=new THREE.Vector3(T.L/2-(c.x0+c.x1)/2,dy+3,0); r.inner.localToWorld(lp); c.dsT=c.dsT??t; if(jump||c.dsT<t-5) c.dsT=t; while(c.dsT<=t){ TR3.smokes.push({x:lp.x+FE,y:lp.y,z:lp.z-FN,t0:c.dsT,k:.4+k*.8,len:len*.7}); c.dsT+=1.3/(.4+k); } }
     for(const c of T.comps){ const k=Math.max(c.fire,c.ufire); if(k<.05||T.status!=='afloat'&&f>.6) continue; const bk=T.status==='burnt'?1.3:1, len=Math.max(4,(c.x1-c.x0)), wB=(T.spec.cv?((T.cvm||TR.cv).deckW||T.B):T.B)*.6;
-      const lp=new THREE.Vector3(T.L/2-(c.x0+c.x1)/2,T.D-T.T+(c.ufire>c.fire?2:.5),0); r.inner.localToWorld(lp);
+      const fy=T.D-T.T+(c.ufire>c.fire?c.fsy??2:.5), lp=new THREE.Vector3(T.L/2-(c.x0+c.x1)/2,fy,0); r.inner.localToWorld(lp);
       for(let j=0;j<3;j++){ const s1=c.fsd||(c.fsd=[Math.random(),Math.random(),Math.random(),Math.random(),Math.random(),Math.random()]);
-        const pl=new THREE.Vector3(T.L/2-(c.x0+(c.x1-c.x0)*(.2+.6*s1[j])),T.D-T.T+(c.ufire>c.fire?2:.5),(s1[j+3]-.5)*wB); r.inner.localToWorld(pl);
+        const pl=new THREE.Vector3(T.L/2-(c.x0+(c.x1-c.x0)*(.2+.6*s1[j])),fy,(s1[j+3]-.5)*wB*(c.ufire>c.fire&&c.fsy>3?.4:1)); r.inner.localToWorld(pl);
         const fl=.75+.25*Math.sin(t*9+j*2.1+c.x0)+.15*Math.sin(t*23+j), q=(5+k*Math.min(16,len*.6))*FXBIG*bk*fl;
         const fs=sprTake(TR3.fir); if(fs){ fs.position.set(pl.x,pl.y+q*.45,pl.z); fs.scale.set(q,q*1.7,1); fs.material.opacity=.8+.2*Math.random(); }
         const hs=sprTake(TR3.flm); if(hs){ hs.position.set(pl.x,pl.y+q*.25,pl.z); hs.scale.set(q*.45,q*.8,1); hs.material.opacity=.75+.25*Math.random(); } }
@@ -7589,9 +7767,10 @@ function tgt3Frame(FE,FN,t,dt,jump){ const R=TR, W=(x,z)=>waveH(FE+x,z-FN,t);
     else if(fx.kind==='flak'){ if(a>7) continue; const yy=fx.alt-y0; if(fx.heavy){ if(a<.3) put(0xffa040,9,9,yy,1-a/.3); put(0x2b2d30,10+a*4,10+a*4,yy+a*1.5,.75*(1-a/7)); }
       else if(a<1.4){ if(a<.15) put(0xffa040,3,3,yy,1); put(0x4a4c4f,2.5+a*2.5,2.5+a*2.5,yy,.55*(1-a/1.4)); } }
     else if(fx.kind==='boom'){ if(!fx.st){ fx.st=boomMake(fx); (TR3.booms||(TR3.booms=[])).push(fx.st); } }
-    else if(fx.kind==='sec'){ if(a<2.5) put(0xffa040,(30*sz*(1-a/2.5)+10)*B,(34*sz*(1-a/2.5)+10)*B,10*sz*B,1-a/2.5); if(a<50) put(0x2c2e31,(12*sz+a*2.4)*B,(14*sz+a*3.6)*B,(12*sz+a*2.6)*B,.75*(1-a/50)); }
+    else if(fx.kind==='sec') secFx(fx,a,FE,FN,wx,wy,ws,W);
     else if(fx.kind==='crash'&&a<6){ put(0xf4f8fa,10+a*4,8+a*3,4,.8*(1-a/6)); } }
   boomsFrame(FE,FN,t,dt,jump,W);
+  { const q=TR3.secFl, I=TR3.booms&&TR3.booms.length?TR3.flash.intensity:0; if(q&&q.I>I){ TR3.flash.intensity=q.I; TR3.flash.position.set(q.x,q.y,q.z); } else if(!(TR3.booms&&TR3.booms.length)) TR3.flash.intensity=0; TR3.secFl=null; }   // the light of a secondary explosion
   sprDone(TR3.smk); sprDone(TR3.fir); sprDone(TR3.flm); sprDone(TR3.fsp); sprDone(TR3.fxs); if(TR3.bp) sprDone(TR3.bp); sprDone(TR3.bmb); }
 /* ---------- The air group: squadrons, sorties and patrols ---------- */
 // A squadron is any set of aircraft you pick. Squadrons go together on a sortie, which is ranged, launched and formed up over the ship,
@@ -8126,7 +8305,7 @@ function numEdit(o){ if(o.querySelector('input')) return; const d=o.closest('.di
 document.addEventListener('click',e=>{ const o=e.target.closest('.dim output'); if(o) numEdit(o); });
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.matches&&e.target.matches('.dim output')){ e.preventDefault(); numEdit(e.target); } });
 // for testing only: ?debug exposes the inner state to the console
-if(/[?&]debug\b/.test(location.search)) window.FT={radarOf,radarKm,radarStep,radarHit,radarAnt,sightStep,flAlt,flLow,bowFoul,catDy,trAftAll,trDrawMap,planeMaster,planeSprite,planeDraw,chartPose,packWith,trPackLayout,runOff,capKey,paintGA,aaHaz,tgtAA,AAGUN,get AADUTY(){return AADUTY;},set AADUTY(v){AADUTY=v;},aaSpdK,toughK,rivalStow,trStow,trFwdLayout,cvAircraft,battleRecallCap,battleCvDamage,battleExit,histCV,fleetChecks,battleStart,battleLosses,battleEnd,battleSteer,stowOn,rivalAirRows,fieldCost,advSearch,advStrike,sideEyes,inEyes,grpOf,renderRivals,renderFleet,mergeStatic,tgt3Make,trPanels,agRender,flightOrder,capSpot,formSlots,flightDoing,flightMix,trFull,strafeHit,deckPlanesHit,liftHit,deckSlide,cvPlanImg,TSND,scoutAdd,scoutGo,scoutPanel,trDeckHTML,newCV,autoLayout,cvVolumes,cvFaults,cvSea,CVP,cvPart,deckStart,clsOf,renderCV,cvChanged,CVCACHE,CVFIRE,tgtShaft,SPREAD,BOMBFX,hangarHere,hangarK,advFight,advAA,advAir,trChase,trChaseStep,tgtHit,tgtSecondary,tgtBlow,tgtStep,tgtSpawn,tgtMake,shipCollide,shipAvoid,tfSpawnRed,trMapClick,trFocus,trDrawMap,cvLines,cvStats,cvMesh,S,CV3,TR3,VW3,get TR(){return TR;},trStep,cv3Build,tr3Build,tr3Frame,showTab,THREE,setFold,meshFor,animParts,viewerBuild,compute,PARTS,part,fixDesign,RIVALS,rivalD,get F(){return F;},startSortie,simStep,RGS,tgtSpawn,tgtHit,trMapClick,tfSpawnRed,advStep,withC,trUse,trKeep,cvAll,etfOf,trZoom,trEnter3D,trLeave3D,tr3Dist,trDrawMap,renderTrials,agOpen,AG,trSortieGo};
+if(/[?&]debug\b/.test(location.search)) window.FT={radarOf,markUp,shipTris,topAt,burnAdd,tgt3Frame,avgasF,avRisk,magLive,magFire,deckBlast,deckBurn,deckFire,DECKX,tgtBurnt,radarKm,radarStep,radarHit,radarAnt,sightStep,flAlt,flLow,bowFoul,catDy,trAftAll,trDrawMap,planeMaster,planeSprite,planeDraw,chartPose,packWith,trPackLayout,runOff,capKey,paintGA,aaHaz,tgtAA,AAGUN,get AADUTY(){return AADUTY;},set AADUTY(v){AADUTY=v;},aaSpdK,toughK,rivalStow,trStow,trFwdLayout,cvAircraft,battleRecallCap,battleCvDamage,battleExit,histCV,fleetChecks,battleStart,battleLosses,battleEnd,battleSteer,stowOn,rivalAirRows,fieldCost,advSearch,advStrike,sideEyes,inEyes,grpOf,renderRivals,renderFleet,mergeStatic,tgt3Make,trPanels,agRender,flightOrder,capSpot,formSlots,flightDoing,flightMix,trFull,strafeHit,deckPlanesHit,liftHit,deckSlide,cvPlanImg,TSND,scoutAdd,scoutGo,scoutPanel,trDeckHTML,newCV,autoLayout,cvVolumes,cvFaults,cvSea,CVP,cvPart,deckStart,clsOf,renderCV,cvChanged,CVCACHE,CVFIRE,tgtShaft,SPREAD,BOMBFX,hangarHere,hangarK,advFight,advAA,advAir,trChase,trChaseStep,tgtHit,tgtSecondary,tgtBlow,tgtStep,tgtSpawn,tgtMake,shipCollide,shipAvoid,tfSpawnRed,trMapClick,trFocus,trDrawMap,cvLines,cvStats,cvMesh,S,CV3,TR3,VW3,get TR(){return TR;},trStep,cv3Build,tr3Build,tr3Frame,showTab,THREE,setFold,meshFor,animParts,viewerBuild,compute,PARTS,part,fixDesign,RIVALS,rivalD,get F(){return F;},startSortie,simStep,RGS,tgtSpawn,tgtHit,trMapClick,tfSpawnRed,advStep,withC,trUse,trKeep,cvAll,etfOf,trZoom,trEnter3D,trLeave3D,tr3Dist,trDrawMap,renderTrials,agOpen,AG,trSortieGo};
 })();
 </script>
 
