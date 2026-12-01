@@ -475,7 +475,7 @@ legend{padding:0;margin-bottom:6px}
       <section class="yard" id="trsetup"></section>
       <div id="trrun" class="trrun" hidden>
         <div class="trhead"><h3 id="trtitle"></h3><span class="trbtns" id="trcvs"></span>
-          <span class="trbtns"><button class="btn ghost" data-trspeed="0">Pause</button><button class="btn ghost" data-trspeed="1">1×</button><button class="btn ghost" data-trspeed="5">5×</button><button class="btn ghost" data-trspeed="20">20×</button><button class="btn ghost" data-trspeed="60">60×</button><button class="btn ghost" data-trspeed="120">120×</button><button class="btn ghost" id="trend">End trials</button></span></div>
+          <span class="trbtns"><button class="btn ghost" data-trspeed="0">Pause</button><button class="btn ghost" data-trspeed="1">1×</button><button class="btn ghost" data-trspeed="5">5×</button><button class="btn ghost" data-trspeed="20">20×</button><button class="btn ghost" data-trspeed="60">60×</button><button class="btn ghost" data-trspeed="120">120×</button><button class="btn ghost" data-trspeed="250">250×</button><button class="btn ghost" id="trend">End trials</button></span></div>
         <div class="panel"><div class="trhead"><span class="trbtns" id="trspawn"><span class="label" style="margin:0">Target ships</span>
             <button class="btn ghost" data-trspawn="DD" title="Destroyer">DD</button><button class="btn ghost" data-trspawn="CL" title="Light cruiser">CL</button><button class="btn ghost" data-trspawn="CA" title="Heavy cruiser">CA</button><button class="btn ghost" data-trspawn="BC" title="Battlecruiser">BC</button><button class="btn ghost" data-trspawn="BB" title="Battleship">BB</button><button class="btn ghost" data-trspawn="CV" title="Carrier">CV</button></span>
             <span class="trbtns"><button class="btn ghost" id="trtfbtn" hidden>Enemy task force</button><button class="btn" id="trair">Airgroups</button></span></div>
@@ -4173,6 +4173,9 @@ const DROPS=[
     'Bombs that hit the upperworks of battleships, cruisers and destroyers leave them torn and blackened, and fires there burn where they were hit.',
     'Clouds no longer show through smoke.',
   ]},
+  {at:'2026-12-01T14:21:00+13:00',items:[
+    'Trials and battles can run at 250 times speed. If your computer cannot keep up with the speed you choose, it drops to the next one down.',
+  ]},
 ];
 const dropTime=at=>new Date(at).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 { let n=0; const html=DROPS.map(d=>{ const lines=d.items.map(t=>`<li><span class="num">#${++n}</span><span>${t}</span></li>`).reverse().join(''); return `<section><h4>${dropTime(d.at)}</h4><ul>${lines}</ul></section>`; }).reverse().join('');
@@ -6556,10 +6559,19 @@ function trAttackCam(now){ const R=TR, TF=trCurTF(); if(!TF) return; const firin
   if(firing) R.camQuiet=R.t; R.wasFiring=firing;
   const A=R.camAnim; if(A){ const u=clamp((now-A.t0)/1600,0,1), e=u*u*(3-2*u); v.follow=false; v.lock=null; v.x=A.x0+(TF.gx-A.x0)*e; v.y=A.y0+(TF.gy-A.y0)*e; v.km=Math.exp(Math.log(A.k0)+(Math.log(A.k1)-Math.log(A.k0))*e);
     if(u>=1){ R.camAnim=null; v.follow=true; } trZoomLabel(); } }
+// Keeping up: over every two seconds, if working out the battle takes most of the time and the picture has become jerky or the clock is
+// falling behind, the speed drops to the next one down. Only the simulation's own cost counts, not the drawing's or a hidden tab's.
+const TRSPEEDS=[1,5,20,60,120,250];
+function trPace(raw,work,want,done){ let P=TR.pace; if(!P||P.speed!==TR.speed||raw>1.5||raw<=0){ TR.pace={speed:TR.speed,wall:0,work:0,want:0,done:0,n:0}; return; }
+  P.wall+=raw; P.work+=work; P.want+=raw*TR.speed; P.done+=done; P.n++; if(P.wall<2) return; TR.pace=null;
+  if(P.work<P.wall*.5||(P.n/P.wall>15&&P.done>P.want*.8)) return;
+  const k=TRSPEEDS.indexOf(TR.speed); if(k<=0) return; TR.speed=TRSPEEDS[k-1]; toast(`Your computer could not keep up, so the speed has dropped to ${TR.speed}×.`); renderTrials(); }
 function trFrame(now){
   if(!TR||$('#tab-trials').hidden||$('#trrun').hidden){ if(TR) TR.loop=false; TSND.silence(); return; }
-  const real=Math.min(.25,(now-TR.last)/1000); TR.last=now;
-  if(!TR.pause){ let left=real*TR.speed; while(left>0){ const dt=Math.min(1,left); trStep(dt); left-=dt; } }
+  const raw=(now-TR.last)/1000, real=Math.min(.25,raw); TR.last=now;
+  if(!TR.pause){ let left=real*TR.speed; const t0=performance.now(), want=left;
+    while(left>0&&!TR.pause&&performance.now()-t0<100){ const dt=Math.min(1,left); trStep(dt); left-=dt; }   // never so long at a stretch that the page freezes
+    trPace(raw,(performance.now()-t0)/1000,want,want-Math.max(0,left)); }
   trAttackCam(now); trDrawMap(); trDrawDeck(); trPanels(false); agRender(false);
   if(!TR.view.d3||TR.pause) TSND.silence();
   if(TR.view.d3) try{ tr3Frame(); }catch(e){ console.error(e); TR3.fails=(TR3.fails||0)+1; TR3.key=null; if(TR3.fails>3){ trLeave3D(); TR3.fails=0; toast('The 3D view hit a problem and went back to the chart. Zoom in again to retry.'); } }
@@ -8293,6 +8305,6 @@ function numEdit(o){ if(o.querySelector('input')) return; const d=o.closest('.di
 document.addEventListener('click',e=>{ const o=e.target.closest('.dim output'); if(o) numEdit(o); });
 document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.matches&&e.target.matches('.dim output')){ e.preventDefault(); numEdit(e.target); } });
 // for testing only: ?debug exposes the inner state to the console
-if(/[?&]debug\b/.test(location.search)) window.FT={radarOf,markUp,shipTris,topAt,burnAdd,tgt3Frame,avgasF,avRisk,magLive,magFire,deckBlast,deckBurn,deckFire,DECKX,tgtBurnt,radarKm,radarStep,radarHit,radarAnt,sightStep,flAlt,flLow,bowFoul,catDy,trAftAll,trDrawMap,planeMaster,planeSprite,planeDraw,chartPose,packWith,trPackLayout,runOff,capKey,paintGA,aaHaz,tgtAA,AAGUN,get AADUTY(){return AADUTY;},set AADUTY(v){AADUTY=v;},aaSpdK,toughK,rivalStow,trStow,trFwdLayout,cvAircraft,battleRecallCap,battleCvDamage,battleExit,histCV,fleetChecks,battleStart,battleLosses,battleEnd,battleSteer,stowOn,rivalAirRows,fieldCost,advSearch,advStrike,sideEyes,inEyes,grpOf,renderRivals,renderFleet,mergeStatic,tgt3Make,trPanels,agRender,flightOrder,capSpot,formSlots,flightDoing,flightMix,trFull,strafeHit,deckPlanesHit,liftHit,deckSlide,cvPlanImg,TSND,scoutAdd,scoutGo,scoutPanel,trDeckHTML,newCV,autoLayout,cvVolumes,cvFaults,cvSea,CVP,cvPart,deckStart,clsOf,renderCV,cvChanged,CVCACHE,CVFIRE,tgtShaft,SPREAD,BOMBFX,hangarHere,hangarK,advFight,advAA,advAir,trChase,trChaseStep,tgtHit,tgtSecondary,tgtBlow,tgtStep,tgtSpawn,tgtMake,shipCollide,shipAvoid,tfSpawnRed,trMapClick,trFocus,trDrawMap,cvLines,cvStats,cvMesh,S,CV3,TR3,VW3,get TR(){return TR;},trStep,cv3Build,tr3Build,tr3Frame,showTab,THREE,setFold,meshFor,animParts,viewerBuild,compute,PARTS,part,fixDesign,RIVALS,rivalD,get F(){return F;},startSortie,simStep,RGS,tgtSpawn,tgtHit,trMapClick,tfSpawnRed,advStep,withC,trUse,trKeep,cvAll,etfOf,trZoom,trEnter3D,trLeave3D,tr3Dist,trDrawMap,renderTrials,agOpen,AG,trSortieGo};
+if(/[?&]debug\b/.test(location.search)) window.FT={radarOf,trPace,markUp,shipTris,topAt,burnAdd,tgt3Frame,avgasF,avRisk,magLive,magFire,deckBlast,deckBurn,deckFire,DECKX,tgtBurnt,radarKm,radarStep,radarHit,radarAnt,sightStep,flAlt,flLow,bowFoul,catDy,trAftAll,trDrawMap,planeMaster,planeSprite,planeDraw,chartPose,packWith,trPackLayout,runOff,capKey,paintGA,aaHaz,tgtAA,AAGUN,get AADUTY(){return AADUTY;},set AADUTY(v){AADUTY=v;},aaSpdK,toughK,rivalStow,trStow,trFwdLayout,cvAircraft,battleRecallCap,battleCvDamage,battleExit,histCV,fleetChecks,battleStart,battleLosses,battleEnd,battleSteer,stowOn,rivalAirRows,fieldCost,advSearch,advStrike,sideEyes,inEyes,grpOf,renderRivals,renderFleet,mergeStatic,tgt3Make,trPanels,agRender,flightOrder,capSpot,formSlots,flightDoing,flightMix,trFull,strafeHit,deckPlanesHit,liftHit,deckSlide,cvPlanImg,TSND,scoutAdd,scoutGo,scoutPanel,trDeckHTML,newCV,autoLayout,cvVolumes,cvFaults,cvSea,CVP,cvPart,deckStart,clsOf,renderCV,cvChanged,CVCACHE,CVFIRE,tgtShaft,SPREAD,BOMBFX,hangarHere,hangarK,advFight,advAA,advAir,trChase,trChaseStep,tgtHit,tgtSecondary,tgtBlow,tgtStep,tgtSpawn,tgtMake,shipCollide,shipAvoid,tfSpawnRed,trMapClick,trFocus,trDrawMap,cvLines,cvStats,cvMesh,S,CV3,TR3,VW3,get TR(){return TR;},trStep,cv3Build,tr3Build,tr3Frame,showTab,THREE,setFold,meshFor,animParts,viewerBuild,compute,PARTS,part,fixDesign,RIVALS,rivalD,get F(){return F;},startSortie,simStep,RGS,tgtSpawn,tgtHit,trMapClick,tfSpawnRed,advStep,withC,trUse,trKeep,cvAll,etfOf,trZoom,trEnter3D,trLeave3D,tr3Dist,trDrawMap,renderTrials,agOpen,AG,trSortieGo};
 })();
 </script>
