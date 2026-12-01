@@ -4176,6 +4176,10 @@ const DROPS=[
   {at:'2026-12-01T14:21:00+13:00',items:[
     'Trials and battles can run at 250 times speed. If your computer cannot keep up with the speed you choose, it drops to the next one down.',
   ]},
+  {at:'2026-12-01T14:54:00+13:00',items:[
+    'Bombers on deck no longer stay unarmed for want of a place below. With the hangar full, no lift that takes them, or a quarter of an hour’s wait, they are rearmed on deck, which takes half as long again.',
+    'Ordering bombers on a sortie before they are rearmed no longer stops them being rearmed: they go below first and are called up when ready.',
+  ]},
 ];
 const dropTime=at=>new Date(at).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 { let n=0; const html=DROPS.map(d=>{ const lines=d.items.map(t=>`<li><span class="num">#${++n}</span><span>${t}</span></li>`).reverse().join(''); return `<section><h4>${dropTime(d.at)}</h4><ul>${lines}</ul></section>`; }).reverse().join('');
@@ -4725,7 +4729,8 @@ function trLiftOK(L,p,down,park){ const cv=TR.cv; if(L.busy>TR.t||L.broken) retu
     if(!park){ const all=trAftAll(); if(all.length){ trAftLayout(cv,all); if(all.some(over)) return false; } } }   // (park: the deck crew shifts the park aft to let one of its own down)
   if(!L.edge){ if(TR.ops==='recover'&&L.x+L.l/2>trBar(cv)) return false; const pk=trPackLayout(cv,TR.pack); if(TR.pack.length&&L.x+L.l/2>pk.front) return false;
     if(!down&&TR.fwd.length){ const fl=trFwdLayout(cv,TR.fwd); if(L.x-L.l/2<fl.end) return false; } }
-  const a=p.st, d=p.d; return L.edge?a.foldSpan<=L.w+4&&d.fusLen<=L.l+1:(a.foldSpan<=L.w&&d.fusLen<=L.l)||(a.foldSpan<=L.l&&d.fusLen<=L.w); }
+  return trLiftFits(L,p); }
+const trLiftFits=(L,p)=>{ const a=p.st, d=p.d; return L.edge?a.foldSpan<=L.w+4&&d.fusLen<=L.l+1:(a.foldSpan<=L.w&&d.fusLen<=L.l)||(a.foldSpan<=L.l&&d.fusLen<=L.w); };
 const trCanBelow=p=>!p.f.tall&&p.f.lift;
 // The deck an aircraft needs ahead of it to fly off with this wind over the deck: 40 m for a catapult shot, or its take-off run.
 function trRunNeed(p,W){ const cv=TR.cv, cs=TR.cs; if(cv.cats>0&&!TR.ship.catsOut&&(p.st.massTO||p.st.mass)<=cs.cat.kg&&p.st.vlof<=cs.cat.v/3.6+W.head) return 40; return Math.max(0,p.st.vlof-W.head)**2/(2*p.st.acc)+15; }
@@ -4733,7 +4738,7 @@ const trHangarFree=()=>TR.cs.hArea2-TR.planes.filter(p=>p.state==='hangar'||p.st
 // How likely one is to make a mess of a deck landing, against the war's ordinary naval aircraft (1): faster over the deck, unsteady, or
 // with a long nose between the pilot and the deck. eng: its speed over the deck, m/s.
 const landRisk=(p,eng)=>clamp(Math.pow(Math.max(6,eng)*3.6/75,1.2)/clamp(p.st.steady||1,.5,1.15)*Math.pow((p.st.noseLen||4)/4,1.2),.5,3);
-function trRearmTime(p){ return TRK.rearm[p.role]*(p.state==='fwd'&&!trCanBelow(p)||p.state==='aft'&&p.role!=='fighter'?1.5:1)*((TR.cs.faults&&TR.cs.faults.rearmK)||1)*(1+1.2*Math.max(0,.92-(p.st.serv??.92)))*(p.hurt?3:1); }   // a troublesome engine keeps it on the hangar floor longer
+function trRearmTime(p){ return TRK.rearm[p.role]*((p.state==='fwd'||p.state==='aft')&&p.role!=='fighter'||p.state==='fwd'&&!trCanBelow(p)?1.5:1)*((TR.cs.faults&&TR.cs.faults.rearmK)||1)*(1+1.2*Math.max(0,.92-(p.st.serv??.92)))*(p.hurt?3:1); }   // a troublesome engine keeps it on the hangar floor longer
 // A ship turning at about two of her lengths' radius and gathering or losing way slowly, toward the course and speed she has been
 // given: steerHdg and steerKn when she keeps station or takes evasive action, otherwise ordHdg and ordKn.
 function shipMove(sh,dt,L,max){ const oh=sh.steerHdg??sh.ordHdg, ok=sh.steerKn??sh.ordKn, dh=angN(oh-sh.hdg), rate=Math.max(.15,sh.kn*KN/(2.2*L)*180/Math.PI);
@@ -4797,7 +4802,8 @@ function trStepCV(dt){
   const tk=R.track||(R.track=[]); if(!tk.length||t-tk[0].t>=2){ tk.unshift({e:sh.x*1000-vx*cv.L*.46,n:sh.y*1000-vy*cv.L*.46,t}); if(tk.length>80) tk.pop(); }
   const W=trWOD(), into=Math.abs(W.rel)<=20, flyable=!m.stop;
   // in the hangar: rearming and refuelling, and with an open hangar, warming engines for the next launch
-  for(const p of R.planes){ if(p.rearm&&p.rearm<=t&&R.avgas<p.d.fuelL){ trWarn('avgas','The aviation fuel is used up: no more refuelling.',900); p.rearm=t+120; continue; }
+  for(const p of R.planes){ if(p.rearm&&(p.state==='air'||p.state==='circuit')) p.rearm=0;   // not in the air
+    if(p.rearm&&p.rearm<=t&&R.avgas<p.d.fuelL){ trWarn('avgas','The aviation fuel is used up: no more refuelling.',900); p.rearm=t+120; continue; }
     if(p.rearm&&p.rearm<=t){ p.rearm=0; p.armed=true; p.dropped=false; p.ammoS=null; p.dmg=null; p.hurt=false; p.fuel=p.st.range/p.st.cruise*3600*.92; R.avgas-=p.d.fuelL; if(p.landT!=null) R.stats.turn.push(t-p.landT); p.landT=null; }
     if(p.state==='hangar'&&p.armed&&p.order&&cv.hside==='open'&&!p.warm){ p.warmT=p.warmT||t; if(t-p.warmT>=TRK.warm) p.warm=true; } }
   // lifts finishing their trips
@@ -4870,8 +4876,12 @@ function trStepCV(dt){
     const L=R.lifts.find(L=>trLiftOK(L,p,true)); if(!L) continue; trFwdLayout(cv,R.fwd); if(!pathClear(p.dx+p.d.fusLen/2,L.x,t,p,L)) continue; if(!trTeam(TRK.taxi*m.handle)) break;
     trFwdLayout(cv,R.fwd); p.fx=p.dx; p.fy=p.dy; L.busy=t+(TRK.taxi+TRK.lift)*m.handle; L.load=p; L.t0=t; L.dur=(TRK.taxi+TRK.lift)*m.handle; L.taxi=TRK.taxi*m.handle; L.dir='down'; p.lift=L.i;
     p.state='liftdown'; p.below=false; R.fwd=R.fwd.filter(q=>q!==p); setLane(p,p.fx+p.d.fusLen/2,L.x,t,t+L.taxi); }
-  // fighters in the forward park are refuelled and rearmed where they stand; bombers must go below for bombs and torpedoes
-  for(const p of [...R.fwd,...R.aft]) if(!p.armed&&!p.rearm&&(p.role==='fighter'||!trCanBelow(p)||p.state==='aft')) p.rearm=t+trRearmTime(p);
+  // fighters on deck are refuelled and rearmed where they stand. Bombers go below for bombs and torpedoes if they can; with no room in the
+  // hangar, no lift left that takes them, or after a quarter of an hour waiting for one, theirs are brought up to them on deck, which takes
+  // half as long again
+  { let free=trHangarFree(); for(const p of [...R.fwd,...R.aft]){ if(p.armed||p.rearm){ p.belowT=null; continue; } p.belowT=p.belowT??t; const a=p.st.foldSpan*p.d.fusLen*HPACK;
+      const below=p.role!=='fighter'&&p.state!=='aft'&&trCanBelow(p)&&t-p.belowT<900&&free>=a&&R.lifts.some(L=>!L.broken&&trLiftFits(L,p));
+      if(below) free-=a; else { p.rearm=t+trRearmTime(p); p.belowT=null; } } }
   // launching: the front aircraft of the range goes when the deck is clear ahead of it, into the wind, warm and armed. One with too little
   // deck ahead of it, or barely enough, taxies forward to a catapult instead, is hooked up, and is shot off when the engine is run up
   const away=p=>{ p.state='air'; p.warm=false; R.stats.launched++; p.spotN=null; p.trouble=undefined; p.launchT=t; p.wod=W.head; };
@@ -7884,7 +7894,7 @@ function trDeckOfficer(){ const R=TR, t=R.t, sh=R.ship, cv=R.cv;
   // while there is room below, bombers with nothing to do are struck below, to keep the deck as clear as it can be
   if(R.ops==='idle'&&!R.pack.length&&(!coming||R.circuit.length)){ let free=trHangarFree(); for(const p of [...R.fwd,...R.aft]) if(p.below&&trCanBelow(p)) free-=p.st.foldSpan*p.d.fusLen*HPACK;
     for(const p of [...R.fwd,...R.aft]){ if(p.below||p.respot||p.task||p.rearm||p.role==='fighter'||!trCanBelow(p)) continue; const a=p.st.foldSpan*p.d.fusLen*HPACK; if(free<a) break; p.below=true; free-=a; } }
-  for(const p of [...R.fwd,...R.aft]) if(p.respot&&p.below) p.below=false;
+  for(const p of [...R.fwd,...R.aft]) if(p.respot&&p.below){ if(p.armed||p.rearm) p.below=false; else p.respot=false; }   // one still to be rearmed goes below first; it is called up again when it is ready
   if(R.ops==='recover'&&cv.barrier&&R.circuit.length&&trFwdLayout(cv,[...R.fwd,...R.circuit.slice(0,2)]).fit<R.fwd.length+2){ const q=R.fwd.find(p=>trCanBelow(p)&&!p.below&&!p.armed)||R.fwd.find(p=>trCanBelow(p)&&!p.below); if(q) q.below=true; }
   if(R.ops==='recover'&&!cv.barrier&&R.circuit.length&&R.fwd.length&&!R.fwd.some(p=>p.below)){ const q=R.fwd.find(p=>trCanBelow(p)); if(q) q.below=true; }
   if(R.ops!=='idle'){ if(sh.baseHdg==null){ sh.baseHdg=sh.ordHdg; sh.baseKn=sh.ordKn; } if(Math.abs(angN(sh.ordHdg-R.wind.from))>3) sh.ordHdg=R.wind.from; sh.ordKn=Math.max(sh.ordKn,clamp(28-R.wind.kn,8,Math.floor(R.cs.speed))); }
