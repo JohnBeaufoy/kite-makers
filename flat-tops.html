@@ -4292,6 +4292,9 @@ const DROPS=[
     'An island to port slows landings by a quarter and makes accidents half as common again, as Akagi and Hiryu found. Funnel smoke bothers landings more, unless the funnels are turned down over the side.',
     'Pointing at a part also shows what it does to the landing speed, take-off run and folded width.',
   ]},
+  {at:'2026-12-03T09:46:00+13:00',items:[
+    'In the 3D viewer, a rival no longer stays with its wings folded, looking stubby, after you change to wings that do not fold.',
+  ]},
 ];
 const dropTime=at=>new Date(at).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
 { let n=0; const html=DROPS.map(d=>{ const lines=d.items.map(t=>`<li><span class="num">#${++n}</span><span>${t}</span></li>`).reverse().join(''); return `<section><h4>${dropTime(d.at)}</h4><ul>${lines}</ul></section>`; }).reverse().join('');
@@ -8402,7 +8405,8 @@ function viewerBuild(){
   VW3.camera=VW3.camera||new THREE.PerspectiveCamera(40,1,.1,span*20); VW3.camera.far=span*20; VW3.camera.updateProjectionMatrix();
   setXray(VW3.xray);
   $('#vgear').hidden=!retract; $('#vgear').textContent=VW3.gearUp?'Gear down':'Gear up';
-  VW3.canFold=an.fold.length>0; $('#vfold').hidden=!VW3.canFold; $('#vfold').setAttribute('aria-pressed',String(!!VW3.folded)); setFold(an.fold,VW3.foldT||0);
+  VW3.canFold=an.fold.length>0; if(!VW3.canFold){ VW3.folded=false; VW3.foldT=0; }   // wings that cannot fold are spread, and so is the rival's outline
+  $('#vfold').hidden=!VW3.canFold; $('#vfold').setAttribute('aria-pressed',String(!!VW3.folded)); setFold(an.fold,VW3.foldT||0);
   $('#vrival').hidden=!r;
   $('#vbay').hidden=!an.bay.length; if(!an.bay.length){ VW3.bayOpen=false; VW3.bayT=0; } $('#vbay').textContent=VW3.bayOpen?'Close bomb bay':'Open bomb bay'; $('#vbay').setAttribute('aria-pressed',String(VW3.bayOpen));
   $('#vtitle').textContent=`${d.name||'Untitled'} · span ${f1(d.span)} m · length ${f1(d.fusLen)} m · ${f0(st.mass)} kg`;
